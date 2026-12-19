@@ -12,13 +12,14 @@ import { KLAN, DESA_UTAMA } from '../js/data/dunia.js';
 
 const N = +process.argv[2] || 300;
 const acakJs = n => Math.floor(Math.random() * n);
-const stat = { gen: [], umur: [], pop: [], perang: 0, musim: 0, jonin: 0, chunin: 0, menikah: 0, gameOver: 0, sebab: {}, umurJonin: [], event: {}, tingkat: {}, kudeta: 0, sindikat: 0, puncak: {}, gelap: 0, gelapRyo: 0, ganda: [], bersih: [], ampun: [], buron: [], musimBuron: 0, nilai: [], warisanBuron: 0 };
+const stat = { gen: [], umur: [], pop: [], perang: 0, musim: 0, jonin: 0, chunin: 0, menikah: 0, gameOver: 0, sebab: {}, umurJonin: [], event: {}, tingkat: {}, kudeta: 0, sindikat: 0, puncak: {}, gelap: 0, gelapRyo: 0, ganda: [], bersih: [], ampun: [], buron: [], musimBuron: 0, nilai: [], warisanBuron: 0, ulang: [], ulangBuron: [], sering: {} };
 
 function layaniEvent(G) {
   let e, n = 0;
   while ((e = bukaEvent(G))) {
     assert(!/seseorang|undefined|\{/.test(e.narasi), `teks event bolong: ${e.kartu.id}: ${e.narasi}`);
     stat.event[e.kartu.id] = (stat.event[e.kartu.id] || 0) + 1;
+    const lihat = (pemain(G).lihat ??= {}); lihat[e.kartu.id] = (lihat[e.kartu.id] || 0) + 1;
     const b = e.pilihan.filter(x => !x.kunci);
     assert(b.length, 'event tanpa pilihan: ' + e.kartu.id);
     // Bot kehidupan ganda sering memilih kabur saat disidang
@@ -71,7 +72,7 @@ for (let i = 0; i < N; i++) {
       musimBerikutnya(G);
       if (!G.gugur && p.umur % 1 === 0 && p.umur > 40) assert(p.atr.tempur < t0 || t0 <= 1);
       if (!G.gugur) layaniEvent(G);
-      if (!G.gugur && [12, 16, 20, 30, 40, 50].includes(p.umur)) (stat.puncak[p.umur] ??= []).push([Math.max(...ATR.map(a => p.atr[a])), p.ryo, p.jasa, p.stress, p.vitMaks]);
+      if (!G.gugur && G.generasi === 1 && [12, 16, 20, 25, 30, 40, 50].includes(p.umur)) (stat.puncak[p.umur] ??= []).push([Math.max(...ATR.map(a => p.atr[a])), p.ryo, p.jasa, p.stress, p.vitMaks]);
       if (!jagaJ && p.pangkat === 3) { jagaJ = true; stat.umurJonin.push(p.umur); }
     }
     stat.musim++;
@@ -83,9 +84,10 @@ for (let i = 0; i < N; i++) {
     for (const o of hidup(G)) { assert(o.desa && Number.isFinite(o.umur)); if (o.pasangan) { const q = orang(G, o.pasangan); assert(q?.hidup && q.pasangan === o.id, 'pasangan tidak sinkron'); assert(o.umur >= 18 && q.umur >= 18); } }
     if (G.gugur) {
       const p = orang(G, G.gugur.id);
-      assert(p.curiga >= 0 && p.curiga <= 100); (G.ganda ? stat.ganda : stat.bersih).push([p.umur, p.tertangkap || 0, p.gelapKe || 0, G.ceroboh ? 1 : 0]);
+      assert(p.curiga >= 0 && p.curiga <= 100); (G.ganda ? stat.ganda : stat.bersih).push([p.umur, p.lihat?.tertangkap || 0, p.gelapKe || 0, G.ceroboh ? 1 : 0]);
       if (!G.ganda) assert(!p.tertangkap);
       if (p.pernahBuron) stat.buron.push(p.umur);
+      if (p.lihat && p.umur > 40) { const n = Object.values(p.lihat); (p.pernahBuron ? stat.ulangBuron : stat.ulang).push([n.length, Math.max(...n), n.reduce((a, b) => a + b, 0)]); const w = Object.keys(p.lihat).sort((a, b) => p.lihat[b] - p.lihat[a])[0]; stat.sering[w] = (stat.sering[w] || 0) + 1; }
       stat.umur.push(p.umur); if (p.pangkat === 3) stat.jonin++; if (p.pangkat >= 2) stat.chunin++; if (p.anak.length) stat.menikah++;
       const s = G.gugur.sebab.replace(/".*"/, 'X'); stat.sebab[s] = (stat.sebab[s] || 0) + 1;
       const c = calonPewaris(G);
@@ -133,5 +135,6 @@ console.log('Umur -> atribut puncak, ryo, jasa, stress, vitalitas maks:', Object
 { const r = (a, i) => rata(a.map(x => x[i])), h = stat.ganda.filter(x => !x[3]), c = stat.ganda.filter(x => x[3]);
 console.log(`Hidup bersih: umur ${r(stat.bersih, 0)} | ganda hati-hati: umur ${r(h, 0)}, kontrak ${r(h, 2)}, tertangkap ${r(h, 1)}x | ganda ceroboh: umur ${r(c, 0)}, kontrak ${r(c, 2)}, tertangkap ${r(c, 1)}x | bayaran rata-rata ${(stat.gelapRyo / stat.gelap).toFixed(0)}`); }
 console.log(`Pernah buronan: ${stat.buron.length} orang, umur wafat ${rata(stat.buron)} | musim sebagai buronan ${stat.musimBuron}, nilai rata-rata ${rata(stat.nilai)}, maks ${Math.max(...stat.nilai)} | permohonan ampun ${stat.ampun.length}, diterima ${(stat.ampun.reduce((a, b) => a + b, 0) / stat.ampun.length * 100).toFixed(0)}% | pewaris buronan yang pulang dan hidup normal ${stat.warisanBuron}`);
+console.log(`Event per kehidupan (wafat di atas 40): buronan ${rata(stat.ulangBuron.map(x => x[1]))}x tersering; lainnya ${rata(stat.ulang.map(x => x[2]))} kartu, ${rata(stat.ulang.map(x => x[0]))} jenis berbeda, kartu tersering muncul ${rata(stat.ulang.map(x => x[1]))}x (${Object.entries(stat.sering).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]).join(', ')})`);
 console.log('Hasil misi', stat.tingkat); console.log('Sebab wafat', stat.sebab); console.log('Event', stat.event);
 console.log('Semua pemeriksaan lolos.');

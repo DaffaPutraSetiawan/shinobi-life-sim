@@ -120,7 +120,7 @@ function bukaTempat(id) {
   const galat = msg => msg ? `<p class="galat">${msg}</p>` : '';
   if (id === 'akademi' || id === 'lapangan') {
     const r = regu.find(o => o.id === G.rekanLatih);
-    buka(`${judul}<p>${id === 'akademi' ? 'Guru menulis lima pelajaran di papan. Kamu memilih yang mana?' : 'Boneka kayu, pasir, dan waktu yang tidak pernah cukup.'}</p>
+    buka(`${judul}<p>${id === 'akademi' ? 'Guru menulis lima pelajaran di papan. Kamu memilih yang mana?' : 'Boneka kayu, pasir, dan waktu yang tidak pernah cukup.'}${p.umur >= 25 ? ` <b>Setelah usia ${p.umur >= 35 ? 35 : 25}, latihan ${p.umur >= 35 ? 'hanya menambah sedikit' : 'jauh lebih lambat hasilnya'}.</b> Jurus, regu yang kuat, dan misi yang tepat kini lebih menentukan.` : ''}</p>
     ${regu.length ? `<fieldset class="chip" id="rekan"><legend>Berlatih bersama</legend><label><input type="radio" name="rekan" value="" ${r ? '' : 'checked'}><span>Sendiri</span></label>${regu.map(o => `<label><input type="radio" name="rekan" value="${o.id}" ${r === o ? 'checked' : ''}><span>${esc(o.nama)}</span></label>`).join('')}</fieldset>` : ''}
     <div class="daftar">${ATR.map(a => btn('latih:' + a, ATRIBUT[a].nama, ATRIBUT[a].ket, Math.floor(p.atr[a]), n)).join('')}</div>`);
   } else if (id === 'markas') {
@@ -216,7 +216,7 @@ function bukaPanduan() {
   buka(`<h2>Hari pertama</h2><p>Kamu enam tahun. Setiap tahun di akademi kamu punya <b>3 aksi</b>. Ketuk bangunan di peta untuk memakainya, lalu tekan <b>Tahun berikutnya</b>.</p><p>Di usia 12 kamu mendapat regu, misi, dan jurus sendiri, dan waktu berjalan per musim. Di usia 14 <b>Pasar Gelap</b> terbuka: kerja ilegal dengan bayaran besar, asal tidak ketahuan desa.</p><p>Satu aturan keras: hanya <b>anak kandung</b> yang bisa meneruskan permainan setelah karaktermu wafat.</p><button class="utama" data-a="tutup">Mulai</button>`);
 }
 function bukaMenu() {
-  buka(`<h2>Menu</h2><p>Permainan tersimpan otomatis di browser ini setiap kali kamu bertindak.</p><p class="redup">Versi 0.2, tahap 2: jalur buronan.</p><div class="daftar">${btn('panduan', 'Cara bermain')}${btn('ekspor', 'Salin simpanan', 'Untuk pindah perangkat atau cadangan')}${btn('impor', 'Muat dari teks simpanan')}${btn('ulangtanya', 'Mulai hidup baru', 'Menghapus permainan yang sekarang')}</div>`);
+  buka(`<h2>Menu</h2><p>Permainan tersimpan otomatis di browser ini setiap kali kamu bertindak.</p><p class="redup">Versi 0.2.</p><div class="daftar">${btn('panduan', 'Cara bermain')}${btn('ekspor', 'Salin simpanan', 'Untuk pindah perangkat atau cadangan')}${btn('impor', 'Muat dari teks simpanan')}${btn('ulangtanya', 'Mulai hidup baru', 'Menghapus permainan yang sekarang')}</div>`);
 }
 
 // ---------- Alur aksi, event, kematian ----------

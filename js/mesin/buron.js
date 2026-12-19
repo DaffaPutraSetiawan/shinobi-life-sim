@@ -57,7 +57,7 @@ export function buronMusiman(G) {
   const penjual = G.regu.map(i => orang(G, i)).find(o => rel(p, o.id).trust < 22 && peluang(G, 0.08));
   if (penjual) catat(G, `${penjual.nama} menjual tempat persembunyianmu.`, 'duka');
   const jeda = G.hitung - (G.terakhir.pemburu_bayaran ?? -99);
-  if (penjual || (jeda >= 3 && peluang(G, jepit(0.05 + p.buron.nilai / 2200, 0, 0.45)))) G.antre.push({ id: 'pemburu_bayaran', ctx: {} });
+  if (penjual || (jeda >= 5 && peluang(G, jepit(0.05 + p.buron.nilai / 2200, 0, 0.45)))) G.antre.push({ id: 'pemburu_bayaran', ctx: {} });
 }
 
 export const kuatSembunyi = p => Math.round(12 + p.atr.intrik / 4 + p.buron.nilai * 0.06);
@@ -69,9 +69,10 @@ export function faktorAmpun(G) {
   const intel = perang.find(d => G.intel[d]?.akurat && G.hitung - G.intel[d].kapan < 4);
   return [
     { nama: 'Karisma', nilai: Math.round(p.atr.karisma * 0.4), ada: true },
-    { nama: `${ISTILAH.pemimpin} yang memburumu sudah diganti`, nilai: 25, ada: G.desa[b.asal].pemimpin !== b.pemimpin },
+    { nama: 'Waktu yang sudah berlalu', nilai: Math.min(20, Math.floor((G.hitung - b.sejak) / 4) * 2), ada: true },
+    { nama: `${ISTILAH.pemimpin} yang memburumu sudah diganti`, nilai: 30, ada: G.desa[b.asal].pemimpin !== b.pemimpin },
     { nama: perang.length ? `Intel akurat tentang ${perang.map(d => DESA[d].nama).join(' atau ')}` : `Intel akurat tentang musuh saat ${DESA[b.asal].nama} berperang`, nilai: 45, ada: !!intel },
-    { nama: 'Nilai buruan', nilai: -Math.round(b.nilai / 20), ada: true },
+    { nama: 'Nilai buruan', nilai: -Math.round(b.nilai / 30), ada: true },
   ];
 }
 export const peluangAmpun = G => jepit(5 + faktorAmpun(G).reduce((s, f) => s + (f.ada ? f.nilai : 0), 0), 2, 95);

@@ -23,14 +23,16 @@ export function bakarUmur(G) {
   return { judul: 'Umur dibakar', teks: 'Kamu dapat satu aksi tambahan musim ini. Tubuhmu tidak akan pernah kembali seperti semula.', ubah: [`Vitalitas maks -${BIAYA_BAKAR} (permanen)`, 'Stress +6'] };
 }
 
+// Tubuh muda belajar paling cepat. Setelah 25, kemajuan datang jauh lebih lambat.
+export const laju = umur => (umur < 20 ? 1 : umur < 25 ? 0.5 : umur < 35 ? 0.2 : 0.1);
 export function kaliLatih(p, a) {
-  return (punya(p, 'disiplin') ? 1.15 : 1) * (punya(p, 'jenius') ? 1.15 : 1) * (a === 'teknik' && punya(p, 'chakra') ? 1.3 : 1) * (p.klan ? 1 : 1.1) * (fase(p) === 'akademi' ? 1.25 : 1) * (p.umur > 40 && a === 'tempur' ? 0.5 : 1);
+  return laju(p.umur) * (punya(p, 'disiplin') ? 1.15 : 1) * (punya(p, 'jenius') ? 1.15 : 1) * (a === 'teknik' && punya(p, 'chakra') ? 1.3 : 1) * (p.klan ? 1 : 1.1) * (fase(p) === 'akademi' ? 1.25 : 1) * (p.umur > 40 && a === 'tempur' ? 0.5 : 1);
 }
 export function latih(G, a, rekan) {
   const p = pemain(G);
   if (sisaAksi(G) < 1) return habis;
   pakai(G);
-  let n = 3.4 * (1 - p.atr[a] / 104) ** 1.25 * (0.8 + acak(G) * 0.4) * kaliLatih(p, a) * (1 + p.atr.wawasan / 400);
+  let n = 3.1 * Math.max(0, 1 - p.atr[a] / 101) ** 1.35 * (0.8 + acak(G) * 0.4) * kaliLatih(p, a) * (1 + p.atr.wawasan / 400);
   const ubah = [];
   let teks = pilih(G, TEKS_LATIH[a]);
   const r = orang(G, rekan);
@@ -42,7 +44,7 @@ export function latih(G, a, rekan) {
     ubah.push(`Trust ${r.nama} naik`);
   }
   if (p.dendam.length && ['tempur', 'teknik'].includes(a)) { n *= punya(p, 'pendendam') ? 1.4 : 1.2; ubah.push('Dorongan Benang Dendam'); }
-  n = Math.round(n * 10) / 10;
+  n = Math.max(0.1, Math.round(n * 10) / 10);
   p.atr[a] = jepit(p.atr[a] + n, 1, 100);
   p.stress = jepit(p.stress + 4, 0, 100);
   return { judul: `Latihan ${ATRIBUT[a].nama}`, teks, ubah: [`${ATRIBUT[a].nama} +${n.toLocaleString('id')}`, 'Stress +4', ...ubah] };
@@ -118,14 +120,14 @@ export function jalankanMisi(G, indeks, jid) {
       teks = sempurna ? 'Semuanya berjalan sesuai rencana, dan itu jauh lebih jarang terjadi dari yang orang kira.' : 'Tugas selesai. Perban dan laporan menyusul.';
     }
     // Pengalaman: misi yang lebih sulit dari kemampuanmu mengajarkan lebih banyak.
-    const xp = Math.round(jepit(0.7 + (sulitMisi(m) - p.atr[d.utama]) / 40, 0.1, 1.6) * 10) / 10;
-    p.atr[d.utama] = jepit(p.atr[d.utama] + xp, 1, 100); ubah.push(`${ATRIBUT[d.utama].nama} +${xp.toLocaleString('id')}`);
+    const xp = Math.round(jepit(0.5 + (sulitMisi(m) - p.atr[d.utama]) / 40, 0, 1.4) * laju(p.umur) * 10) / 10;
+    if (xp) { p.atr[d.utama] = jepit(p.atr[d.utama] + xp, 1, 100); ubah.push(`${ATRIBUT[d.utama].nama} +${xp.toLocaleString('id')}`); }
     if (!sempurna) { luka(7, 16); }
     tegang(sempurna ? 3 : 7);
     G.regu.forEach(i => ubahRel(p, i, sempurna ? 5 : 4));
     if (j && m.musuh && !m.ujian && peluang(G, 0.35)) {
       // Ada saksi. Kadang jadi dilema, kadang kabarnya bocor begitu saja.
-      if (G.hitung - (G.terakhir.saksi ?? -99) >= 6) G.antre.push({ id: 'saksi', ctx: { jurus: jid, musuh: m.musuh } });
+      if (G.hitung - (G.terakhir.saksi ?? -99) >= 24) G.antre.push({ id: 'saksi', ctx: { jurus: jid, musuh: m.musuh } });
       else { tambahEksposur(G, jid, m.musuh, 8, true); ubah.push(`Eksposur ${j.nama} di ${DESA[m.musuh].nama} +8%`); }
     }
   } else if (s >= -19) {

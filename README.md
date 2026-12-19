@@ -46,16 +46,20 @@ Tambahkan satu objek di `js/data/event.js`:
 
 ## Status
 
-**Sudah ada (v0.1):** pembuatan karakter, masa akademi, 3 aksi per musim + bakar umur, 5 atribut, 15 trait, regu 3 orang, 19 misi Rank D sampai S, ujian Chunin dan Jonin, racik jurus + eksposur + julukan, pernikahan dan anak, pewarisan dinasti, game over tanpa anak kandung, diplomasi dan perang antar-desa, kudeta, sindikat, Benang Dendam lintas generasi, info desa lawan yang tertutup dan bisa usang, 21 kartu event, simpan otomatis, ekspor/impor simpanan.
+**Sudah ada (v0.1):** pembuatan karakter, masa akademi, 3 aksi per musim + bakar umur, 5 atribut, 15 trait, regu 3 orang, 19 misi Rank D sampai S, ujian Chunin dan Jonin, racik jurus + eksposur + julukan, pernikahan dan anak, pewarisan dinasti, game over tanpa anak kandung, diplomasi dan perang antar-desa, kudeta, sindikat, Benang Dendam lintas generasi, info desa lawan yang tertutup dan bisa usang, simpan otomatis, ekspor/impor simpanan.
 
-**Baru di v0.2 tahap 1:** Pasar Gelap (usia 14), 4 jenis kontrak gelap, meter kecurigaan dengan penyelidikan dan sidang, 5 kartu event kehidupan ganda. Simpanan v0.1 tetap bisa dimuat.
+**Baru di v0.2:**
 
-**Baru di v0.2 tahap 2:** kabur dari desa, peta Lembah Tanpa Nama, 8 kontrak bursa, nilai buruan dan pemburu bayaran, komplotan, keluarga yang ikut atau tertinggal, pengampunan, 5 kartu event.
+- **Pasar Gelap** (usia 14): 4 jenis kontrak gelap, meter kecurigaan, penyelidikan, dan sidang.
+- **Jalur buronan:** kabur ke Lembah Tanpa Nama, 8 kontrak bursa, nilai buruan dan pemburu bayaran, komplotan, keluarga yang ikut atau tertinggal, pengampunan. Status buronan tidak diwariskan.
+- **44 kartu event.** Kartu yang jarang muncul diutamakan, dan beberapa kartu punya beberapa versi cerita (`narasi` boleh berupa daftar).
+- **Keseimbangan:** atribut tumbuh lebih lambat setelah usia 20 dan 25.
+
+Simpanan v0.1 tetap bisa dimuat.
 
 **Berikutnya:**
 
-1. v0.2 tahap 3: sekitar 10 event lagi dan keseimbangan setelah usia 25
-2. v0.3: misi bertahap dengan keputusan di tengah jalan, duel rival
-3. v0.4: politik, jadi Kepala Klan, Okashira, atau Ketua Sindikat
-4. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
-5. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.3: misi bertahap dengan keputusan di tengah jalan, duel rival
+2. v0.4: politik, jadi Kepala Klan, Okashira, atau Ketua Sindikat
+3. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
+4. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

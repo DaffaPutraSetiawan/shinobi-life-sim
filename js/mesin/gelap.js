@@ -36,7 +36,7 @@ const skor = (G, k) => { const p = pemain(G), d = dataGelap(k); return p.atr[d.u
 // Lemparan seragam -16..16. >=6 mulus, >=-5 berhasil, >=-15 gagal, sisanya kepergok.
 export function peluangGelap(G, k) { const s = skor(G, k), P = b => jepit((s + 16 - b) / 32, 0, 1); return { mulus: P(6), sukses: P(-5), selamat: P(-15) }; }
 // Terlalu sering beraksi dalam waktu dekat (panas) membuat tiap kontrak makin mencolok.
-export const curigaKontrak = (p, d) => Math.max(2, Math.round(d.curiga * (1 - p.atr.intrik / 300) * (1 + (p.panas || 0) * 0.15)));
+export const curigaKontrak = (p, d) => Math.max(2, Math.round(d.curiga * (1 - p.atr.intrik / 450) * (1 + (p.panas || 0) * 0.2)));
 // Makin dikenal di Pasar Gelap, makin sulit dan makin mahal kontraknya. Penuh setelah 50 kontrak.
 const nama = p => Math.min(1, (p.gelapKe || 0) / 50);
 export const bayarGelap = (p, d) => Math.round(d.bayar * (1 + nama(p) * 0.5) / 5) * 5;
@@ -80,7 +80,7 @@ export function jalankanGelap(G, i) {
   return { judul: d.nama, tingkat, teks, ubah };
 }
 
-export const kuatBersih = p => Math.round(7 + p.atr.intrik / 9);
+export const kuatBersih = p => Math.round(6 + p.atr.intrik / 11);
 export function bersihkanJejak(G) {
   const p = pemain(G);
   if (sisaAksi(G) < 1) return { galat: 'Aksi musim ini sudah habis.' };

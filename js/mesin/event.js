@@ -15,6 +15,8 @@ export const bolehNikah = (G, p, o) =>
 const PEMILIH = {
   sebaya: (G, p) => hidup(G).filter(o => o.desa === p.desa && o.id !== p.id && Math.abs(o.umur - p.umur) <= 2 && !o.ortu.some(i => p.ortu.includes(i))),
   regu: G => G.regu.map(i => orang(G, i)),
+  pasangan: (G, p) => [orang(G, p.pasangan)].filter(o => o?.hidup && o.desa === p.desa),
+  remaja: (G, p) => p.anak.map(i => orang(G, i)).filter(o => o?.hidup && o.desa === p.desa && o.umur >= 12 && o.umur < 18),
   dekat: (G, p) => [...G.regu, p.pasangan].map(i => orang(G, i)).filter(o => o?.hidup),
   // Rekan yang paling dipercaya, untuk dimintai alibi
   sekutu: (G, p) => PEMILIH.dekat(G, p).sort((a, b) => rel(p, b.id).trust - rel(p, a.id).trust).slice(0, 1),
@@ -38,6 +40,7 @@ function cekSyarat(G, e) {
   if (s.pangkatMin && p.pangkat < s.pangkatMin) return false;
   if (s.lajang && p.pasangan) return false;
   if (s.gelapMin && (p.gelapKe || 0) < s.gelapMin) return false;
+  if (s.curigaMin && (p.curiga || 0) < s.curigaMin) return false;
   if (s.musim != null && G.musim !== s.musim) return false;
   if (s.stressMax && p.stress > s.stressMax) return false;
   if (s.perang && !musuhPerang(G, p.desa).length) return false;
@@ -53,7 +56,12 @@ const bebasJeda = (G, e) => { const t = G.terakhir[e.id]; return t == null || (!
 
 export function undiEvent(G) {
   const c = EVENT.filter(e => cekSyarat(G, e));
-  if (c.length) G.antre.push({ id: pilih(G, c).id, ctx: {} });
+  if (!c.length) return;
+  // Kartu yang belum atau jarang muncul lebih diutamakan, supaya cerita tidak cepat berulang.
+  const bobot = c.map(e => 1 / (1 + (G.kali?.[e.id] || 0)) ** 2);
+  let r = acak(G) * bobot.reduce((a, b) => a + b, 0), i = 0;
+  while (i < c.length - 1 && (r -= bobot[i]) > 0) i++;
+  G.antre.push({ id: c[i].id, ctx: {} });
 }
 export function undiEventMisi(G) {
   const e = kartu('dilema');
@@ -75,9 +83,12 @@ export function bukaEvent(G) {
       c.musuh ??= pilih(G, musuhPerang(G, p.desa).length ? musuhPerang(G, p.desa) : DESA_UTAMA.filter(d => d !== p.desa));
       if (a.id === 'bayangan') c.sebab = p.dendam.find(d => d.id === c.target)?.sebab;
       G.terakhir[a.id] = G.hitung;
+      (G.kali ??= {})[a.id] = (G.kali[a.id] || 0) + 1;
+      // Kartu dengan beberapa versi cerita memakainya bergiliran.
+      if (Array.isArray(e.narasi)) c.v = (G.kali[a.id] - 1) % e.narasi.length;
       a.siap = true;
     }
-    return { kartu: e, ctx: c, narasi: isi(G, e.narasi, c), pilihan: e.pilihan.map((x, i) => ({ i, teks: isi(G, x.teks, c), kunci: kunciPilihan(p, x, c), cek: infoCek(G, x, c), ket: x.dampak?.kabur ? ringkasIkut(G) : ringkas(x) })) };
+    return { kartu: e, ctx: c, narasi: isi(G, Array.isArray(e.narasi) ? e.narasi[c.v || 0] : e.narasi, c), pilihan: e.pilihan.map((x, i) => ({ i, teks: isi(G, x.teks, c), kunci: kunciPilihan(p, x, c), cek: infoCek(G, x, c), ket: x.dampak?.kabur ? ringkasIkut(G) : ringkas(x) })) };
   }
   return null;
 }
@@ -134,7 +145,11 @@ export function terapkan(G, d, c = {}) {
   const p = pemain(G), u = [], t = orang(G, c.target);
   const namaT = t?.nama;
   for (const [k, n] of Object.entries(d)) {
-    if (ATRIBUT[k]) { p.atr[k] = jepit(p.atr[k] + n, 1, 100); u.push(`${ATRIBUT[k].nama} ${tanda(n)}`); }
+    if (ATRIBUT[k]) {
+      // Makin ahli, makin sedikit yang bisa dipelajari dari satu kejadian. Penuh sampai 50, sepertiga di 90.
+      const m = n > 0 ? Math.max(0.1, Math.round(n * jepit((110 - p.atr[k]) / 60, 0.1, 1) * 10) / 10) : n;
+      p.atr[k] = jepit(p.atr[k] + m, 1, 100); u.push(`${ATRIBUT[k].nama} ${m > 0 ? '+' : ''}${m.toLocaleString('id')}`);
+    }
     else if (k === 'vit') { p.vit = jepit(p.vit + n, 0, p.vitMaks); u.push(`Vitalitas ${tanda(n)}`); }
     else if (k === 'vitMax') { p.vitMaks = jepit(p.vitMaks + n, 0, 120); p.vit = Math.min(p.vit, p.vitMaks); u.push(`Vitalitas maks ${tanda(n)}`); }
     else if (k === 'stress') { p.stress = jepit(p.stress + n, 0, 100); u.push(`Stress ${tanda(n)}`); }
@@ -175,7 +190,7 @@ export function catatIntel(G, d, akurat) {
 
 // ---------- Kecurigaan ----------
 // Ambang 40 dan 70 memunculkan event sekali, lalu aktif lagi setelah meter turun cukup jauh.
-const AMBANG = [[40, 'tatapan', 28, 8], [70, 'selidik', 55, 4]]; // ambang, event, aktif lagi di bawah, jeda musim
+const AMBANG = [[40, 'tatapan', 28, 8], [70, 'selidik', 55, 8]]; // ambang, event, aktif lagi di bawah, jeda musim
 function setelCuriga(p) { p.tandaCuriga = (p.tandaCuriga || []).filter(id => p.curiga > AMBANG.find(a => a[1] === id)[2]); }
 export function tambahCuriga(G, n) {
   const p = pemain(G), lama = p.curiga || 0;

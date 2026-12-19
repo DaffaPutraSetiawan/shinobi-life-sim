@@ -66,6 +66,8 @@ export function lanjutPewaris(G, id) {
   tutupBuku(G);
   const sebab = G.gugur.sebab;
   G.gugur = null; G.antre = []; G.pemain = id; G.generasi++; G.regu = []; G.papan = []; G.calon = []; G.aksi = 0; G.bakar = false;
+  // Generasi baru: ingatan kartu dikurangi separuh, bukan dihapus.
+  for (const k of Object.keys(G.kali || {})) G.kali[k] = Math.floor(G.kali[k] / 2);
   for (const k of ['ujian_sifat', 'janji_kecil', 'rival', 'senja']) delete G.terakhir[k];
   const saudara = lama.anak.filter(i => i !== id && orang(G, i)?.hidup).length;
   p.ryo += Math.round(lama.ryo / (saudara + 1));
