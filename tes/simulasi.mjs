@@ -1,17 +1,18 @@
 // Memainkan ratusan kehidupan otomatis untuk memeriksa aturan kunci dan keseimbangan.
 // Jalankan: npm test
 import assert from 'node:assert/strict';
-import { duniaBaru, pemain, hidup, orang, fase, ATR } from '../js/mesin/keadaan.js';
+import { duniaBaru, pemain, hidup, orang, fase, ATR, nikahkan, lahirkan } from '../js/mesin/keadaan.js';
 import { musimBerikutnya, calonPewaris, lanjutPewaris, akhiri } from '../js/mesin/musim.js';
 import * as A from '../js/mesin/aksi.js';
 import { bukaEvent, jawabEvent } from '../js/mesin/event.js';
 import { jalankanGelap, bersihkanJejak, peluangGelap, targetAda, bisaGelap } from '../js/mesin/gelap.js';
+import { kabur, yangIkut, peluangAmpun, tebusan } from '../js/mesin/buron.js';
 import { keTeks, dariTeks } from '../js/mesin/simpan.js';
 import { KLAN, DESA_UTAMA } from '../js/data/dunia.js';
 
 const N = +process.argv[2] || 300;
 const acakJs = n => Math.floor(Math.random() * n);
-const stat = { gen: [], umur: [], pop: [], perang: 0, musim: 0, jonin: 0, chunin: 0, menikah: 0, gameOver: 0, sebab: {}, umurJonin: [], event: {}, tingkat: {}, kudeta: 0, sindikat: 0, puncak: {}, gelap: 0, gelapRyo: 0, ganda: [], bersih: [] };
+const stat = { gen: [], umur: [], pop: [], perang: 0, musim: 0, jonin: 0, chunin: 0, menikah: 0, gameOver: 0, sebab: {}, umurJonin: [], event: {}, tingkat: {}, kudeta: 0, sindikat: 0, puncak: {}, gelap: 0, gelapRyo: 0, ganda: [], bersih: [], ampun: [], buron: [], musimBuron: 0, nilai: [], warisanBuron: 0 };
 
 function layaniEvent(G) {
   let e, n = 0;
@@ -20,7 +21,9 @@ function layaniEvent(G) {
     stat.event[e.kartu.id] = (stat.event[e.kartu.id] || 0) + 1;
     const b = e.pilihan.filter(x => !x.kunci);
     assert(b.length, 'event tanpa pilihan: ' + e.kartu.id);
-    const h = jawabEvent(G, b[acakJs(b.length)].i);
+    // Bot kehidupan ganda sering memilih kabur saat disidang
+    const lari = e.kartu.id === 'tertangkap' && G.ganda && Math.random() < 0.6 && b.find(x => x.ket?.startsWith('Jadi buronan'));
+    const h = jawabEvent(G, (lari || b[acakJs(b.length)]).i);
     assert(!/undefined|NaN/.test(h.teks + h.ubah.join()), h.teks);
     if (++n > 30) throw Error('antrean event tidak habis');
     if (G.gugur) return;
@@ -31,7 +34,9 @@ function satuAksi(G) {
   const p = pemain(G);
   let h;
   if (fase(p) === 'akademi') h = A.latih(G, ATR[acakJs(5)]);
-  else if (p.vit < 45 && p.ryo >= 30) h = A.berobat(G);
+  else if (p.buron && p.ryo >= tebusan(p) && peluangAmpun(G) > 35 && G.hitung - p.buron.tolak >= 4) { h = A.ajukanAmpun(G); stat.ampun.push(p.buron ? 0 : 1); }
+  else if (p.buron && p.buron.nilai > 600 && Math.random() < 0.4) h = A.pindahSembunyi(G);
+  else if (p.vit < 45 && p.ryo >= A.biayaKlinik(p)) h = A.berobat(G);
   else if (p.vit < 35 || p.stress > 68) h = A.istirahat(G);
   else if (G.ganda && bisaGelap(p) && Math.random() < 0.45) {
     // Bot kehidupan ganda: bersihkan jejak saat panas, selain itu ambil kontrak terbaik. Versi ceroboh tidak pernah bersih-bersih.
@@ -39,7 +44,7 @@ function satuAksi(G) {
     else { const k = G.gelap.map((x, i) => ({ i, ok: targetAda(G, x), p: targetAda(G, x) ? peluangGelap(G, x).sukses : 0 })).filter(x => x.ok && x.p > 0.6).at(-1); if (k) { const r0 = p.ryo; h = jalankanGelap(G, k.i); stat.gelap++; stat.gelapRyo += p.ryo - r0; } }
   }
   else if (p.umur >= 19 && !p.pasangan && Math.random() < 0.5) { const c = A.cariCalon(G)[0]; if (c) { h = A.lamar(G, c.id); if (h.galat) h = A.dekati(G, c.id); } }
-  else if (p.pasangan && !p.anak.length && Math.random() < 0.4) h = A.waktuPasangan(G);
+  else if (p.pasangan && orang(G, p.pasangan).desa === p.desa && !p.anak.length && Math.random() < 0.4) h = A.waktuPasangan(G);
   else if (p.jurus.length < 3 && p.ryo > 80 && Math.random() < 0.3) h = A.racik(G, { nama: 'Uji ' + G.nid, elemen: 'api', fungsi: ['tunggal', 'area', 'kabur'][acakJs(3)], terlarang: Math.random() < 0.15 });
   if (!h || h.galat) {
     const opsi = G.papan.map((m, i) => ({ i, m, j: [...p.jurus, null].sort((a, b) => A.bonusJurus(G, m, b) - A.bonusJurus(G, m, a))[0] })).map(x => ({ ...x, p: A.peluangMisi(G, x.m, x.j).sukses }));
@@ -70,6 +75,8 @@ for (let i = 0; i < N; i++) {
       if (!jagaJ && p.pangkat === 3) { jagaJ = true; stat.umurJonin.push(p.umur); }
     }
     stat.musim++;
+    { const p = pemain(G); assert((p.desa === 'lembah') === !!p.buron, 'desa dan status buronan tidak sinkron');
+      if (p.buron) { stat.musimBuron++; stat.nilai.push(p.buron.nilai); assert(!p.curiga && !G.gelap.length); assert(G.gugur || G.papan.every(m => m.buron)); p.pernahBuron = true; } else assert(G.papan.every(m => !m.buron)); }
     if (Object.values(G.hub).some(h => h.status === 'perang')) stat.perang++;
     if (G.sindikat) stat.sindikat++;
     const n = hidup(G).length; stat.pop.push(n);
@@ -78,10 +85,11 @@ for (let i = 0; i < N; i++) {
       const p = orang(G, G.gugur.id);
       assert(p.curiga >= 0 && p.curiga <= 100); (G.ganda ? stat.ganda : stat.bersih).push([p.umur, p.tertangkap || 0, p.gelapKe || 0, G.ceroboh ? 1 : 0]);
       if (!G.ganda) assert(!p.tertangkap);
+      if (p.pernahBuron) stat.buron.push(p.umur);
       stat.umur.push(p.umur); if (p.pangkat === 3) stat.jonin++; if (p.pangkat >= 2) stat.chunin++; if (p.anak.length) stat.menikah++;
       const s = G.gugur.sebab.replace(/".*"/, 'X'); stat.sebab[s] = (stat.sebab[s] || 0) + 1;
       const c = calonPewaris(G);
-      if (c.length) { lanjutPewaris(G, c[0].id); assert(pemain(G).umur >= 6); jagaJ = pemain(G).pangkat === 3; } else { akhiri(G); stat.gameOver++; assert(G.tamat); }
+      if (c.length) { lanjutPewaris(G, c[0].id); assert(pemain(G).umur >= 6); if (pemain(G).buron) { stat.warisanBuron++; assert(pemain(G).umur >= 12); } jagaJ = pemain(G).pangkat === 3; } else { akhiri(G); stat.gameOver++; assert(G.tamat); }
     }
   }
   stat.gen.push(G.generasi);
@@ -90,6 +98,15 @@ for (let i = 0; i < N; i++) {
 }
 // Simpanan v0.1 tanpa data kehidupan ganda tetap bisa dimuat dan dilanjutkan
 { const G = duniaBaru({ nama: 'L', jk: 'P', desa: 'kuroshio', klan: 'elang', benih: 9 }); delete G.gelap; delete pemain(G).curiga; pemain(G).umur = 15; pemain(G).pangkat = 1; const B = dariTeks(keTeks(G)); assert(B && B.gelap.length === 0); B.antre = []; musimBerikutnya(B); assert(B.gelap.length > 0 && pemain(B).curiga === 0); }
+// Aturan keluarga: Trust 70 ikut kabur, di bawah itu tinggal
+for (const trust of [80, 40]) {
+  const G = duniaBaru({ nama: 'K', jk: 'L', desa: 'kirimori', klan: null, benih: 21 }), p = pemain(G); p.umur = 34; p.pangkat = 2;
+  const s = hidup(G).find(o => o.jk === 'P' && o.umur > 22 && o.umur < 38 && o.desa === 'kirimori'); const l = orang(G, s.pasangan); if (l) l.pasangan = null; nikahkan(p, s); p.relasi[s.id] = { trust, rival: 0 };
+  const k = lahirkan(G, p, s); k.umur = 5; kabur(G);
+  assert.equal(s.desa, trust >= 70 ? 'lembah' : 'kirimori'); assert.equal(k.desa, s.desa); assert.equal(s.pasangan, p.id); assert.equal(p.desa, 'lembah');
+  G.gugur = { id: p.id, sebab: 'uji' }; p.hidup = false; p.mati = { tahun: 1, umur: 34, sebab: 'uji' }; lanjutPewaris(G, k.id);
+  assert.equal(k.desa, 'kirimori'); assert(!k.buron); // anak kecil selalu dibesarkan di desa asal
+}
 // Bakar umur selalu memotong vitalitas maksimal secara permanen
 { const G = duniaBaru({ nama: 'B', jk: 'L', desa: 'kirimori', klan: null, benih: 5 }); pemain(G).umur = 15; const v = pemain(G).vitMaks; A.bakarUmur(G); assert.equal(pemain(G).vitMaks, v - 4); assert.equal(A.sisaAksi(G), 4); assert(A.bakarUmur(G).galat); }
 
@@ -102,5 +119,6 @@ console.log(`Penduduk ${Math.min(...stat.pop)}-${Math.max(...stat.pop)}, rata-ra
 console.log('Umur -> atribut puncak, ryo, jasa, stress, vitalitas maks:', Object.entries(stat.puncak).map(([u, r]) => `${u}: ${[0, 1, 2, 3, 4].map(i => Math.round(r.reduce((s, x) => s + x[i], 0) / r.length)).join('/')}`).join('  '));
 { const r = (a, i) => rata(a.map(x => x[i])), h = stat.ganda.filter(x => !x[3]), c = stat.ganda.filter(x => x[3]);
 console.log(`Hidup bersih: umur ${r(stat.bersih, 0)} | ganda hati-hati: umur ${r(h, 0)}, kontrak ${r(h, 2)}, tertangkap ${r(h, 1)}x | ganda ceroboh: umur ${r(c, 0)}, kontrak ${r(c, 2)}, tertangkap ${r(c, 1)}x | bayaran rata-rata ${(stat.gelapRyo / stat.gelap).toFixed(0)}`); }
+console.log(`Pernah buronan: ${stat.buron.length} orang, umur wafat ${rata(stat.buron)} | musim sebagai buronan ${stat.musimBuron}, nilai rata-rata ${rata(stat.nilai)}, maks ${Math.max(...stat.nilai)} | permohonan ampun ${stat.ampun.length}, diterima ${(stat.ampun.reduce((a, b) => a + b, 0) / stat.ampun.length * 100).toFixed(0)}% | pewaris lahir sebagai buronan ${stat.warisanBuron}`);
 console.log('Hasil misi', stat.tingkat); console.log('Sebab wafat', stat.sebab); console.log('Event', stat.event);
 console.log('Semua pemeriksaan lolos.');

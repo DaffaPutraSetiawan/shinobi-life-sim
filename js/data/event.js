@@ -12,7 +12,7 @@ export const EVENT = [
       { teks: 'Tukar kue itu dengan janji utang budi', dampak: { sifat: 'pragmatis', intrik: 3 }, hasil: 'Seorang teman kenyang, dan kamu punya satu janji di saku.' },
       { teks: 'Rebut sebelum yang lain bergerak', dampak: { sifat: 'nekat', tempur: 3 }, hasil: 'Kuenya hancur di tanganmu, tetapi tetap kuemu.' },
     ] },
-  { id: 'janji_kecil', kat: 'Akademi', judul: 'Janji di atas atap', sekali: true, syarat: { fase: 'akademi', umurMin: 9 },
+  { id: 'janji_kecil', kat: 'Akademi', judul: 'Janji di atas atap', sekali: true, syarat: { tempat: 'desa', fase: 'akademi', umurMin: 9 },
     narasi: 'Malam festival. Dari atap akademi, seluruh {desa} terlihat seperti kotak lampion. Temanmu bertanya, nanti kamu ingin jadi apa.',
     pilihan: [
       { teks: '"Pelindung desa ini."', dampak: { sifat: 'setia', karisma: 2 }, hasil: 'Ia tidak tertawa. Itu yang paling kamu ingat.' },
@@ -72,7 +72,7 @@ export const EVENT = [
     ] },
 
   // ---------- Keluarga ----------
-  { id: 'jodoh', kat: 'Keluarga', judul: 'Perjodohan klan', target: 'jodoh', jeda: 16, syarat: { fase: 'aktif', umurMin: 19, umurMax: 45, lajang: true, pangkatMin: 1 },
+  { id: 'jodoh', kat: 'Keluarga', judul: 'Perjodohan klan', target: 'jodoh', jeda: 16, syarat: { tempat: 'desa', fase: 'aktif', umurMin: 19, umurMax: 45, lajang: true, pangkatMin: 1 },
     narasi: 'Dua kepala keluarga minum teh tanpa menyentuh kuenya. Nama {target} disebut, lalu namamu. Semua orang menatapmu seolah jawabannya sudah ada.',
     pilihan: [
       { teks: 'Terima perjodohan', dampak: { nikah: true, ryo: 120, rep: 4 }, hasil: 'Upacaranya sederhana. {target} berbisik, "Setidaknya kita sama-sama gugup."' },
@@ -116,14 +116,14 @@ export const EVENT = [
       { teks: 'Minta maaf dan beri ganti rugi', dampak: { ryo: -150, hapusPemburu: true, rep: 4 }, hasil: 'Ia menerima uangnya dengan tangan gemetar, bukan karena takut.' },
       { teks: 'Menghilang ke kerumunan', cek: { atribut: 'intrik', sulit: 45 }, sukses: { stress: 6 }, gagal: { vit: -20, stress: 8 }, hasil: 'Kamu kehilangan dia di pasar.', hasilGagal: 'Pisau lempar lebih cepat dari kerumunan.' },
     ] },
-  { id: 'wajib', kat: 'Perang', judul: 'Panggilan wajib tugas', jeda: 5, syarat: { fase: 'aktif', perang: true, umurMax: 60 },
+  { id: 'wajib', kat: 'Perang', judul: 'Panggilan wajib tugas', jeda: 5, syarat: { tempat: 'desa', fase: 'aktif', perang: true, umurMax: 60 },
     narasi: 'Lonceng menara berbunyi tiga kali. Perang dengan {musuh} membutuhkan semua yang bisa memegang senjata, dan namamu ada di daftar.',
     pilihan: [
       { teks: 'Garis depan', cek: { atribut: 'tempur', sulit: 48 }, sukses: { jasa: 5, rep: 8, vit: -15, stress: 10, sifat: 'veteran' }, gagal: { vit: -38, stress: 18, jasa: 2 }, hasil: 'Garis bertahan. Kamu tidak menghitung berapa yang tidak kembali.', hasilGagal: 'Kamu diseret mundur oleh orang yang tidak kamu kenal.' },
       { teks: 'Tenda medis', cek: { atribut: 'wawasan', sulit: 40 }, sukses: { jasa: 3, rep: 6, stress: 10, karisma: 2 }, gagal: { stress: 18, jasa: 1 }, hasil: 'Empat puluh luka dijahit dalam satu malam.', hasilGagal: 'Kamu kehabisan perban sebelum kehabisan pasien.' },
       { teks: 'Bayar pengganti', dampak: { ryo: -200, rep: -10 }, sifat: { setia: { stress: 15 } }, hasil: 'Orang itu lebih muda darimu. Kamu tidak bertanya namanya.' },
     ] },
-  { id: 'bisikan', kat: 'Perang', judul: 'Bisikan di kedai', jeda: 14, syarat: { fase: 'aktif' },
+  { id: 'bisikan', kat: 'Perang', judul: 'Bisikan di kedai', jeda: 14, syarat: { tempat: 'desa', fase: 'aktif' },
     narasi: 'Pria bertopi jerami menggeser gulungan kecil ke arahmu. "{musuh} menarik pasukannya dari utara. Informasi segar, harga teman."',
     pilihan: [
       { teks: 'Beli dan laporkan ke markas', cek: { atribut: 'wawasan', sulit: 42 }, sukses: { ryo: -30, jasa: 2, intelMusuh: true, rep: 3 }, gagal: { ryo: -30, rep: -5, stress: 6 }, hasil: 'Kamu menyaring yang benar dari yang palsu. Markas mencatat namamu.', hasilGagal: 'Laporan itu umpan. Satu regu pulang lebih sedikit dari saat berangkat.' },
@@ -132,7 +132,7 @@ export const EVENT = [
     ] },
 
   // ---------- Kehidupan ganda ----------
-  { id: 'tawaran', kat: 'Kehidupan ganda', judul: 'Tawaran dari Pasar Gelap', sekali: true, syarat: { fase: 'aktif', umurMin: 14 },
+  { id: 'tawaran', kat: 'Kehidupan ganda', judul: 'Tawaran dari Pasar Gelap', sekali: true, syarat: { tempat: 'desa', fase: 'aktif', umurMin: 14 },
     narasi: 'Perempuan bertudung itu tahu namamu, pangkatmu, dan berapa sisa uangmu. "Satu bungkusan, satu malam, dan tidak ada yang perlu tahu."',
     pilihan: [
       { teks: 'Ambil bungkusannya', dampak: { ryo: 80, curiga: 8, intrik: 2 }, sifat: { setia: { stress: 12 } }, hasil: 'Isinya ringan. Uangnya tidak. Sejak malam itu kamu tahu pintu mana yang harus diketuk di Pasar Gelap.' },
@@ -156,11 +156,48 @@ export const EVENT = [
   { id: 'tertangkap', kat: 'Kehidupan ganda', judul: 'Lampu-lampu menyala serentak', syarat: { pemicu: 'curiga' },
     narasi: 'Pasar Gelap tiba-tiba terang. Enam penjaga {desa}, satu gulungan berisi semua malammu, dan atasanmu sendiri yang membacakannya.',
     pilihan: [
-      { teks: 'Terima hukuman', dampak: { hukum: true }, hasil: 'Lambang pangkatmu dilepas di depan semua orang. Dewan memberimu kesempatan kedua dengan suara terpecah.' },
+      { teks: 'Terima hukuman', maksTertangkap: 2, dampak: { hukum: true }, hasil: 'Lambang pangkatmu dilepas di depan semua orang. Dewan memberimu kesempatan kedua dengan suara terpecah.' },
       { teks: 'Suap sebelum sidang', dampak: { ryo: -300, curigaJadi: 45, rep: -5 }, hasil: 'Satu halaman hilang dari gulungan itu. Orang yang mencabutnya sekarang tahu hargamu.' },
       { teks: 'Bela diri di depan dewan', cek: { atribut: 'karisma', sulit: 58 }, sukses: { curigaJadi: 35, stress: 15 }, gagal: { hukum: true, stress: 10 }, hasil: 'Kamu berbicara selama satu jam. Bukti yang sama mulai terdengar seperti penyamaran tugas.', hasilGagal: 'Dewan mendengarkan dengan sopan, lalu membacakan keputusan yang sudah ditulis sejak pagi.' },
+      { teks: 'Kabur malam itu juga', dampak: { kabur: true }, hasil: 'Kamu melempar lampion ke tumpukan jerami dan berlari sebelum nama lengkapmu selesai dibacakan.' },
     ] },
-  { id: 'kenalan_lama', kat: 'Kehidupan ganda', judul: 'Orang yang tahu terlalu banyak', jeda: 32, syarat: { fase: 'aktif', gelapMin: 3 },
+  { id: 'pelarian', kat: 'Buronan', judul: 'Pelarian tengah malam', syarat: { pemicu: 'kabur' },
+    narasi: 'Lonceng di belakangmu tidak berhenti berbunyi. Di depan ada tembok terakhir, dan setelahnya hanya peta yang tidak pernah selesai digambar.',
+    pilihan: [
+      { teks: 'Lewat saluran air', cek: { atribut: 'intrik', sulit: 40 }, sukses: { stress: 8 }, gagal: { vit: -18, stress: 12 }, hasil: 'Kamu keluar di hilir dengan bau yang akan menempel seminggu, dan tanpa satu pun yang mengejar.', hasilGagal: 'Jeruji terakhir ternyata baru dipasang. Kamu mematahkannya, dan dua jarimu.' },
+      { teks: 'Terobos gerbang', cek: { atribut: 'tempur', sulit: 46 }, sukses: { stress: 5, rep: -5, buruan: 30 }, gagal: { vit: -28, stress: 12, buruan: 20 }, hasil: 'Tiga penjaga jatuh. Besok namamu akan diucapkan dengan nada lain.', hasilGagal: 'Kamu lolos dengan anak panah masih di punggung.' },
+      { teks: 'Tinggalkan semua barangmu dan lari', dampak: { ryo: -80, stress: 10 }, hasil: 'Tas yang kamu jatuhkan memberi waktu satu menit. Satu menit cukup.' },
+    ] },
+  { id: 'pemburu_bayaran', kat: 'Buronan', judul: 'Pemburu bayaran', syarat: { pemicu: 'pemburu' },
+    narasi: 'Api unggunmu belum mati ketika burung-burung berhenti bersuara. Orang itu duduk di seberang api, gulungan bergambar wajahmu di pangkuannya. "Gambarnya kurang mirip," katanya.',
+    pilihan: [
+      { teks: 'Lawan', cek: { atribut: 'tempur', pemburu: true }, sukses: { rep: -4, buruan: 20, ryo: 60, vit: -6 }, gagal: { vit: -38, stress: 12 }, hasil: 'Ia kalah dengan sopan. Dompetnya cukup tebal untuk orang yang hidup dari kepala orang lain.', hasilGagal: 'Kamu lolos ke dalam kabut, meninggalkan darah yang mudah diikuti.' },
+      { teks: 'Menghilang ke celah tebing', cek: { atribut: 'intrik', pemburu: true, geser: -6 }, sukses: { stress: 5, intrik: 1 }, gagal: { vit: -24, stress: 10 }, hasil: 'Ia berdiri lama di tepi celah, lalu menggulung gambarmu.', hasilGagal: 'Celah itu buntu. Ia sudah tahu.' },
+      { teks: 'Bayar lebih mahal dari kepalamu', dampak: { ryo: -160, buruan: -15 }, hasil: 'Ia menghitung dua kali. "Aku tidak menemukan siapa-siapa di sini."' },
+    ] },
+  { id: 'kabar_rumah', kat: 'Buronan', judul: 'Kabar dari rumah', target: 'tertinggal', jeda: 6, syarat: { fase: 'aktif', tempat: 'lembah', keluargaJauh: true },
+    narasi: 'Seorang pedagang garam menyelipkan surat di bawah mangkukmu. Tulisan tangan {target}. Orang-orang berhenti menyapa di pasar, tetapi mereka masih makan dan masih menunggu.',
+    pilihan: [
+      { teks: 'Kirim 80 Ryo lewat pedagang itu', dampak: { ryo: -80, trust: 18, stress: -8 }, hasil: 'Dua minggu kemudian, mangkukmu berisi surat kedua. Lebih pendek, dan lebih hangat.' },
+      { teks: 'Menyelinap pulang satu malam', cek: { atribut: 'intrik', sulit: 48 }, sukses: { trust: 30, stress: -22 }, gagal: { vit: -22, buruan: 30, trust: 8 }, hasil: 'Kalian berbicara tanpa menyalakan lampu. Fajar datang terlalu cepat.', hasilGagal: 'Patroli melihat bayanganmu di atap. Kamu hanya sempat melihat jendelanya.' },
+      { teks: 'Minta {target} menyusul', butuhTrust: 60, dampak: { jemput: true, stress: -15 }, hasil: 'Tujuh malam kemudian, ada ketukan yang kamu kenal.' },
+      { teks: 'Bakar suratnya', dampak: { trust: -12, stress: 10 }, hasil: 'Lebih aman begini. Kamu mengulang kalimat itu sampai apinya habis.' },
+    ] },
+  { id: 'poster', kat: 'Buronan', judul: 'Wajahmu di papan pengumuman', jeda: 12, syarat: { fase: 'aktif', tempat: 'lembah' },
+    narasi: 'Seorang anak menatap poster di dinding, lalu menatapmu, lalu poster lagi. Ibunya belum menoleh.',
+    pilihan: [
+      { teks: 'Beri isyarat untuk diam', cek: { atribut: 'karisma', sulit: 36 }, sukses: { stress: -6, rep: 2 }, gagal: { buruan: 25, stress: 6 }, hasil: 'Anak itu mengangguk serius, seolah baru diangkat jadi mata-mata.', hasilGagal: 'Ia menunjukmu dengan suara yang sangat lantang.' },
+      { teks: 'Cabut posternya', dampak: { buruan: -15, stress: 4 }, hasil: 'Kertasnya masih basah oleh lem. Baru ditempel pagi ini.' },
+      { teks: 'Tanda tangani posternya', butuh: { intrik: 35 }, dampak: { rep: -8, buruan: 20, stress: -10 }, hasil: 'Seminggu kemudian, poster bertanda tanganmu dijual tiga kali lipat.' },
+    ] },
+  { id: 'api_unggun', kat: 'Buronan', judul: 'Cerita di sekitar api', target: 'regu', jeda: 14, syarat: { fase: 'aktif', tempat: 'lembah' },
+    narasi: '{target} melempar ranting ke api. "Semua orang di sini punya satu nama yang tidak mereka sebut. Giliranmu."',
+    pilihan: [
+      { teks: 'Ceritakan yang sebenarnya', dampak: { trust: 22, stress: -12 }, hasil: 'Tidak ada yang menghakimi. Mereka semua pernah berlari dari gerbang yang sama, di desa yang berbeda.' },
+      { teks: 'Karang cerita yang lebih hebat', butuh: { karisma: 32 }, dampak: { trust: 10, rep: -5 }, hasil: 'Besok pagi ceritamu sudah punya naga.' },
+      { teks: 'Tidur lebih dulu', dampak: { trust: -8, vit: 6 }, hasil: 'Kamu mendengar mereka membicarakanmu sampai larut.' },
+    ] },
+  { id: 'kenalan_lama', kat: 'Kehidupan ganda', judul: 'Orang yang tahu terlalu banyak', jeda: 32, syarat: { tempat: 'desa', fase: 'aktif', gelapMin: 3 },
     narasi: 'Kurir kontrak pertamamu kini mabuk di kedai dan bercerita keras-keras tentang "si murid sopan yang kerja malam". Belum ada yang bertanya siapa.',
     pilihan: [
       { teks: 'Bayari kamar dan diamnya', dampak: { ryo: -60, curiga: -5 }, hasil: 'Ia tertidur sebelum sempat berterima kasih. Besoknya ia tidak ingat apa-apa.' },
@@ -169,14 +206,14 @@ export const EVENT = [
     ] },
 
   // ---------- Kejadian kecil ----------
-  { id: 'festival', kat: 'Desa', judul: 'Malam lampion', jeda: 14, syarat: { fase: 'aktif', musim: 1 },
+  { id: 'festival', kat: 'Desa', judul: 'Malam lampion', jeda: 14, syarat: { tempat: 'desa', fase: 'aktif', musim: 1 },
     narasi: 'Seluruh {desa} turun ke jalan. Untuk satu malam, tidak ada yang bertanya pangkat.',
     pilihan: [
       { teks: 'Menari sampai pagi', dampak: { stress: -18, karisma: 2 }, hasil: 'Kakimu pegal. Pundakmu ringan.' },
       { teks: 'Ikut lomba memanah berhadiah', cek: { atribut: 'tempur', sulit: 40 }, sukses: { ryo: 70, rep: 3 }, gagal: { ryo: -15, stress: -5 }, hasil: 'Tepat di tengah, tiga kali.', hasilGagal: 'Panahmu mengenai gong. Semua orang tertawa, termasuk kamu.' },
       { teks: 'Berjaga di atap', dampak: { jasa: 1, wawasan: 2, stress: 2 }, hasil: 'Lampion terlihat lebih indah dari atas sini.' },
     ] },
-  { id: 'pinjam', kat: 'Regu', judul: 'Pinjaman seorang rekan', target: 'regu', jeda: 20, syarat: { fase: 'aktif' },
+  { id: 'pinjam', kat: 'Regu', judul: 'Pinjaman seorang rekan', target: 'regu', jeda: 20, syarat: { tempat: 'desa', fase: 'aktif' },
     narasi: '{target} tidak menatap matamu saat meminta. Adiknya sakit, dan tabib tidak menerima janji.',
     pilihan: [
       { teks: 'Beri 80 Ryo, tanpa catatan', dampak: { ryo: -80, trust: 25 }, hasil: 'Ia membungkuk terlalu dalam untuk seorang rekan.' },

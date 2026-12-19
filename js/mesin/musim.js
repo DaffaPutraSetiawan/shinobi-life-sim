@@ -5,8 +5,9 @@ import { orang, pemain, hidup, punya, fase, catat, lahirkan, ATR, umurBulat, PAN
 import { tickDunia, matikan, bentukRegu, segarkanPapan, bahayaTua, tambahDendam } from './dunia.js';
 import { undiEvent } from './event.js';
 import { segarkanGelap, curigaMusiman } from './gelap.js';
+import { buronMusiman } from './buron.js';
 
-export const biayaHidup = p => (p.umur < 12 ? 0 : 10 + Math.max(0, p.pangkat - 1) * 18 + (p.pasangan ? 12 : 0) + p.anak.length * 10 + Math.round(Math.max(0, p.ryo - 500) * 0.04)); // makin kaya, makin besar rumah tangganya
+export const biayaHidup = p => (p.umur < 12 ? 0 : 10 + (p.buron ? 8 : Math.max(0, p.pangkat - 1) * 18) + (p.pasangan ? 12 : 0) + p.anak.length * 10 + Math.round(Math.max(0, p.ryo - 500) * 0.04)); // makin kaya, makin besar rumah tangganya
 
 function tubuhPemain(G) {
   const p = pemain(G);
@@ -17,13 +18,13 @@ function tubuhPemain(G) {
   if (p.umur === 12 && p.pangkat === 0) { p.pangkat = 1; catat(G, 'Kamu lulus akademi dan menjadi Genin.', 'pribadi'); }
   const b = biayaHidup(p);
   if (p.umur >= 12) {
-    p.ryo += p.pangkat * 10; // tunjangan pangkat
+    if (!p.buron) p.ryo += p.pangkat * 10; // tunjangan pangkat
     if (p.ryo < b) { p.ryo = 0; p.stress = jepit(p.stress + 8, 0, 100); if (!G.bokek) catat(G, 'Uangmu tidak cukup untuk biaya hidup. Stress naik tiap musim sampai kamu punya penghasilan lagi.', 'pribadi'); G.bokek = true; } else { p.ryo -= b; G.bokek = false; }
   }
   if (p.umur % 1 === 0 && p.umur > 50 && p.rep) p.rep -= Math.sign(p.rep);
   // Anak
   const s = orang(G, p.pasangan);
-  if (s) {
+  if (s && s.desa === p.desa) {
     const ibu = p.jk === 'P' ? p : s;
     if (ibu.umur < 43 && p.anak.length < 4 && peluang(G, (p.anak.length ? 0.04 : 0.1) + (G.musimBersama ? 0.28 : 0))) {
       const k = lahirkan(G, p, s);
@@ -46,6 +47,7 @@ export function musimBerikutnya(G) {
   bentukRegu(G);
   segarkanPapan(G);
   curigaMusiman(G);
+  buronMusiman(G);
   segarkanGelap(G);
   if (p.stress >= 100) G.antre.push({ id: 'runtuh', ctx: {} });
   else if (!G.antre.length && peluang(G, fase(p) === 'akademi' ? 1 : 0.5)) undiEvent(G);
@@ -55,7 +57,7 @@ export const calonPewaris = G => orang(G, G.gugur?.id ?? G.pemain).anak.map(i =>
 
 function tutupBuku(G) {
   const o = orang(G, G.gugur.id);
-  if (!G.silsilah.some(s => s.id === o.id)) G.silsilah.push({ id: o.id, nama: o.nama, umur: umurBulat(o), sebab: G.gugur.sebab, pangkat: PANGKAT_NAMA[o.pangkat], rep: Math.round(o.rep), tahun: G.tahun, jurus: o.jurus.map(j => G.jurus[j]?.nama).filter(Boolean) });
+  if (!G.silsilah.some(s => s.id === o.id)) G.silsilah.push({ id: o.id, nama: o.nama, umur: umurBulat(o), sebab: G.gugur.sebab, pangkat: o.buron ? 'Buronan' : PANGKAT_NAMA[o.pangkat], rep: Math.round(o.rep), tahun: G.tahun, jurus: o.jurus.map(j => G.jurus[j]?.nama).filter(Boolean) });
 }
 export function akhiri(G) { tutupBuku(G); G.tamat = true; G.antre = []; }
 
@@ -75,7 +77,10 @@ export function lanjutPewaris(G, id) {
   p.relasi = {};
   for (const [k, r] of Object.entries(lama.relasi)) if (r.trust >= 60 && orang(G, k)?.hidup && k !== id) p.relasi[k] = { trust: Math.round(r.trust * 0.5), rival: 0 };
   catat(G, `${lama.nama} ${sebab}. ${p.nama} melanjutkan nama keluarga.`, 'pribadi');
-  if (p.desa === 'lembah') p.desa = lama.desa;
+  if (lama.buron) {
+    if (p.desa === 'lembah' && p.umur >= 12) p.buron = { asal: lama.buron.asal, nilai: Math.max(80, Math.round(lama.buron.nilai * 0.35)), sejak: G.hitung, pemimpin: G.desa[lama.buron.asal].pemimpin, tolak: -99, warisan: true };
+    else if (p.desa === 'lembah') { p.desa = lama.buron.asal; catat(G, `${p.nama} diselundupkan pulang ke ${DESA[p.desa].nama} dan dibesarkan di sana.`, 'pribadi'); }
+  } else if (p.desa === 'lembah') p.desa = lama.desa;
   // Jabatan politik belum bisa dimainkan di versi ini, jadi pewaris melepasnya.
   for (const x of [...Object.values(G.desa), ...Object.values(G.klan)]) for (const k of ['pemimpin', 'kepala']) if (x[k] === id) x[k] = null;
   // Pewaris yang masih balita: dunia berjalan sampai ia cukup umur masuk akademi.
@@ -83,6 +88,6 @@ export function lanjutPewaris(G, id) {
   if (p.umur < 12 && p.umur % 1) { do { tickDunia(G); p.umur += 0.25; } while (p.umur % 1); }
   if (p.umur === 12 && !p.pangkat) p.pangkat = 1;
   p.stress = jepit(p.stress + 10, 0, 90);
-  p.curiga = Math.round((lama.curiga || 0) * 0.2); // nama keluarga ikut dicurigai
+  p.curiga = p.buron ? 0 : lama.buron ? 15 : Math.round((lama.curiga || 0) * 0.2); // nama keluarga ikut dicurigai
   bentukRegu(G); segarkanPapan(G); segarkanGelap(G);
 }

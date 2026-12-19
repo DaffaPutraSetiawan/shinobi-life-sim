@@ -36,7 +36,7 @@ button:disabled { cursor: not-allowed; }
 .titik.kunci span { background: #dfe6ecd9; color: var(--redup); box-shadow: none; }
 .titik.aku span { background: var(--nila); color: #fff; }
 .status { position: absolute; translate: -50% -50%; font-size: 13px; font-weight: 900; color: #fff; padding: 2px 10px; border-radius: 20px; }
-.damai { background: var(--hijau); } .siaga { background: #96600a; } .perang { background: var(--beni); }
+.damai { background: var(--hijau); } .siaga { background: #96600a; } .perang { background: var(--beni); } .buron { background: #5b4684; }
 .mode { position: absolute; top: 12px; left: 12px; display: flex; background: var(--kertas); border-radius: 4px; padding: 3px; box-shadow: 0 2px 8px #15284a4d; }
 .mode button { min-height: 40px; padding: 6px 14px; border-radius: 3px; font-weight: 700; white-space: nowrap; }
 .mode [aria-pressed=true] { background: var(--nila); color: #fff; }
@@ -119,6 +119,8 @@ button.pilih:hover:not(:disabled) { background: var(--nila); color: #fff; } butt
 .galat { color: var(--beni); font-weight: 700; }
 .tombol2 { display: flex; gap: 10px; flex-wrap: wrap; } .tombol2 > * { flex: 1 1 150px; }
 .data { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0; } .data dt { color: var(--redup); } .data dd { margin: 0; font-weight: 700; }
+.hitung { grid-template-columns: minmax(0, 1fr) auto; } .hitung dd { text-align: right; white-space: nowrap; }
+.data .belum { color: #6b778b; font-weight: 400; }
 .sifat dt { color: var(--tinta); font-weight: 900; max-width: 11em; } .sifat dd { font-weight: 400; }
 .peringatan { background: #fbe3e7; padding: 12px 14px; border-radius: 4px; display: grid; gap: 10px; }
 

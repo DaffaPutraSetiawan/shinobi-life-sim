@@ -50,11 +50,12 @@ Tambahkan satu objek di `js/data/event.js`:
 
 **Baru di v0.2 tahap 1:** Pasar Gelap (usia 14), 4 jenis kontrak gelap, meter kecurigaan dengan penyelidikan dan sidang, 5 kartu event kehidupan ganda. Simpanan v0.1 tetap bisa dimuat.
 
+**Baru di v0.2 tahap 2:** kabur dari desa, peta Lembah Tanpa Nama, 8 kontrak bursa, nilai buruan dan pemburu bayaran, komplotan, keluarga yang ikut atau tertinggal, pengampunan, pewaris buronan, 5 kartu event.
+
 **Berikutnya:**
 
-1. v0.2 tahap 2: jalur buronan di Lembah Tanpa Nama, nilai buruan, pemburu bayaran, pengampunan
-2. v0.2 tahap 3: sekitar 15 event lagi dan keseimbangan setelah usia 25
-3. v0.3: misi bertahap dengan keputusan di tengah jalan, duel rival
-4. v0.4: politik, jadi Kepala Klan, Okashira, atau Ketua Sindikat
-5. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
-6. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.2 tahap 3: sekitar 10 event lagi dan keseimbangan setelah usia 25
+2. v0.3: misi bertahap dengan keputusan di tengah jalan, duel rival
+3. v0.4: politik, jadi Kepala Klan, Okashira, atau Ketua Sindikat
+4. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
+5. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

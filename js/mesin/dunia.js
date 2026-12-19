@@ -1,6 +1,7 @@
 // World tick: dunia bergerak tiap musim, urutan sesuai GDD 4.1.
 import { DESA, DESA_UTAMA, KLAN, ISTILAH, FUNGSI } from '../data/dunia.js';
 import { MISI, RANK, UJIAN } from '../data/misi.js';
+import { BURON } from '../data/buron.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
 import { ATR, orang, pemain, hidup, punya, hub, kunciHub, catat, rel, ubahRel, buatOrang, nikahkan, lahirkan, terkuat, kuasa, musuhPerang, namaKlan, fase } from './keadaan.js';
 
@@ -54,7 +55,7 @@ function siklusHidup(G) {
       for (let i = 0; i < 2; i++) { const a = pilih(G, ATR); o.atr[a] = jepit(o.atr[a] + bulat(G, 0, naik * 2) * (1 - o.atr[a] / 115) * (punya(o, 'jenius') ? 1.3 : 1), 1, 95) | 0; }
       if (o.umur > 40) { o.atr.tempur = Math.max(5, o.atr.tempur - bulat(G, 1, 2)); o.vitMaks = Math.max(30, o.vitMaks - 1); }
       if (o.umur === 10 && !o.sifat.some(s => ['setia', 'disiplin'].includes(s))) o.sifat.push(pilih(G, ['setia', 'ambisius', 'pragmatis', 'kasih', 'pendendam', 'paranoid', 'disiplin', 'nekat']));
-      if (o.umur === 12 && o.desa !== 'lembah') o.pangkat = 1;
+      if (o.umur === 12) o.pangkat = 1;
       const k = Math.max(...ATR.map(a => o.atr[a]));
       if (o.pangkat === 1 && o.umur >= 15 && k >= 42 && peluang(G, 0.4)) { o.pangkat = 2; if (G.regu.includes(o.id)) catat(G, `${o.nama}, rekan regumu, naik menjadi Chunin.`); }
       else if (o.pangkat === 2 && o.umur >= 20 && k >= 60 && peluang(G, 0.3)) o.pangkat = 3;
@@ -64,7 +65,7 @@ function siklusHidup(G) {
       const perang = musuhPerang(G, o.desa);
       if (peluang(G, (perang.length ? 0.011 : 0.0016) * (G.sindikat ? 1.4 : 1))) {
         const lawan = perang.length ? pilih(G, perang) : 'lembah';
-        const pelaku = pilih(G, hidup(G).filter(x => x.desa === lawan && (x.pangkat >= 2 || lawan === 'lembah') && x.id !== p.id));
+        const pelaku = pilih(G, hidup(G).filter(x => x.desa === lawan && (x.pangkat >= 2 || (lawan === 'lembah' && x.umur >= 18)) && x.id !== p.id && x.id !== p.pasangan && !p.anak.includes(x.id)));
         if (pelaku) pelaku.rep -= 3;
         matikan(G, o, pelaku ? `gugur di tangan ${pelaku.nama} dari ${DESA[lawan].nama}` : 'gugur dalam misi', pelaku);
         continue;
@@ -89,7 +90,7 @@ function siklusHidup(G) {
       buatOrang(G, { desa: d, klan, umur: bulat(G, 4, 9) });
     }
   }
-  if (hidup(G).filter(o => o.desa === 'lembah').length < 5) {
+  if (hidup(G).filter(o => o.desa === 'lembah' && o.umur >= 18 && o.id !== p.id && o.id !== p.pasangan && !p.anak.includes(o.id)).length < 5) {
     const x = pilih(G, hidup(G).filter(o => DESA_UTAMA.includes(o.desa) && o.pangkat >= 1 && o.umur > 18 && o.id !== p.id && !G.regu.includes(o.id) && o.id !== p.pasangan && !p.anak.includes(o.id) && G.desa[o.desa].pemimpin !== o.id));
     if (x) { catat(G, `${x.nama} membelot dari ${DESA[x.desa].nama}. Namanya masuk ${ISTILAH.buron}.`); lepasPasangan(G, x); x.desa = 'lembah'; }
   }
@@ -167,6 +168,14 @@ export function segarkanPapan(G) {
   const p = pemain(G);
   G.papan = [];
   if (p.pangkat < 1) return;
+  if (p.buron) {
+    const perang = Object.entries(G.hub).filter(([, h]) => h.status === 'perang').flatMap(([k]) => k.split('|'));
+    const ada = BURON.filter(m => p.buron.nilai >= m.minimal && (!m.perang || perang.length));
+    const pilihan = new Set(ada.filter(m => m.perang).concat(pilih(G, ada.filter(m => m.rank === ada.at(-1).rank))));
+    while (pilihan.size < Math.min(4, ada.length)) pilihan.add(pilih(G, ada));
+    for (const m of pilihan) G.papan.push({ id: m.id, buron: true, musuh: !m.musuh ? null : m.perang ? pilih(G, perang) : peluang(G, 0.5) ? p.buron.asal : pilih(G, DESA_UTAMA), kali: 1 });
+    return;
+  }
   const boleh = MISI.filter(m => RANK[m.rank].pangkat <= p.pangkat);
   const tinggi = boleh.filter(m => RANK[m.rank].pangkat === p.pangkat);
   const isi = new Set();
@@ -193,7 +202,7 @@ export function bentukRegu(G) {
     rel(p, c.id);
     G.regu.push(c.id); baru = true;
   }
-  if (baru) catat(G, `Regumu sekarang: ${G.regu.map(i => orang(G, i).nama).join(' dan ')}.`, 'pribadi');
+  if (baru) catat(G, `${p.buron ? 'Komplotanmu' : 'Regumu'} sekarang: ${G.regu.map(i => orang(G, i).nama).join(' dan ')}.`, 'pribadi');
 }
 
 // Buang orang mati yang tidak lagi terhubung dengan siapa pun yang penting, supaya save tetap kecil.

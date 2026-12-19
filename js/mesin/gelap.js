@@ -7,7 +7,7 @@ import { matikan } from './dunia.js';
 import { tambahCuriga } from './event.js';
 import { sisaAksi } from './aksi.js';
 
-export const bisaGelap = p => p.umur >= UMUR_GELAP;
+export const bisaGelap = p => p.umur >= UMUR_GELAP && !p.buron;
 export const dataGelap = k => GELAP.find(x => x.id === k.id);
 const isi = (G, t, k) => t.replace('{klien}', DESA[k.klien].nama).replace('{target}', orang(G, k.target)?.nama ?? 'seseorang');
 export const teksGelap = (G, k) => isi(G, dataGelap(k).teks[k.t], k);

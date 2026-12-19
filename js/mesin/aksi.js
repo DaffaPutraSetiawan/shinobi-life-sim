@@ -1,6 +1,8 @@
 // Semua aksi musiman pemain. Tiap aksi mengembalikan { judul, teks, ubah } atau { galat }.
 import { DESA, DESA_UTAMA, ATRIBUT, ELEMEN, FUNGSI, ISTILAH, KLAN } from '../data/dunia.js';
 import { MISI, RANK, UJIAN, PAJAK } from '../data/misi.js';
+import { BURON } from '../data/buron.js';
+import { tambahBuruan, kuatSembunyi, peluangAmpun, tebusan, pulang, JEDA_AMPUN } from './buron.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
 import { orang, pemain, hidup, punya, fase, rel, ubahRel, nikahkan, catat, PANGKAT_NAMA } from './bantu.js';
 import { matikan, segarkanPapan } from './dunia.js';
@@ -54,9 +56,9 @@ const TEKS_LATIH = {
 };
 
 // ---------- Misi ----------
-export const dataMisi = m => (m.ujian ? UJIAN[m.ujian] : MISI.find(x => x.id === m.id));
+export const dataMisi = m => (m.ujian ? UJIAN[m.ujian] : (m.buron ? BURON : MISI).find(x => x.id === m.id));
 export const sulitMisi = m => dataMisi(m).sulit ?? RANK[dataMisi(m).rank].sulit;
-export const bayarMisi = m => (m.ujian ? 0 : Math.round(RANK[dataMisi(m).rank].bayar * m.kali * (1 - PAJAK)));
+export const bayarMisi = m => (m.ujian ? 0 : m.buron ? dataMisi(m).bayar : Math.round(RANK[dataMisi(m).rank].bayar * m.kali * (1 - PAJAK)));
 
 export function dayaJurus(G, j, p = pemain(G)) {
   return (j.daya + p.atr.teknik * 0.06) * (punya(p, 'chakra') ? 1.15 : 1) * (punya(p, 'retak') ? 0.75 : 1);
@@ -88,7 +90,7 @@ export function jalankanMisi(G, indeks, jid) {
   const p = pemain(G), m = G.papan[indeks];
   if (sisaAksi(G) < 1) return habis;
   if (!m) return { galat: 'Kontrak ini sudah diambil orang lain.' };
-  pakai(G);
+  pakai(G); p.beraksi = true;
   G.papan.splice(indeks, 1);
   const d = dataMisi(m), rk = RANK[d.rank], s = skorDasar(G, m, jid) + acak(G) * 32 - 16, j = G.jurus[jid];
   const ubah = [], tahan = (punya(p, 'paranoid') ? 0.8 : 1) * (punya(p, 'nekat') ? 1.3 : 1) * (j?.fungsi === 'pulih' ? 0.6 : 1);
@@ -107,11 +109,12 @@ export function jalankanMisi(G, indeks, jid) {
       catat(G, `Kamu lulus ${d.nama} dan menjadi ${PANGKAT_NAMA[m.ujian]}.`, 'pribadi');
       teks = 'Namamu dipanggil. Seseorang memberi hormat lebih dulu, dan butuh sedetik untuk sadar bahwa hormat itu untukmu.';
     } else {
-      const b = Math.round(bayarMisi(m) * (sempurna ? 1.2 : 1) * (1 + Math.max(0, p.rep) / 500));
-      p.ryo += b; p.jasa += jasa; G.desa[p.desa].kas += Math.round(rk.bayar * PAJAK);
-      const rp = sempurna ? Math.ceil(rk.jasa / 2) + 1 : 1;
+      const b = Math.round(bayarMisi(m) * (sempurna ? 1.2 : 1) * (1 + Math.max(0, m.buron ? -p.rep : p.rep) / 500));
+      p.ryo += b; ubah.push(`${ISTILAH.uang} +${b}`);
+      const rp = (sempurna ? Math.ceil(rk.jasa / 2) + 1 : 1) * (m.buron ? -1 : 1);
       p.rep = jepit(p.rep + rp, -100, 100);
-      ubah.push(`${ISTILAH.uang} +${b}`, `Jasa +${jasa}`, `Reputasi +${rp}`);
+      if (m.buron) ubah.push(`Reputasi ${rp}`, ...akibatBuron(G, d, m, sempurna));
+      else { p.jasa += jasa; G.desa[p.desa].kas += Math.round(rk.bayar * PAJAK); ubah.push(`Jasa +${jasa}`, `Reputasi +${rp}`); }
       teks = sempurna ? 'Semuanya berjalan sesuai rencana, dan itu jauh lebih jarang terjadi dari yang orang kira.' : 'Tugas selesai. Perban dan laporan menyusul.';
     }
     // Pengalaman: misi yang lebih sulit dari kemampuanmu mengajarkan lebih banyak.
@@ -150,8 +153,42 @@ export function jalankanMisi(G, indeks, jid) {
     }
   }
   if (p.vit <= 0) matikan(G, p, `gugur dalam misi "${d.nama}"`);
-  else if (!m.ujian) undiEventMisi(G);
+  else if (!m.ujian && !m.buron) undiEventMisi(G);
   return { judul: d.nama, tingkat, teks, ubah };
+}
+
+// ---------- Buronan ----------
+function akibatBuron(G, d, m, sempurna) {
+  const p = pemain(G), u = tambahBuruan(G, d.buruan * (sempurna ? 0.8 : 1.2));
+  if (d.akibat === 'kas' && m.musuh) { G.desa[m.musuh].kas = Math.max(0, G.desa[m.musuh].kas - d.bayar); u.push(`Kas ${DESA[m.musuh].nama} -${d.bayar}`); }
+  if (d.akibat === 'gulungan' && sempurna && (p.gulungan || []).length < 3) {
+    const elemen = pilih(G, Object.keys(ELEMEN)), fungsi = pilih(G, Object.keys(FUNGSI)), id = 'j' + G.nid++;
+    const nama = `${pilih(G, ['Taring', 'Nafas', 'Cakar', 'Bisikan', 'Tirai', 'Gema'])} ${{ api: 'Bara', air: 'Arus', tanah: 'Batu', angin: 'Topan', petir: 'Guntur', fisik: 'Besi', ilusi: 'Kabut', medis: 'Lumut' }[elemen]}`;
+    G.jurus[id] = { id, nama, elemen, fungsi, terlarang: false, daya: 10 + bulat(G, 0, 3), pembuat: `seseorang dari ${DESA[m.musuh].nama}`, julukan: false, eksposur: {} };
+    p.gulungan = [...(p.gulungan || []), id]; u.push(`Gulungan baru: ${nama}`);
+  }
+  return u;
+}
+export function pindahSembunyi(G) {
+  const p = pemain(G);
+  if (sisaAksi(G) < 1) return habis;
+  pakai(G);
+  const n = kuatSembunyi(p); p.stress = jepit(p.stress + 3, 0, 100);
+  return { judul: 'Pindah persembunyian', teks: pilih(G, ['Gua baru, nama baru, dan cerita baru tentang dari mana asal bekas lukamu.', 'Kamu meninggalkan jejak kaki ke utara, lalu berjalan ke selatan di atas batu.', 'Poster wajahmu di pasar kini punya kumis. Itu membantu lebih dari yang kamu kira.']), ubah: [...tambahBuruan(G, -n), 'Stress +3'] };
+}
+export function ajukanAmpun(G) {
+  const p = pemain(G), b = p.buron;
+  if (sisaAksi(G) < 1) return habis;
+  if (G.hitung - b.tolak < JEDA_AMPUN) return { galat: 'Permohonan terakhirmu baru saja ditolak. Tunggu setahun.' };
+  if (p.ryo < tebusan(p)) return { galat: `Siapkan ${tebusan(p)} ${ISTILAH.uang} untuk melunasi nilai buruanmu.` };
+  pakai(G);
+  const asal = DESA[b.asal].nama, harga = tebusan(p);
+  if (acak(G) * 100 < peluangAmpun(G)) {
+    p.ryo -= harga;
+    return { judul: 'Gerbang dibuka', teks: `Penjaga ${asal} membaca surat itu dua kali, lalu menyingkir. Tidak ada yang bersorak. Tidak ada yang menyerang juga.`, ubah: [`${ISTILAH.uang} -${harga}`, ...pulang(G)] };
+  }
+  b.tolak = G.hitung; p.stress = jepit(p.stress + 10, 0, 100);
+  return { judul: 'Permohonan ditolak', teks: `Suratmu kembali dalam keadaan terbakar separuh. Uangmu tidak diambil. ${asal} ingin kamu tahu bahwa itu pun penghinaan.`, ubah: ['Stress +10', 'Bisa dicoba lagi setahun lagi'] };
 }
 
 // ---------- Jurus ----------
@@ -205,7 +242,7 @@ export function nongkrong(G) {
   pakai(G); p.ryo -= 10;
   G.regu.forEach(i => ubahRel(p, i, 9 + p.atr.karisma / 12, -2));
   p.stress = jepit(p.stress - 9, 0, 100);
-  return { judul: 'Semeja dengan regu', teks: `${G.regu.map(i => orang(G, i).nama).join(' dan ')} berebut tusuk sate terakhir. Kamu yang mendapatkannya.`, ubah: [`${ISTILAH.uang} -10`, 'Trust regu naik', 'Stress -9'] };
+  return { judul: p.buron ? 'Semeja dengan komplotan' : 'Semeja dengan regu', teks: `${G.regu.map(i => orang(G, i).nama).join(' dan ')} berebut tusuk sate terakhir. Kamu yang mendapatkannya.`, ubah: [`${ISTILAH.uang} -10`, 'Trust regu naik', 'Stress -9'] };
 }
 export function bermain(G, id) {
   const p = pemain(G), o = orang(G, id);
@@ -257,15 +294,16 @@ export function lamar(G, id) {
 }
 
 // ---------- Pemulihan ----------
-export const BIAYA_KLINIK = 30;
+export const biayaKlinik = p => (p.buron ? 60 : 30);
 export function berobat(G) {
   const p = pemain(G);
   if (sisaAksi(G) < 1) return habis;
-  if (p.ryo < BIAYA_KLINIK) return { galat: `Tabib minta ${BIAYA_KLINIK} ${ISTILAH.uang}.` };
+  const biaya = biayaKlinik(p);
+  if (p.ryo < biaya) return { galat: `Tabib minta ${biaya} ${ISTILAH.uang}.` };
   if (p.vit >= p.vitMaks) return { galat: 'Vitalitasmu sudah penuh.' };
-  pakai(G); p.ryo -= BIAYA_KLINIK;
+  pakai(G); p.ryo -= biaya;
   const n = Math.min(p.vitMaks - p.vit, 34); p.vit += n;
-  return { judul: 'Perawatan klinik', teks: 'Ramuannya pahit, tabibnya lebih pahit lagi. Keduanya manjur.', ubah: [`${ISTILAH.uang} -${BIAYA_KLINIK}`, `Vitalitas +${Math.round(n)}`] };
+  return { judul: 'Perawatan klinik', teks: 'Ramuannya pahit, tabibnya lebih pahit lagi. Keduanya manjur.', ubah: [`${ISTILAH.uang} -${biaya}`, `Vitalitas +${Math.round(n)}`] };
 }
 export function istirahat(G) {
   const p = pemain(G);
@@ -278,7 +316,7 @@ export function istirahat(G) {
 export function waktuPasangan(G) {
   const p = pemain(G), o = orang(G, p.pasangan);
   if (sisaAksi(G) < 1) return habis;
-  if (!o) return { galat: 'Kamu belum menikah.' };
+  if (!o || o.desa !== p.desa) return { galat: 'Pasanganmu tidak ada di sini.' };
   pakai(G); G.musimBersama = true; ubahRel(p, o.id, 10); p.stress = jepit(p.stress - 14, 0, 100);
   return { judul: `Musim bersama ${o.nama}`, teks: 'Kalian memperbaiki pagar, gagal memasak, dan tertawa lebih banyak dari setahun terakhir.', ubah: ['Stress -14', 'Peluang punya anak naik musim ini'] };
 }

@@ -5,6 +5,7 @@ import { SIFAT } from '../data/sifat.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
 import { orang, pemain, hidup, punya, fase, musuhPerang, ubahRel, rel, nikahkan, buatOrang, catat, hub, umurBulat } from './keadaan.js';
 import { matikan, militer, segarkanPapan } from './dunia.js';
+import { kabur, ringkasIkut, tambahBuruan, kuatPemburu } from './buron.js';
 
 const kartu = id => EVENT.find(e => e.id === id);
 export const bolehNikah = (G, p, o) =>
@@ -18,7 +19,9 @@ const PEMILIH = {
   // Rekan yang paling dipercaya, untuk dimintai alibi
   sekutu: (G, p) => PEMILIH.dekat(G, p).sort((a, b) => rel(p, b.id).trust - rel(p, a.id).trust).slice(0, 1),
   jodoh: (G, p) => hidup(G).filter(o => bolehNikah(G, p, o)),
-  anak: (G, p) => p.anak.map(i => orang(G, i)).filter(o => o?.hidup && o.umur >= 4 && o.umur < 12),
+  anak: (G, p) => p.anak.map(i => orang(G, i)).filter(o => o?.hidup && o.desa === p.desa && o.umur >= 4 && o.umur < 12),
+  // Keluarga yang tertinggal di desa asal saat pemain jadi buronan
+  tertinggal: (G, p) => { const s = orang(G, p.pasangan); return p.buron ? (s?.desa === p.buron.asal ? [s] : p.anak.map(i => orang(G, i)).filter(o => o?.hidup && o.desa === p.buron.asal)) : []; },
   dendam: (G, p) => p.dendam.map(d => orang(G, d.id)).filter(o => o?.hidup),
   pemburu: (G, p) => hidup(G).filter(o => o.umur >= 14 && o.id !== p.pasangan && !p.anak.includes(o.id) && o.dendam.some(d => d.id === p.id)),
 };
@@ -26,6 +29,7 @@ const PEMILIH = {
 function cekSyarat(G, e) {
   const p = pemain(G), s = e.syarat || {};
   if (s.pemicu) return false; // hanya lewat pemicu
+  if (s.tempat && (s.tempat === 'lembah') !== !!p.buron) return false;
   const f = fase(p);
   if (s.fase === 'akademi' && f !== 'akademi') return false;
   if (s.fase === 'aktif' && f === 'akademi') return false;
@@ -39,6 +43,7 @@ function cekSyarat(G, e) {
   if (s.perang && !musuhPerang(G, p.desa).length) return false;
   if (s.punyaAnakKecil && !PEMILIH.anak(G, p).length) return false;
   if (s.punyaDendam && !PEMILIH.dendam(G, p).length) return false;
+  if (s.keluargaJauh && !PEMILIH.tertinggal(G, p).length) return false;
   if (s.diburu && !PEMILIH.pemburu(G, p).length) return false;
   if (!bebasJeda(G, e)) return false;
   if (e.target && !PEMILIH[e.target](G, p).length) return false;
@@ -72,7 +77,7 @@ export function bukaEvent(G) {
       G.terakhir[a.id] = G.hitung;
       a.siap = true;
     }
-    return { kartu: e, ctx: c, narasi: isi(G, e.narasi, c), pilihan: e.pilihan.map((x, i) => ({ i, teks: isi(G, x.teks, c), kunci: kunciPilihan(p, x, c), cek: infoCek(G, x, c), ket: ringkas(x) })) };
+    return { kartu: e, ctx: c, narasi: isi(G, e.narasi, c), pilihan: e.pilihan.map((x, i) => ({ i, teks: isi(G, x.teks, c), kunci: kunciPilihan(p, x, c), cek: infoCek(G, x, c), ket: x.dampak?.kabur ? ringkasIkut(G) : ringkas(x) })) };
   }
   return null;
 }
@@ -82,12 +87,13 @@ function isi(G, t, c) {
   return t.replace(/\{(\w+)\}/g, (_, k) => m[k] ?? 'seseorang');
 }
 function kunciPilihan(p, x, c) {
+  if (x.maksTertangkap && (p.tertangkap || 0) >= x.maksTertangkap) return 'Dewan tidak memberi kesempatan ketiga';
   if (x.butuhTrust && rel(p, c.target).trust < x.butuhTrust) return `Butuh Trust ${x.butuhTrust} (sekarang ${rel(p, c.target).trust})`;
   for (const [a, n] of Object.entries(x.butuh || {})) if (p.atr[a] < n) return `Butuh ${ATRIBUT[a].nama} ${n} (punyamu ${Math.floor(p.atr[a])})`;
   if (x.dampak?.ryo < 0 && p.ryo + x.dampak.ryo < 0) return `Butuh ${-x.dampak.ryo} ${ISTILAH.uang}`;
   return null;
 }
-function sulitCek(G, x, c) { return x.cek.lawan ? orang(G, c.target)?.atr[x.cek.atribut] ?? 40 : x.cek.sulit; }
+function sulitCek(G, x, c) { return x.cek.pemburu ? kuatPemburu(pemain(G)) + (x.cek.geser || 0) : x.cek.lawan ? orang(G, c.target)?.atr[x.cek.atribut] ?? 40 : x.cek.sulit; }
 function infoCek(G, x, c) {
   if (!x.cek) return null;
   const p = pemain(G), b = x.cek.lawan && punyaDendam(p, c.target) ? 8 : 0;
@@ -103,6 +109,7 @@ function ringkas(x) {
   if (d.rep) r.push(`Reputasi ${tanda(d.rep)}`);
   if (d.curiga) r.push(`Kecurigaan ${tanda(d.curiga)}`);
   if (d.hukum) r.push('Pangkat turun, sebagian besar harta disita');
+  if (d.buruan) r.push(`Nilai buruan ${tanda(d.buruan)}`);
   if (d.eksposur) r.push(`Eksposur ${tanda(d.eksposur)}%`);
   return r.join(', ');
 }
@@ -134,6 +141,9 @@ export function terapkan(G, d, c = {}) {
     else if (k === 'stressJadi') { p.stress = n; u.push(`Stress turun ke ${n}`); }
     else if (k === 'rep') { p.rep = jepit(p.rep + n, -100, 100); u.push(`Reputasi ${tanda(n)}`); }
     else if (k === 'ryo' || k === 'jasa') { p[k] = Math.max(0, p[k] + n); u.push(`${LABEL[k]} ${tanda(n)}`); }
+    else if (k === 'kabur') { u.push(...kabur(G)); G.antre.unshift({ id: 'pelarian', ctx: {} }); }
+    else if (k === 'buruan') u.push(...tambahBuruan(G, n));
+    else if (k === 'jemput' && t) { const ikut = [t, ...p.anak.map(i => orang(G, i))].filter((o, i, a) => o?.hidup && o.desa === p.buron?.asal && (o === t || o.umur < 18) && a.indexOf(o) === i); ikut.forEach(o => (o.desa = 'lembah')); u.push(`${ikut.map(o => o.nama).join(', ')} sekarang bersamamu`); catat(G, `${ikut.map(o => o.nama).join(', ')} menyusulmu ke Lembah Tanpa Nama.`, 'pribadi'); }
     else if (k === 'curiga') u.push(...tambahCuriga(G, n));
     else if (k === 'curigaJadi') { p.curiga = n; setelCuriga(p); u.push(`Kecurigaan turun ke ${n}`); }
     else if (k === 'hukum') u.push(...hukum(G));
@@ -169,6 +179,7 @@ const AMBANG = [[40, 'tatapan', 28, 8], [70, 'selidik', 55, 4]]; // ambang, even
 function setelCuriga(p) { p.tandaCuriga = (p.tandaCuriga || []).filter(id => p.curiga > AMBANG.find(a => a[1] === id)[2]); }
 export function tambahCuriga(G, n) {
   const p = pemain(G), lama = p.curiga || 0;
+  if (p.buron) return []; // sudah jadi buronan, tidak ada lagi yang perlu dicurigai
   p.curiga = Math.round(jepit(lama + n, 0, 100));
   setelCuriga(p);
   const antre = id => { if (!G.antre.some(a => a.id === id)) G.antre.push({ id, ctx: {} }); };

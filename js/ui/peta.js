@@ -7,6 +7,8 @@ const PALET = [
   { langit: ['#d5835e', '#fae0ad'], jauh: '#c79d8b', tengah: '#a8834e', tanah: '#d3b262', tanah2: '#bd994b', daun: ['#dd5f31', '#e89c36'], jalan: '#f1ddb0', gugur: '#dd5f31', surya: '#d93a2f' },
   { langit: ['#7f9cbd', '#e8eff5'], jauh: '#b3c4d4', tengah: '#8ea6b4', tanah: '#edf2f5', tanah2: '#d7e1e8', daun: ['#f4f8fa', '#cfdce4'], jalan: '#cdd7dd', gugur: '#ffffff', surya: '#fff' },
 ];
+// Lembah Tanpa Nama: tanah lebih gersang dari desa mana pun.
+const LEMBAH = [['#bdb58a', '#a79f77'], ['#aab077', '#949a62'], ['#bd9b62', '#a68450'], ['#dde2e8', '#c6ced8']];
 export const WARNA_LANGIT = PALET.map(m => m.langit[0]), WARNA_LAUT = '#2b6296';
 export const WARNA_MUSIM = ['#d9658a', '#2f8a56', '#cf5a2a', '#4f7ea8'];
 
@@ -33,7 +35,7 @@ function rumah(x, y, w, n, atap, m, musim, hias = '') {
 }
 
 const TITIK = {
-  markas: [455, 196], balai: [262, 262], akademi: [652, 268], klinik: [226, 420], kedai: [668, 428], gang: [392, 402], rumah: [338, 566], lapangan: [560, 566],
+  markas: [455, 196], balai: [262, 262], akademi: [652, 268], klinik: [226, 420], kedai: [668, 428], gang: [392, 402], gerbang: [652, 268], rumah: [338, 566], lapangan: [560, 566],
 };
 export const titikDesa = id => { const [x, y] = TITIK[id]; return [x / 9, y / 6.4]; };
 
@@ -43,8 +45,19 @@ function gang(x, y, musim) {
   return `<ellipse cx="${x + 4}" cy="${y + 2}" rx="52" ry="8" fill="#14243a" opacity=".22"/><rect x="${x - 10}" y="${y - 40}" width="22" height="40" fill="#15111f"/>${gubuk(-46, 36, 38, 0.45)}${gubuk(12, 32, 46, 0.55)}<path d="M${x - 10} ${y - 36}h22" stroke="#5a3b2e" stroke-width="3"/><circle cx="${x + 1}" cy="${y - 24}" r="13" fill="#b58be0" opacity=".3"/><ellipse cx="${x + 1}" cy="${y - 25}" rx="6" ry="8" fill="#b58be0"/><path d="M${x + 30} ${y}v-13h15v13Z" fill="#7a5540"/>`;
 }
 
+// Reruntuhan: ngarai di kiri-kanan, tembok kastil runtuh, dan patung tanpa kepala.
+function reruntuhan(salju) {
+  const bata = (x, y, n) => Array.from({ length: n }, (_, i) => `<path d="M${x + i * 26} ${y + (i % 2) * 12}h18" stroke="#6b6478" stroke-width="4"/>`).join('');
+  return `<path d="M-10 320V60L60 40L120 90L150 170L210 210L230 320Z" fill="#7d6a6b"/><path d="M60 40L120 90L150 170L210 210L230 320H120L90 180Z" fill="#5e4e54"/><path d="M910 320V50L850 30L790 80L770 160L700 200L680 320Z" fill="#7d6a6b"/><path d="M850 30L910 50V320H800L830 170Z" fill="#5e4e54"/><path d="M-10 130L96 116M-10 200L130 190M780 150L910 136M716 220L910 204" stroke="#a08c88" stroke-width="5" opacity=".5"/>${salju ? '<path d="M-10 60L60 40L120 90L104 96L66 66L30 78L-10 84ZM790 80L850 30L910 50V76L856 58L812 96Z" fill="#fff"/>' : ''}
+  <path d="M330 300V196H352V176H372V196H392V150L420 138V300ZM500 300V170H524V190H544V170H560L584 214V300Z" fill="#8b8396"/><path d="M392 150L420 138V300H396ZM560 170L584 214V300H562Z" fill="#665f74"/>${bata(338, 216, 2)}${bata(338, 246, 3)}${bata(506, 208, 2)}${bata(506, 240, 3)}
+  <path d="M356 196q8-14 18-4M520 190q10-12 22-2" stroke="${salju ? '#fff' : '#6f8f5a'}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+}
+// Gerbang perbatasan: torii batu retak dengan surat-surat permohonan.
+const gerbang = (x, y) => `<ellipse cx="${x}" cy="${y + 2}" rx="74" ry="11" fill="#14243a" opacity=".2"/><path d="M${x - 50} ${y}L${x - 44} ${y - 104}H${x - 28}L${x - 32} ${y}ZM${x + 32} ${y}L${x + 28} ${y - 104}H${x + 44}L${x + 50} ${y}Z" fill="#a8443d"/><path d="M${x + 38} ${y}L${x + 37} ${y - 104}H${x + 44}L${x + 50} ${y}Z" fill="#7b2c2c"/><path d="M${x - 74} ${y - 128}Q${x} ${y - 108} ${x + 74} ${y - 128}L${x + 68} ${y - 106}Q${x} ${y - 92} ${x - 68} ${y - 106}Z" fill="#2c2536"/><rect x="${x - 54}" y="${y - 84}" width="108" height="11" fill="#a8443d"/><g fill="#fff">${[-22, -8, 6, 20].map((d, i) => `<path d="M${x + d - 4} ${y - 73}h9v${18 + (i % 2) * 8}h-9Z"/>`).join('')}</g>`;
+
 function ciriDesa(desa, m, musim) {
   const snow = musim === 3;
+  if (desa === 'lembah') return reruntuhan(snow);
   if (desa === 'tetsugake') return `<path d="M-10 300L40 120L110 96L150 40L230 60L262 150L330 190L340 320H-10Z" fill="#8f5a4a"/><path d="M110 96L150 40L230 60L262 150L330 190L340 320H190L170 180Z" fill="#6e3f38"/><path d="M20 190L170 178M0 240L185 235M190 130L262 150M180 210L336 222" stroke="#b98570" stroke-width="5" opacity=".6"/><path d="M910 310V70L850 50L790 92L760 80L700 170L640 190L610 320Z" fill="#8f5a4a"/><path d="M910 310V70L850 50L820 140L840 320Z" fill="#6e3f38"/><path d="M650 220L820 208M690 170L812 150" stroke="#b98570" stroke-width="5" opacity=".6"/>${snow ? '<path d="M110 96L150 40L230 60L246 104L200 84L160 92L132 120ZM760 80L790 92L850 50L910 70V100L850 84L800 120Z" fill="#fff"/>' : ''}<rect x="78" y="196" width="40" height="46" rx="18" fill="#2a1d22"/><path d="M96 190C84 160 118 150 100 120C92 104 112 96 108 78" stroke="#fff" stroke-width="12" fill="none" opacity=".35" stroke-linecap="round"/>`;
   if (desa === 'kuroshio') return `<rect x="-10" y="216" width="920" height="120" fill="#2b5c94"/><rect x="-10" y="216" width="920" height="26" fill="#5f95bd"/>${[[40, 262], [190, 250], [360, 266], [520, 252], [690, 268], [830, 254], [110, 290], [600, 292], [770, 296]].map(([x, y]) => `<path d="M${x} ${y}q14-14 28 0q14-14 28 0" stroke="#e9f4fa" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')}<path d="M20 310C40 250 70 236 96 200C120 236 150 260 170 310Z" fill="#2d3550"/><path d="M96 200C120 236 150 260 170 310H110Z" fill="#1e2440"/><g transform="translate(590 226)"><path d="M-40 8Q0 28 44 6L34 24H-30Z" fill="#4a2f2a"/><path d="M0 8V-58M4-54Q36-30 6-4Z" fill="#f7efe0" stroke="#4a2f2a" stroke-width="3"/></g><g transform="translate(770 232) scale(.6)"><path d="M-40 8Q0 28 44 6L34 24H-30Z" fill="#4a2f2a"/><path d="M0 8V-58M4-54Q36-30 6-4Z" fill="#f7efe0" stroke="#4a2f2a" stroke-width="3"/></g>`;
   const hijau = snow ? '#5d7f86' : musim === 2 ? '#4d6b4a' : '#2d6a55';
@@ -54,7 +67,7 @@ function ciriDesa(desa, m, musim) {
 }
 
 export function pemandangan(desa, musim) {
-  const m = PALET[musim], g = desa + musim, atap = { kirimori: '#34566b', tetsugake: '#7a2f2c', kuroshio: '#2b3a63' }[desa];
+  const liar = desa === 'lembah', m = liar ? { ...PALET[musim], tanah: LEMBAH[musim][0], tanah2: LEMBAH[musim][1] } : PALET[musim], g = desa + musim, atap = { kirimori: '#34566b', tetsugake: '#7a2f2c', kuroshio: '#2b3a63', lembah: '#4d4358' }[desa];
   const R = (id, w, n, hias) => rumah(TITIK[id][0], TITIK[id][1], w, n, atap, m, musim, hias);
   const awan = (x, y, w) => `<path d="M${x} ${y}h${w}a9 9 0 0 1 0 18h-${w * 0.3}a9 9 0 0 0 0 18h-${w * 0.45}a9 9 0 0 1 0-18h-${w * 0.25}a9 9 0 0 1 0-18Z" fill="#fff" opacity=".78"/>`;
   const [lx, ly] = TITIK.lapangan, [kx, ky] = TITIK.kedai, [cx, cy] = TITIK.klinik, [mx] = TITIK.markas;
@@ -65,13 +78,13 @@ export function pemandangan(desa, musim) {
   ${ciriDesa(desa, m, musim)}${awan(60, 150, 190)}${awan(680, 196, 170)}
   <path d="M-10 292Q200 250 420 276Q660 300 910 262V650H-10Z" fill="${m.tanah}"/><path d="M-10 420Q220 380 470 430Q700 470 910 410V650H-10Z" fill="${m.tanah2}"/>
   <path d="M440 200Q470 260 430 320Q392 380 450 440Q500 500 440 650H536Q570 500 506 430Q456 380 492 320Q520 250 474 200Z" fill="${m.jalan}"/><path d="M262 264Q360 300 440 310L430 330Q340 320 250 280ZM652 270Q570 310 486 318L492 336Q600 326 668 284ZM226 422Q330 440 450 434L456 452Q320 462 222 436ZM668 430Q600 450 506 444L514 460Q610 470 676 444Z" fill="${m.jalan}"/>
-  ${musim === 3 ? '' : `<ellipse cx="820" cy="560" rx="120" ry="38" fill="#5d9cc0"/><path d="M770 556h40M820 570h50" stroke="#fff" stroke-width="3" opacity=".6"/>`}
+  ${musim === 3 || liar ? '' : `<ellipse cx="820" cy="560" rx="120" ry="38" fill="#5d9cc0"/><path d="M770 556h40M820 570h50" stroke="#fff" stroke-width="3" opacity=".6"/>`}
   ${bulatan(150, 330, 1.1, m)}${bulatan(770, 330, 1.2, m)}${bulatan(356, 300, 0.7, m)}${bulatan(556, 292, 0.7, m)}
-  ${R('markas', 130, 2, `<path d="M${mx - 96} 200V96M${mx + 96} 200V96" stroke="#3a2a2a" stroke-width="5"/><path d="M${mx - 94} 98q16 8 30 0v52q-14 8-30 0ZM${mx + 98} 98q16 8 30 0v52q-14 8-30 0Z" fill="${DESA[desa].warna}"/><circle cx="${mx - 79}" cy="126" r="8" fill="#fff"/><circle cx="${mx + 113}" cy="126" r="8" fill="#fff"/>`)}
-  ${R('balai', 84, 3)}${R('akademi', 124, 2)}
+  ${R('markas', 130, liar ? 1 : 2, `<path d="M${mx - 96} 200V96M${mx + 96} 200V96" stroke="#3a2a2a" stroke-width="5"/><path d="M${mx - 94} 98q16 8 30 0v52q-14 8-30 0ZM${mx + 98} 98q16 8 30 0v52q-14 8-30 0Z" fill="${DESA[desa].warna}"/><circle cx="${mx - 79}" cy="126" r="8" fill="#fff"/><circle cx="${mx + 113}" cy="126" r="8" fill="#fff"/>`)}
+  ${R('balai', 84, liar ? 2 : 3)}${liar ? gerbang(...TITIK.gerbang) : R('akademi', 124, 2)}
   ${bulatan(96, 440, 1.3, m)}${R('klinik', 96, 1, `<rect x="${cx - 60}" y="${cy - 60}" width="20" height="46" fill="#fff"/><path d="M${cx - 50} ${cy - 50}q8 10 0 26q-8-16 0-26Z" fill="#3d8f5e"/>`)}
   ${R('kedai', 100, 1, `<path d="M${kx - 26} ${ky - 34}h52v16h-12v-6h-2v6h-11v-6h-2v6h-11v-6h-2v6h-12Z" fill="#c8243f"/><ellipse cx="${kx - 58}" cy="${ky - 22}" rx="9" ry="12" fill="#e2503f"/><ellipse cx="${kx + 58}" cy="${ky - 22}" rx="9" ry="12" fill="#e2503f"/><path d="M${kx - 58} ${ky - 34}v-8M${kx + 58} ${ky - 34}v-8" stroke="#3a2a2a" stroke-width="2"/>`)}
-  ${gang(...TITIK.gang, musim)}
+  ${liar ? '' : gang(...TITIK.gang, musim)}
   ${bulatan(806, 470, 1.2, m)}${R('rumah', 104, 1)}${bulatan(236, 590, 1.2, m)}
   <ellipse cx="${lx}" cy="${ly}" rx="84" ry="26" fill="${m.jalan}"/><g stroke="#5a3b2e" stroke-width="9" stroke-linecap="round"><path d="M${lx - 36} ${ly}v-52M${lx - 54} ${ly - 36}h36M${lx + 34} ${ly + 4}v-52M${lx + 16} ${ly - 32}h36"/></g><circle cx="${lx - 36}" cy="${ly - 58}" r="11" fill="#e8d2a2"/><circle cx="${lx + 34}" cy="${ly - 54}" r="11" fill="#e8d2a2"/>
   ${desa === 'kirimori' ? cemara(30, 650, 2, '#1f5344', musim === 3) + cemara(880, 660, 2.2, '#1f5344', musim === 3) : bulatan(26, 650, 2.1, m) + bulatan(884, 660, 2.2, m)}
