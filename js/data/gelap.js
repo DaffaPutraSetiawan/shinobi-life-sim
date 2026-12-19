@@ -1,4 +1,4 @@
-// Kontrak gelap di Gang Belakang. Dikerjakan sendirian, tanpa regu dan tanpa potongan desa.
+// Kontrak gelap di Pasar Gelap. Dikerjakan sendirian, tanpa regu dan tanpa potongan desa.
 // curiga: kenaikan dasar meter kecurigaan. akibat: dampak ke dunia, lihat mesin/gelap.js
 export const GELAP = [
   { id: 'selundup', nama: 'Selundupkan barang', utama: 'intrik', kedua: 'wawasan', sulit: 22, bayar: 70, curiga: 8, pangkat: 1,

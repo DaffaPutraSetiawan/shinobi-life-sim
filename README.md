@@ -48,7 +48,7 @@ Tambahkan satu objek di `js/data/event.js`:
 
 **Sudah ada (v0.1):** pembuatan karakter, masa akademi, 3 aksi per musim + bakar umur, 5 atribut, 15 trait, regu 3 orang, 19 misi Rank D sampai S, ujian Chunin dan Jonin, racik jurus + eksposur + julukan, pernikahan dan anak, pewarisan dinasti, game over tanpa anak kandung, diplomasi dan perang antar-desa, kudeta, sindikat, Benang Dendam lintas generasi, info desa lawan yang tertutup dan bisa usang, 21 kartu event, simpan otomatis, ekspor/impor simpanan.
 
-**Baru di v0.2 tahap 1:** Gang Belakang (usia 14), 4 jenis kontrak gelap, meter kecurigaan dengan penyelidikan dan sidang, 5 kartu event kehidupan ganda. Simpanan v0.1 tetap bisa dimuat.
+**Baru di v0.2 tahap 1:** Pasar Gelap (usia 14), 4 jenis kontrak gelap, meter kecurigaan dengan penyelidikan dan sidang, 5 kartu event kehidupan ganda. Simpanan v0.1 tetap bisa dimuat.
 
 **Berikutnya:**
 

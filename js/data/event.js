@@ -132,12 +132,12 @@ export const EVENT = [
     ] },
 
   // ---------- Kehidupan ganda ----------
-  { id: 'tawaran', kat: 'Kehidupan ganda', judul: 'Tawaran di gang belakang', sekali: true, syarat: { fase: 'aktif', umurMin: 14 },
+  { id: 'tawaran', kat: 'Kehidupan ganda', judul: 'Tawaran dari Pasar Gelap', sekali: true, syarat: { fase: 'aktif', umurMin: 14 },
     narasi: 'Perempuan bertudung itu tahu namamu, pangkatmu, dan berapa sisa uangmu. "Satu bungkusan, satu malam, dan tidak ada yang perlu tahu."',
     pilihan: [
-      { teks: 'Ambil bungkusannya', dampak: { ryo: 80, curiga: 8, intrik: 2 }, sifat: { setia: { stress: 12 } }, hasil: 'Isinya ringan. Uangnya tidak. Sejak malam itu kamu tahu pintu mana yang harus diketuk di Gang Belakang.' },
+      { teks: 'Ambil bungkusannya', dampak: { ryo: 80, curiga: 8, intrik: 2 }, sifat: { setia: { stress: 12 } }, hasil: 'Isinya ringan. Uangnya tidak. Sejak malam itu kamu tahu pintu mana yang harus diketuk di Pasar Gelap.' },
       { teks: 'Tolak dan pergi', dampak: { stress: -3 }, hasil: '"Tidak apa-apa," katanya. "Orang biasanya kembali saat butuh."' },
-      { teks: 'Laporkan ke markas', dampak: { jasa: 2, rep: 4 }, hasil: 'Regu penjaga datang ke gang itu dan menemukan secangkir teh yang masih hangat.' },
+      { teks: 'Laporkan ke markas', dampak: { jasa: 2, rep: 4 }, hasil: 'Regu penjaga datang ke lorong itu dan menemukan secangkir teh yang masih hangat.' },
     ] },
   { id: 'tatapan', kat: 'Kehidupan ganda', judul: 'Tatapan curiga orang dekat', target: 'dekat', syarat: { pemicu: 'curiga' },
     narasi: '{target} meletakkan sepasang sandalmu di meja. Ada lumpur merah di solnya. "Tanah seperti ini hanya ada di luar tembok. Kamu bilang semalam di rumah."',
@@ -154,7 +154,7 @@ export const EVENT = [
       { teks: 'Jawab seperlunya', dampak: { stress: 12, curiga: -5 }, hasil: 'Mereka pergi. Cangkir mereka tidak disentuh.' },
     ] },
   { id: 'tertangkap', kat: 'Kehidupan ganda', judul: 'Lampu-lampu menyala serentak', syarat: { pemicu: 'curiga' },
-    narasi: 'Gang itu tiba-tiba terang. Enam penjaga {desa}, satu gulungan berisi semua malammu, dan atasanmu sendiri yang membacakannya.',
+    narasi: 'Pasar Gelap tiba-tiba terang. Enam penjaga {desa}, satu gulungan berisi semua malammu, dan atasanmu sendiri yang membacakannya.',
     pilihan: [
       { teks: 'Terima hukuman', dampak: { hukum: true }, hasil: 'Lambang pangkatmu dilepas di depan semua orang. Dewan memberimu kesempatan kedua dengan suara terpecah.' },
       { teks: 'Suap sebelum sidang', dampak: { ryo: -300, curigaJadi: 45, rep: -5 }, hasil: 'Satu halaman hilang dari gulungan itu. Orang yang mencabutnya sekarang tahu hargamu.' },

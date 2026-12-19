@@ -37,7 +37,7 @@ const TITIK = {
 };
 export const titikDesa = id => { const [x, y] = TITIK[id]; return [x / 9, y / 6.4]; };
 
-// Gang Belakang: dua gubuk gelap berhimpitan dengan satu lampion ungu di celahnya.
+// Pasar Gelap: dua gubuk gelap berhimpitan dengan satu lampion ungu di celahnya.
 function gang(x, y, musim) {
   const gubuk = (dx, w, h, a) => `<rect x="${x + dx}" y="${y - h}" width="${w}" height="${h}" fill="#4b4258"/><path d="M${x + dx} ${y - h * 0.66}h${w}M${x + dx} ${y - h * 0.33}h${w}" stroke="#332c40" stroke-width="3"/><path d="M${x + dx - 9} ${y - h + 4}L${x + dx + w * a} ${y - h - 22}L${x + dx + w + 9} ${y - h + 4}Z" fill="#2a2438"/>${musim === 3 ? `<path d="M${x + dx + w * a - 20} ${y - h - 9}L${x + dx + w * a} ${y - h - 23}L${x + dx + w * a + 18} ${y - h - 9}Q${x + dx + w * a} ${y - h - 13} ${x + dx + w * a - 20} ${y - h - 9}Z" fill="#fff"/>` : ''}`;
   return `<ellipse cx="${x + 4}" cy="${y + 2}" rx="52" ry="8" fill="#14243a" opacity=".22"/><rect x="${x - 10}" y="${y - 40}" width="22" height="40" fill="#15111f"/>${gubuk(-46, 36, 38, 0.45)}${gubuk(12, 32, 46, 0.55)}<path d="M${x - 10} ${y - 36}h22" stroke="#5a3b2e" stroke-width="3"/><circle cx="${x + 1}" cy="${y - 24}" r="13" fill="#b58be0" opacity=".3"/><ellipse cx="${x + 1}" cy="${y - 25}" rx="6" ry="8" fill="#b58be0"/><path d="M${x + 30} ${y}v-13h15v13Z" fill="#7a5540"/>`;

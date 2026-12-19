@@ -52,7 +52,7 @@ function layarAwal() {
 // ---------- Layar main ----------
 const TEMPAT = {
   akademi: { nama: 'Akademi', boleh: p => fase(p) === 'akademi' }, lapangan: { nama: 'Lapangan Latihan', boleh: p => fase(p) !== 'akademi' },
-  markas: { nama: 'Markas Misi', umur: 12 }, balai: { nama: 'Balai Gulungan', umur: 12 }, kedai: { nama: 'Kedai' }, klinik: { nama: 'Klinik' }, gang: { nama: 'Gang Belakang', boleh: bisaGelap }, rumah: { nama: 'Rumah' },
+  markas: { nama: 'Markas Misi', umur: 12 }, balai: { nama: 'Balai Gulungan', umur: 12 }, kedai: { nama: 'Kedai' }, klinik: { nama: 'Klinik' }, gang: { nama: 'Pasar Gelap', boleh: bisaGelap }, rumah: { nama: 'Rumah' },
 };
 const bintang = k => `<svg viewBox="0 0 24 24" class="${k}" aria-hidden="true"><path d="M12 1L15 9L23 12L15 15L12 23L9 15L1 12L9 9Z"/></svg>`;
 function bar(nama, n, maks, k = '', potong = 0) { return `<div class="bar"><span>${nama}</span><i><b class="${k}" style="width:${Math.max(0, n)}%"></b>${potong > 0 ? `<u style="width:${potong}%"></u>` : ''}</i><em>${Math.round(n)}${maks ? `/${Math.round(maks)}` : ''}</em></div>`; }
@@ -141,7 +141,7 @@ function bukaTempat(id) {
     }
   } else if (id === 'gang') {
     const c = p.curiga || 0;
-    buka(`${judul}<p>${G.hitung < (p.gangTutup || 0) ? 'Lampion ungu itu padam.' : c >= 70 ? 'Terlalu banyak mata malam ini. Bahkan kurirnya enggan menatapmu.' : c >= 40 ? 'Dua wajah baru duduk di ujung gang. Mereka tidak memesan apa pun.' : 'Satu lampion ungu menyala. Artinya ada pekerjaan.'}</p>
+    buka(`${judul}<p><b>Kerja ilegal, dikerjakan sendirian.</b> Bayarannya besar, tetapi setiap kontrak membuat desa makin curiga.</p><p>${G.hitung < (p.gangTutup || 0) ? 'Lampion ungu itu padam.' : c >= 70 ? 'Terlalu banyak mata malam ini. Bahkan kurirnya enggan menatapmu.' : c >= 40 ? 'Dua wajah baru duduk di ujung lorong. Mereka tidak memesan apa pun.' : 'Satu lampion ungu menyala. Artinya ada pekerjaan.'}</p>
     <div class="batang terang">${bar('Kecurigaan', c, 100, c >= 70 ? 'bahaya' : c >= 40 ? 'waspada' : '')}</div><p class="redup">Di 100 kamu tertangkap. Turun 3 tiap musim kalau kamu tidak mengambil kontrak.${p.panas > 2 ? ' <b>Kamu terlalu sering beraksi</b>, jadi tiap kontrak lebih mencolok. Berhenti beberapa musim supaya reda.' : ''}</p>
     <div class="daftar">${btn('bersih', 'Bersihkan jejak', 'Makin tinggi Intrik, makin banyak yang terhapus', c ? `-${Math.min(c, kuatBersih(p))}` : 'Bersih', n || !c)}</div>
     <h3>Kontrak malam ini</h3>${G.gelap.map((k, i) => (targetAda(G, k) ? kartuGelap(k, i, n) : '')).join('') || `<p class="redup">${G.hitung < (p.gangTutup || 0) ? 'Sejak kamu tertangkap, tidak ada kurir yang mau mendekat. Mereka biasanya kembali setelah setahun.' : 'Belum ada kontrak. Coba lagi musim depan.'}</p>`}`);
@@ -201,10 +201,10 @@ function bukaInfo(d) {
   <dl class="data"><dt>Ekonomi</dt><dd>${D.ekonomi}</dd><dt>Kekuatan militer</dt><dd>${n(i?.militer)}</dd><dt>Kas desa</dt><dd>${n(i?.kas)}</dd>${DESA_UTAMA.filter(x => x !== d).map(x => `<dt>Dengan ${DESA[x].nama}</dt><dd>${NAMA_STATUS[hub(G, x, d).status]}</dd>`).join('')}${milik ? Object.keys(KLAN).filter(k => KLAN[k].desa === d).map(k => { const q = G.klan[k].puas; return `<dt>Klan ${KLAN[k].nama}</dt><dd>${q < 25 ? 'Gelisah, rawan kudeta' : q < 45 ? 'Tidak puas' : 'Tenang'}</dd>`; }).join('') : ''}</dl>${milik || i ? '' : '<p class="redup">Cari kabar di Kedai untuk membuka informasi ini.</p>'}`);
 }
 function bukaPanduan() {
-  buka(`<h2>Hari pertama</h2><p>Kamu enam tahun. Setiap tahun di akademi kamu punya <b>3 aksi</b>. Ketuk bangunan di peta untuk memakainya, lalu tekan <b>Tahun berikutnya</b>.</p><p>Di usia 12 kamu mendapat regu, misi, dan jurus sendiri, dan waktu berjalan per musim. Di usia 14 sebuah gang gelap terbuka, dengan bayaran besar dan risiko yang sepadan.</p><p>Satu aturan keras: hanya <b>anak kandung</b> yang bisa meneruskan permainan setelah karaktermu wafat.</p><button class="utama" data-a="tutup">Mulai</button>`);
+  buka(`<h2>Hari pertama</h2><p>Kamu enam tahun. Setiap tahun di akademi kamu punya <b>3 aksi</b>. Ketuk bangunan di peta untuk memakainya, lalu tekan <b>Tahun berikutnya</b>.</p><p>Di usia 12 kamu mendapat regu, misi, dan jurus sendiri, dan waktu berjalan per musim. Di usia 14 <b>Pasar Gelap</b> terbuka: kerja ilegal dengan bayaran besar, asal tidak ketahuan desa.</p><p>Satu aturan keras: hanya <b>anak kandung</b> yang bisa meneruskan permainan setelah karaktermu wafat.</p><button class="utama" data-a="tutup">Mulai</button>`);
 }
 function bukaMenu() {
-  buka(`<h2>Menu</h2><p>Permainan tersimpan otomatis di browser ini setiap kali kamu bertindak.</p><p class="redup">Versi 0.2, tahap 1: Gang Belakang dan kecurigaan.</p><div class="daftar">${btn('panduan', 'Cara bermain')}${btn('ekspor', 'Salin simpanan', 'Untuk pindah perangkat atau cadangan')}${btn('impor', 'Muat dari teks simpanan')}${btn('ulangtanya', 'Mulai hidup baru', 'Menghapus permainan yang sekarang')}</div>`);
+  buka(`<h2>Menu</h2><p>Permainan tersimpan otomatis di browser ini setiap kali kamu bertindak.</p><p class="redup">Versi 0.2, tahap 1: Pasar Gelap dan kecurigaan.</p><div class="daftar">${btn('panduan', 'Cara bermain')}${btn('ekspor', 'Salin simpanan', 'Untuk pindah perangkat atau cadangan')}${btn('impor', 'Muat dari teks simpanan')}${btn('ulangtanya', 'Mulai hidup baru', 'Menghapus permainan yang sekarang')}</div>`);
 }
 
 // ---------- Alur aksi, event, kematian ----------

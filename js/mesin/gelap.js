@@ -37,7 +37,7 @@ const skor = (G, k) => { const p = pemain(G), d = dataGelap(k); return p.atr[d.u
 export function peluangGelap(G, k) { const s = skor(G, k), P = b => jepit((s + 16 - b) / 32, 0, 1); return { mulus: P(6), sukses: P(-5), selamat: P(-15) }; }
 // Terlalu sering beraksi dalam waktu dekat (panas) membuat tiap kontrak makin mencolok.
 export const curigaKontrak = (p, d) => Math.max(2, Math.round(d.curiga * (1 - p.atr.intrik / 300) * (1 + (p.panas || 0) * 0.15)));
-// Makin dikenal di gang, makin sulit dan makin mahal kontraknya. Penuh setelah 50 kontrak.
+// Makin dikenal di Pasar Gelap, makin sulit dan makin mahal kontraknya. Penuh setelah 50 kontrak.
 const nama = p => Math.min(1, (p.gelapKe || 0) / 50);
 export const bayarGelap = (p, d) => Math.round(d.bayar * (1 + nama(p) * 0.5) / 5) * 5;
 
@@ -76,7 +76,7 @@ export function jalankanGelap(G, i) {
     luka(16, 30); curiga(dasar * 1.8);
   }
   stress((d.akibat === 'singkir' && punya(p, 'kasih') ? 22 : 6) + (punya(p, 'setia') && d.akibat ? 10 : 0));
-  if (p.vit <= 0) matikan(G, p, 'tewas di gang gelap, jauh dari siapa pun yang mengenalnya');
+  if (p.vit <= 0) matikan(G, p, 'tewas di lorong gelap, jauh dari siapa pun yang mengenalnya');
   return { judul: d.nama, tingkat, teks, ubah };
 }
 
