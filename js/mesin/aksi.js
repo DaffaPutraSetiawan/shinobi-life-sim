@@ -94,24 +94,38 @@ export function jalankanMisi(G, indeks, jid) {
   if (!m) return { galat: 'Kontrak ini sudah diambil orang lain.' };
   pakai(G); p.beraksi = true;
   G.papan.splice(indeks, 1);
-  const d = dataMisi(m), rk = RANK[d.rank], s = skorDasar(G, m, jid) + acak(G) * 32 - 16, j = G.jurus[jid];
-  const ubah = [], tahan = (punya(p, 'paranoid') ? 0.8 : 1) * (punya(p, 'nekat') ? 1.3 : 1) * (j?.fungsi === 'pulih' ? 0.6 : 1);
+  return tuntaskanMisi(G, m, jid, skorDasar(G, m, jid) + acak(G) * 32 - 16);
+}
+
+// Harga memakai jurus terlarang, dibayar sekali per misi.
+export function jurusTerlarang(G, jid) {
+  const p = pemain(G), ubah = [];
+  if (!G.jurus[jid]?.terlarang) return ubah;
+  p.vitMaks -= 3; p.vit = Math.min(p.vit, p.vitMaks); ubah.push('Vitalitas maks -3 (jurus terlarang)');
+  if (!punya(p, 'retak') && peluang(G, 0.06)) { p.sifat.push('retak'); ubah.push('Trait baru: Jalur Chakra Retak'); }
+  return ubah;
+}
+
+// Menerapkan hasil akhir misi dari nilai s. Dipakai misi sekali klik dan misi bertahap.
+export function tuntaskanMisi(G, m, jid, s, { lebih = false, catatan = [], efekJurus = true } = {}) {
+  const p = pemain(G), d = dataMisi(m), rk = RANK[d.rank], j = G.jurus[jid];
+  const ubah = [...catatan], tahan = (punya(p, 'paranoid') ? 0.8 : 1) * (punya(p, 'nekat') ? 1.3 : 1) * (j?.fungsi === 'pulih' ? 0.6 : 1);
   const berat = { D: 0.6, C: 0.8, B: 1, A: 1.2, S: 1.5 }[d.rank];
   const luka = (a, b) => { let n = Math.round(bulat(G, a, b) * tahan * berat); p.vit = Math.max(0, p.vit - n); ubah.push(`Vitalitas -${n}`); };
   const tegang = n => { n = Math.round(n * (punya(p, 'veteran') ? 0.6 : 1) * (n > 8 && punya(p, 'pragmatis') ? 0.7 : 1)); p.stress = jepit(p.stress + n, 0, 100); ubah.push(`Stress +${n}`); };
   let teks, tingkat;
-  if (j?.terlarang) { p.vitMaks -= 3; p.vit = Math.min(p.vit, p.vitMaks); ubah.push('Vitalitas maks -3 (jurus terlarang)'); if (!punya(p, 'retak') && peluang(G, 0.06)) { p.sifat.push('retak'); ubah.push('Trait baru: Jalur Chakra Retak'); } }
+  if (efekJurus) ubah.push(...jurusTerlarang(G, jid));
 
   if (s >= -7) {
     const sempurna = s >= 5;
     tingkat = sempurna ? 'Sukses sempurna' : 'Sukses dengan cedera';
     const jasa = Math.max(1, Math.round(rk.jasa * (sempurna ? 1.3 : 1) * (punya(p, 'ambisius') ? 1.2 : 1)));
     if (m.ujian) {
-      p.pangkat = m.ujian; ubah.push(`Pangkat baru: ${PANGKAT_NAMA[m.ujian]}`); p.rep = jepit(p.rep + 8, -100, 100); ubah.push('Reputasi +8');
+      p.pangkat = m.ujian; ubah.push(`Pangkat baru: ${PANGKAT_NAMA[m.ujian]}`); { const r = lebih ? 18 : 8; p.rep = jepit(p.rep + r, -100, 100); ubah.push(`Reputasi +${r}`); }
       catat(G, `Kamu lulus ${d.nama} dan menjadi ${PANGKAT_NAMA[m.ujian]}.`, 'pribadi');
       teks = 'Namamu dipanggil. Seseorang memberi hormat lebih dulu, dan butuh sedetik untuk sadar bahwa hormat itu untukmu.';
     } else {
-      const b = Math.round(bayarMisi(m) * (sempurna ? 1.2 : 1) * (1 + Math.max(0, m.buron ? -p.rep : p.rep) / 500));
+      const b = Math.round(bayarMisi(m) * (sempurna ? 1.2 : 1) * (lebih ? 1.5 : 1) * (1 + Math.max(0, m.buron ? -p.rep : p.rep) / 500));
       p.ryo += b; ubah.push(`${ISTILAH.uang} +${b}`);
       const rp = (sempurna ? Math.ceil(rk.jasa / 2) + 1 : 1) * (m.buron ? -1 : 1);
       p.rep = jepit(p.rep + rp, -100, 100);

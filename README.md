@@ -57,9 +57,12 @@ Tambahkan satu objek di `js/data/event.js`:
 
 Simpanan v0.1 tetap bisa dimuat.
 
+**Baru di v0.3 tahap 1:** misi Rank B ke atas dan ujian berjalan dalam tiga babak dengan meter Situasi, tujuan tambahan, jurus sekali per misi, dan pilihan mundur. Rekan regu punya peran dan bisa diserahi satu babak. Cerita tiap misi ada di `js/data/babak.js`.
+
 **Berikutnya:**
 
-1. v0.3: misi bertahap dengan keputusan di tengah jalan, duel rival
-2. v0.4: politik, jadi Kepala Klan, Okashira, atau Ketua Sindikat
-3. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
-4. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.3 tahap 2: duel Serang, Bertahan, Tipu
+2. v0.3 tahap 3: rival tetap dan keseimbangan
+3. v0.4: politik, jadi Kepala Klan, Okashira, atau Ketua Sindikat
+4. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
+5. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

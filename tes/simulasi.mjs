@@ -7,12 +7,13 @@ import * as A from '../js/mesin/aksi.js';
 import { bukaEvent, jawabEvent } from '../js/mesin/event.js';
 import { jalankanGelap, bersihkanJejak, peluangGelap, targetAda, bisaGelap } from '../js/mesin/gelap.js';
 import { kabur, yangIkut, peluangAmpun, tebusan } from '../js/mesin/buron.js';
+import { berangkat, lihatBabak, jawabBabak, bertahap, beratMisi } from '../js/mesin/babak.js';
 import { keTeks, dariTeks } from '../js/mesin/simpan.js';
 import { KLAN, DESA_UTAMA } from '../js/data/dunia.js';
 
 const N = +process.argv[2] || 300;
 const acakJs = n => Math.floor(Math.random() * n);
-const stat = { gen: [], umur: [], pop: [], perang: 0, musim: 0, jonin: 0, chunin: 0, menikah: 0, gameOver: 0, sebab: {}, umurJonin: [], event: {}, tingkat: {}, kudeta: 0, sindikat: 0, puncak: {}, gelap: 0, gelapRyo: 0, ganda: [], bersih: [], ampun: [], buron: [], musimBuron: 0, nilai: [], warisanBuron: 0, ulang: [], ulangBuron: [], sering: {} };
+const stat = { gen: [], umur: [], pop: [], perang: 0, musim: 0, jonin: 0, chunin: 0, menikah: 0, gameOver: 0, sebab: {}, umurJonin: [], event: {}, tingkat: {}, kudeta: 0, sindikat: 0, puncak: {}, gelap: 0, gelapRyo: 0, ganda: [], bersih: [], ampun: [], buron: [], musimBuron: 0, nilai: [], warisanBuron: 0, ulang: [], ulangBuron: [], sering: {}, tahap: {} };
 
 function layaniEvent(G) {
   let e, n = 0;
@@ -31,6 +32,21 @@ function layaniEvent(G) {
   }
 }
 // Pemain otomatis yang cukup waras: pulihkan diri, ikut ujian, ambil misi berpeluang baik, sisanya latihan.
+// Memainkan misi sampai selesai. Bot memilih peluang terbaik, sesekali serakah, dan mundur kalau terdesak.
+function jalani(G, x) {
+  const berat = bertahap(x.m) && beratMisi(G, x.m);
+  let h = berangkat(G, x.i, x.j), n = 0;
+  while (h.mulai) {
+    const b = lihatBabak(G); assert(!/undefined|\{/.test(b.narasi + b.pilihan.map(q => q.teks + q.ket).join()), b.narasi);
+    if (n === 1 && Math.random() < 0.05) { const salin = dariTeks(keTeks(G)); assert.deepEqual(lihatBabak(salin), b); }
+    const c = b.pilihan.map((q, i) => ({ ...q, i })).filter(q => !q.kunci), top = c.slice().sort((a, b) => b.persen - a.persen)[0], lebih = c.find(q => q.jenis === 'lebih');
+    const pick = !G.berani && b.babak === 2 && b.situasi <= -2 && top.persen < 45 ? 'mundur' : lebih && lebih.persen > 60 ? lebih.i : G.asal ? c[acakJs(c.length)].i : top.i;
+    h = jawabBabak(G, pick); assert(++n <= 3);
+  }
+  if (berat) { const k = (G.asal ? 'asal ' : G.berani ? 'berani ' : 'hati-hati ') + berat; (stat.tahap[k] ??= {})[h.tingkat] = (stat.tahap[k][h.tingkat] || 0) + 1; }
+  assert(G.misi == null);
+  return h;
+}
 function satuAksi(G) {
   const p = pemain(G);
   let h;
@@ -49,8 +65,10 @@ function satuAksi(G) {
   else if (p.jurus.length < 3 && p.ryo > 80 && Math.random() < 0.3) h = A.racik(G, { nama: 'Uji ' + G.nid, elemen: 'api', fungsi: ['tunggal', 'area', 'kabur'][acakJs(3)], terlarang: Math.random() < 0.15 });
   if (!h || h.galat) {
     const opsi = G.papan.map((m, i) => ({ i, m, j: [...p.jurus, null].sort((a, b) => A.bonusJurus(G, m, b) - A.bonusJurus(G, m, a))[0] })).map(x => ({ ...x, p: A.peluangMisi(G, x.m, x.j).sukses }));
-    const baik = opsi.filter(x => x.p > (x.m.ujian ? 0.5 : 0.75)).sort((a, b) => !!b.m.ujian - !!a.m.ujian || A.sulitMisi(b.m) - A.sulitMisi(a.m))[0];
-    h = baik && Math.random() < 0.6 ? A.jalankanMisi(G, baik.i, baik.j) : A.latih(G, p.klan ? Object.keys(KLAN[p.klan].bonus)[acakJs(2)] || 'tempur' : ATR[acakJs(5)], G.regu[0]);
+    // Misi bertahap dinilai dari label beratnya, misi biasa dari peluangnya
+    const layak = x => (bertahap(x.m) ? (G.berani ? ['Ringan', 'Seimbang', 'Sulit'] : ['Ringan', 'Seimbang']).includes(beratMisi(G, x.m)) : x.p > 0.75);
+    const baik = opsi.filter(layak).sort((a, b) => !!b.m.ujian - !!a.m.ujian || A.sulitMisi(b.m) - A.sulitMisi(a.m))[0];
+    h = baik && Math.random() < 0.6 ? jalani(G, baik) : A.latih(G, p.klan ? Object.keys(KLAN[p.klan].bonus)[acakJs(2)] || 'tempur' : ATR[acakJs(5)], G.regu[0]);
     if (h.tingkat) stat.tingkat[h.tingkat] = (stat.tingkat[h.tingkat] || 0) + 1;
   }
   assert(!h.galat, h.galat);
@@ -62,7 +80,7 @@ const mulai = performance.now();
 for (let i = 0; i < N; i++) {
   const klan = [...Object.keys(KLAN), null][i % 10], desa = klan ? KLAN[klan].desa : DESA_UTAMA[i % 3];
   const G = duniaBaru({ nama: 'Uji', jk: i % 2 ? 'L' : 'P', desa, klan, bakat: [null, 'chakra', 'jenius'][i % 3], benih: 1000 + i });
-  G.ganda = i % 2 === 1; G.ceroboh = i % 4 === 3;
+  G.ganda = i % 2 === 1; G.ceroboh = i % 4 === 3; G.berani = i % 3 === 1; G.asal = i % 3 === 2;
   let jagaJ = false;
   for (let t = 0; t < 600 && !G.tamat; t++) {
     while (!G.gugur && A.sisaAksi(G) > 0) { satuAksi(G); if (!G.gugur) layaniEvent(G); }
@@ -136,5 +154,6 @@ console.log('Umur -> atribut puncak, ryo, jasa, stress, vitalitas maks:', Object
 console.log(`Hidup bersih: umur ${r(stat.bersih, 0)} | ganda hati-hati: umur ${r(h, 0)}, kontrak ${r(h, 2)}, tertangkap ${r(h, 1)}x | ganda ceroboh: umur ${r(c, 0)}, kontrak ${r(c, 2)}, tertangkap ${r(c, 1)}x | bayaran rata-rata ${(stat.gelapRyo / stat.gelap).toFixed(0)}`); }
 console.log(`Pernah buronan: ${stat.buron.length} orang, umur wafat ${rata(stat.buron)} | musim sebagai buronan ${stat.musimBuron}, nilai rata-rata ${rata(stat.nilai)}, maks ${Math.max(...stat.nilai)} | permohonan ampun ${stat.ampun.length}, diterima ${(stat.ampun.reduce((a, b) => a + b, 0) / stat.ampun.length * 100).toFixed(0)}% | pewaris buronan yang pulang dan hidup normal ${stat.warisanBuron}`);
 console.log(`Event per kehidupan (wafat di atas 40): buronan ${rata(stat.ulangBuron.map(x => x[1]))}x tersering; lainnya ${rata(stat.ulang.map(x => x[2]))} kartu, ${rata(stat.ulang.map(x => x[0]))} jenis berbeda, kartu tersering muncul ${rata(stat.ulang.map(x => x[1]))}x (${Object.entries(stat.sering).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]).join(', ')})`);
+for (const [k, v] of Object.entries(stat.tahap).sort()) { const t = Object.values(v).reduce((a, b) => a + b, 0); console.log('Bertahap', k.padEnd(20), t, Object.entries(v).map(([a, b]) => `${a} ${(b / t * 100).toFixed(0)}%`).join(', ')); }
 console.log('Hasil misi', stat.tingkat); console.log('Sebab wafat', stat.sebab); console.log('Event', stat.event);
 console.log('Semua pemeriksaan lolos.');

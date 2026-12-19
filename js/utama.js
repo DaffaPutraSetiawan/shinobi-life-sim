@@ -7,6 +7,8 @@ import * as A from './mesin/aksi.js';
 import { musimBerikutnya, calonPewaris, lanjutPewaris, akhiri, biayaHidup } from './mesin/musim.js';
 import { bisaGelap, dataGelap, teksGelap, targetAda, peluangGelap, curigaKontrak, bayarGelap, jalankanGelap, bersihkanJejak, kuatBersih } from './mesin/gelap.js';
 import { faktorAmpun, peluangAmpun, tebusan, kuatSembunyi, kuatPemburu, kabur, ringkasIkut, TRUST_IKUT, JEDA_AMPUN } from './mesin/buron.js';
+import { berangkat, bertahap, beratMisi, lihatBabak, jawabBabak, namaSituasi, peran } from './mesin/babak.js';
+import { BABAK } from './data/babak.js';
 import { bukaEvent, jawabEvent } from './mesin/event.js';
 import { militer } from './mesin/dunia.js';
 import { simpan, muat, hapus, keTeks, dariTeks } from './mesin/simpan.js';
@@ -102,7 +104,7 @@ pop.addEventListener('cancel', e => { if (kunciPop) e.preventDefault(); });
 pop.addEventListener('close', () => { tempat = null; });
 pop.addEventListener('click', e => { if (e.target === pop && !kunciPop) tutup(); });
 
-const nada = t => (/^Stress \+|^Nilai buruan \+?\d|tinggal di|^Kecurigaan \+|Pangkat turun|menguat$|separuh|dendam$|^Kas .*-|^Vitalitas.* -|tewas|gugur|Reputasi -|Eksposur .*\+|turun$|Luka|Runtuh|^Jasa -|terlarang|permanen/i.test(t) ? 'buruk' : /\+|naik|Stress -|Stress turun|^Kecurigaan (-|turun)|^Nilai buruan -|ikut|bersamamu|Kembali ke|Gulungan|baru|reda|putus|akurat|dikuasai|Eksposur/.test(t) ? 'baik' : '');
+const nada = t => (/cedera|^Stress \+|^Nilai buruan \+?\d|tinggal di|^Kecurigaan \+|Pangkat turun|menguat$|separuh|dendam$|^Kas .*-|^Vitalitas.* -|tewas|gugur|Reputasi -|Eksposur .*\+|turun$|Luka|Runtuh|^Jasa -|terlarang|permanen/i.test(t) ? 'buruk' : /\+|naik|Stress -|Stress turun|^Kecurigaan (-|turun)|^Nilai buruan -|ikut|bersamamu|Kembali ke|Gulungan|baru|reda|putus|akurat|dikuasai|Eksposur/.test(t) ? 'baik' : '');
 const daftarUbah = u => (u.length ? `<ul class="ubah">${u.map(t => `<li class="${nada(t)}">${esc(t)}</li>`).join('')}</ul>` : '');
 const btn = (a, nama, ket = '', kanan = '', mati = false) => `<button class="pilih" data-a="${a}" ${mati ? 'disabled' : ''}><b>${nama}</b>${ket ? `<small>${ket}</small>` : ''}${kanan ? `<em>${kanan}</em>` : ''}</button>`;
 const kartu = (o, ket, tombol = '') => `<div class="kartu">${muka(o)}<div><b>${esc(o.nama)}</b><p>${ket}</p></div>${tombol ? `<div class="tombol">${tombol}</div>` : ''}</div>`;
@@ -168,11 +170,11 @@ function bukaTempat(id) {
 function kartuMisi(m, i, mati) {
   const p = pemain(G), d = A.dataMisi(m), kunci = m.id, pk = jurusPakai[kunci] ?? p.jurus.slice().sort((a, b) => A.bonusJurus(G, m, b) - A.bonusJurus(G, m, a)).find(j => !G.jurus[j].terlarang) ?? '';
   jurusPakai[kunci] = pk;
-  const o = A.peluangMisi(G, m, pk), s = x => Math.round(x * 100);
+  const o = A.peluangMisi(G, m, pk), s = x => Math.round(x * 100), tiga = bertahap(m), berat = tiga && beratMisi(G, m);
   return `<article class="misi ${m.ujian ? 'ujian' : ''}"><header><b>${d.nama}</b><span>${m.ujian ? 'Ujian' : 'Rank ' + d.rank}</span></header><p>${d.teks}${m.musuh ? ` Lawan: <b>${DESA[m.musuh].nama}</b>.` : ''}</p>
-  ${p.jurus.length ? `<fieldset class="chip" data-misi="${kunci}"><legend>Jurus (cocok: ${FUNGSI[d.fungsi].nama.toLowerCase()})</legend>${['', ...p.jurus].map(j => `<label><input type="radio" name="j-${kunci}" value="${j}" ${j === pk ? 'checked' : ''}><span>${j ? `${esc(G.jurus[j].nama)} +${Math.round(A.bonusJurus(G, m, j))}` : 'Tanpa jurus'}</span></label>`).join('')}</fieldset>` : ''}
-  <div class="odds" role="img" aria-label="Sukses ${s(o.sukses)} persen, bencana ${s(1 - o.selamat)} persen"><i style="width:${s(o.sempurna)}%;background:#2f7d5b"></i><i style="width:${s(o.sukses - o.sempurna)}%;background:#8cc3a5"></i><i style="width:${s(o.selamat - o.sukses)}%;background:#e3b45c"></i><i style="flex:1;background:#c8243f"></i></div>
-  <div class="kaki"><span><b>${s(o.sukses)}% sukses</b>${o.selamat < 0.995 ? `, ${s(1 - o.selamat)}% bencana` : ''}<br>${ATRIBUT[d.utama].nama} dan ${ATRIBUT[d.kedua].nama}${m.ujian ? '' : `, ${A.bayarMisi(m)} ${ISTILAH.uang}, ${m.buron ? `<b>buruan sekitar +${d.buruan}</b>` : `jasa ${RANK[d.rank].jasa}`}`}</span><button class="utama" data-a="misi:${i}" ${mati ? 'disabled' : ''}>${m.ujian ? 'Ikut ujian' : 'Berangkat'}</button></div></article>`;
+  ${p.jurus.length ? `<fieldset class="chip" data-misi="${kunci}"><legend>${tiga ? 'Jurus yang dibawa' : 'Jurus'} (cocok: ${FUNGSI[d.fungsi].nama.toLowerCase()})</legend>${['', ...p.jurus].map(j => `<label><input type="radio" name="j-${kunci}" value="${j}" ${j === pk ? 'checked' : ''}><span>${j ? `${esc(G.jurus[j].nama)} +${Math.round(A.bonusJurus(G, m, j))}` : 'Tanpa jurus'}</span></label>`).join('')}</fieldset>` : ''}
+  ${tiga ? '' : `<div class="odds" role="img" aria-label="Sukses ${s(o.sukses)} persen, bencana ${s(1 - o.selamat)} persen"><i style="width:${s(o.sempurna)}%;background:#2f7d5b"></i><i style="width:${s(o.sukses - o.sempurna)}%;background:#8cc3a5"></i><i style="width:${s(o.selamat - o.sukses)}%;background:#e3b45c"></i><i style="flex:1;background:#c8243f"></i></div>`}
+  <div class="kaki"><span>${tiga ? `<b class="berat ${berat.toLowerCase()}">${berat}</b>, 3 babak` : `<b>${s(o.sukses)}% sukses</b>${o.selamat < 0.995 ? `, ${s(1 - o.selamat)}% bencana` : ''}`}<br>${ATRIBUT[d.utama].nama} dan ${ATRIBUT[d.kedua].nama}${m.ujian ? '' : `, ${A.bayarMisi(m)} ${ISTILAH.uang}, ${m.buron ? `<b>buruan sekitar +${d.buruan}</b>` : `jasa ${RANK[d.rank].jasa}`}`}</span><button class="utama" data-a="misi:${i}" ${mati ? 'disabled' : ''}>${m.ujian ? 'Ikut ujian' : 'Berangkat'}</button></div></article>`;
 }
 
 const AKIBAT = { intel: k => `Militer ${DESA[k.klien].nama} menguat`, sabotase: () => `Kas ${DESA[pemain(G).desa].nama} -150, Bara Konflik naik`, singkir: () => 'Keluarga target akan mencarimu' };
@@ -198,8 +200,8 @@ function bukaProfil() {
 const silsilah = () => (G.silsilah.length ? `<h3>Silsilah</h3><dl class="data">${G.silsilah.map((s, i) => `<dt>Generasi ${i + 1}</dt><dd>${esc(s.nama)}, ${s.pangkat}, ${esc(s.sebab)} di usia ${s.umur}.</dd>`).join('')}</dl>` : '');
 function bukaRegu() {
   const p = pemain(G), lain = Object.entries(p.relasi).map(([i, r]) => [orang(G, i), r]).filter(([o, r]) => o?.hidup && !G.regu.includes(o.id) && o.id !== p.pasangan && !p.anak.includes(o.id) && (r.trust > 30 || r.rival > 20)).sort((a, b) => b[1].trust - a[1].trust).slice(0, 6);
-  const k = (o, r) => kartu(o, `${namaPangkat(o)}, ${umurBulat(o)} tahun, ${namaKlan(o)}. Kekuatan ${kuasa(o)}<br>Trust ${r.trust}, Rivalitas ${r.rival}${r.trust < 25 && r.rival > 50 ? '. <b>Rawan membangkang</b>' : ''}`);
-  buka(`<h2>${p.buron ? 'Komplotan' : 'Regu'} dan relasi</h2>${G.regu.length ? G.regu.map(i => k(orang(G, i), rel(p, i))).join('') : '<p>Regu tiga orang dibentuk saat kamu lulus akademi di usia 12.</p>'}${lain.length ? `<h3>Orang yang mengenalmu</h3>${lain.map(([o, r]) => k(o, r)).join('')}` : ''}<p class="redup">Trust tinggi membuat rekan menolongmu saat misi berubah jadi bencana. Rivalitas tinggi mempercepat latihan bersama.</p>`);
+  const k = (o, r) => kartu(o, `${namaPangkat(o)}, ${umurBulat(o)} tahun, ${namaKlan(o)}. Kekuatan ${kuasa(o)}<br>${G.regu.includes(o.id) ? `<b>${peran(o)}</b>${o.cedera > G.hitung ? `, cedera ${o.cedera - G.hitung} musim lagi` : ''}. ` : ''}Trust ${r.trust}, Rivalitas ${r.rival}${r.trust < 25 && r.rival > 50 ? '. <b>Rawan membangkang</b>' : ''}`);
+  buka(`<h2>${p.buron ? 'Komplotan' : 'Regu'} dan relasi</h2>${G.regu.length ? G.regu.map(i => k(orang(G, i), rel(p, i))).join('') : '<p>Regu tiga orang dibentuk saat kamu lulus akademi di usia 12.</p>'}${lain.length ? `<h3>Orang yang mengenalmu</h3>${lain.map(([o, r]) => k(o, r)).join('')}` : ''}<p class="redup">Trust tinggi membuat rekan menolongmu saat misi berubah jadi bencana. Rivalitas tinggi mempercepat latihan bersama. Di misi Rank B ke atas, rekan dengan Trust 30 ke atas bisa diserahi satu babak.</p>`);
 }
 function bukaInfo(d) {
   const p = pemain(G), D = DESA[d];
@@ -216,7 +218,7 @@ function bukaPanduan() {
   buka(`<h2>Hari pertama</h2><p>Kamu enam tahun. Setiap tahun di akademi kamu punya <b>3 aksi</b>. Ketuk bangunan di peta untuk memakainya, lalu tekan <b>Tahun berikutnya</b>.</p><p>Di usia 12 kamu mendapat regu, misi, dan jurus sendiri, dan waktu berjalan per musim. Di usia 14 <b>Pasar Gelap</b> terbuka: kerja ilegal dengan bayaran besar, asal tidak ketahuan desa.</p><p>Satu aturan keras: hanya <b>anak kandung</b> yang bisa meneruskan permainan setelah karaktermu wafat.</p><button class="utama" data-a="tutup">Mulai</button>`);
 }
 function bukaMenu() {
-  buka(`<h2>Menu</h2><p>Permainan tersimpan otomatis di browser ini setiap kali kamu bertindak.</p><p class="redup">Versi 0.2.</p><div class="daftar">${btn('panduan', 'Cara bermain')}${btn('ekspor', 'Salin simpanan', 'Untuk pindah perangkat atau cadangan')}${btn('impor', 'Muat dari teks simpanan')}${btn('ulangtanya', 'Mulai hidup baru', 'Menghapus permainan yang sekarang')}</div>`);
+  buka(`<h2>Menu</h2><p>Permainan tersimpan otomatis di browser ini setiap kali kamu bertindak.</p><p class="redup">Versi 0.3, tahap 1: misi bertahap.</p><div class="daftar">${btn('panduan', 'Cara bermain')}${btn('ekspor', 'Salin simpanan', 'Untuk pindah perangkat atau cadangan')}${btn('impor', 'Muat dari teks simpanan')}${btn('ulangtanya', 'Mulai hidup baru', 'Menghapus permainan yang sekarang')}</div>`);
 }
 
 // ---------- Alur aksi, event, kematian ----------
@@ -226,9 +228,24 @@ function lakukan(h) {
   simpan(G); gambar();
   buka(`<h2>${esc(h.judul)}</h2>${h.tingkat ? `<h3>${h.tingkat}</h3>` : ''}<p>${esc(h.teks)}</p>${daftarUbah(h.ubah)}<button class="utama" data-a="lanjut:${kembali || ''}" autofocus>Lanjut</button>`, true);
 }
+// Misi bertahap: lanjut ke babak berikutnya, atau tampilkan hasil akhirnya.
+function langkah(h) { if (h.mulai) { simpan(G); gambar(); layarBabak(); } else lakukan(h); }
+function layarBabak() {
+  const b = lihatBabak(G), n = b.situasi;
+  const tombol = (x, i) => btn(`babak:${i}`, esc(x.teks), esc(x.ket), x.kunci ? '' : `${x.atribut}<br>${x.persen}%`, !!x.kunci);
+  const grup = (judul, f) => { const a = b.pilihan.map((x, i) => [x, i]).filter(([x]) => f(x.jenis)); return a.length ? `${judul ? `<h3>${judul}</h3>` : ''}<div class="daftar">${a.map(([x, i]) => tombol(x, i)).join('')}</div>` : ''; };
+  tempat = 'markas';
+  buka(`<h2>${b.nama}</h2><ol class="langkah">${BABAK.map((t, i) => `<li class="${i < b.babak ? 'lewat' : i === b.babak ? 'kini' : ''}" ${i === b.babak ? 'aria-current="step"' : ''}>${t}</li>`).join('')}</ol>
+  ${b.lalu ? `<div class="lalu ${b.lalu.ok ? 'baik' : 'buruk'}"><p>${esc(b.lalu.teks)}</p>${daftarUbah(b.lalu.ubah)}</div>` : ''}
+  <p>${b.narasi}</p>
+  <div class="situasi" role="img" aria-label="Situasi: ${namaSituasi(n)}"><span>Situasi</span><i>${[-3, -2, -1, 0, 1, 2, 3].map(x => `<u class="${x === n ? 'sini' : ''} ${x < 0 ? 'minus' : x > 0 ? 'plus' : ''}"></u>`).join('')}</i><b>${namaSituasi(n)}</b></div>
+  ${grup('', j => j !== 'rekan')}${grup('Serahkan ke regu', j => j === 'rekan')}
+  <button class="kedua" data-a="babak:mundur">Mundur, semua pulang selamat</button>`, true);
+}
 // Setelah hasil ditutup: kematian dulu, lalu event yang mengantre, lalu kembali ke tempat semula.
 function lanjut(id) {
   if (G.gugur) return layarGugur();
+  if (G.misi) return layarBabak();
   const e = bukaEvent(G);
   simpan(G);
   if (e) return layarEvent(e, id);
@@ -251,7 +268,7 @@ const AKSI = {
   tempat: id => bukaTempat(id), info: bukaInfo, profil: bukaProfil, regu: bukaRegu, menu: bukaMenu, panduan: bukaPanduan, tutup, lanjut,
   jurus: () => buka(`<h2>Jurus</h2>${pemain(G).jurus.length ? daftarJurus(false) : '<p>Kamu belum punya jurus sendiri. Racik di Balai Gulungan setelah usia 12.</p>'}<p class="redup">Saksi yang lolos menaikkan eksposur di desa lawan. Di 70% lahir julukan, di 100% jurusmu terbaca dan dayanya tinggal setengah di sana.</p>`),
   mode: m => { mode = m; gambar(); }, wajah: () => { baru.nama = $('#nama').value; baru.rupa = 1 + Math.floor(Math.random() * 1e6); layarAwal(); $('[data-a=wajah]').focus(); },
-  latih: a => lakukan(A.latih(G, a, G.rekanLatih)), misi: i => lakukan(A.jalankanMisi(G, +i, jurusPakai[G.papan[i]?.id] || null)),
+  latih: a => lakukan(A.latih(G, a, G.rekanLatih)), misi: i => langkah(berangkat(G, +i, jurusPakai[G.papan[i]?.id] || null)), babak: i => langkah(jawabBabak(G, i === 'mundur' ? i : +i)),
   pelajari: j => lakukan(A.pelajariGulungan(G, j)), ubahjurus: j => lakukan(A.ubahJurus(G, j)), lupakan: j => lakukan(A.lupakanJurus(G, j)),
   nongkrong: () => lakukan(A.nongkrong(G)), main: i => lakukan(A.bermain(G, i)), rumor: d => lakukan(A.dengarRumor(G, d)), dekati: i => lakukan(A.dekati(G, i)), lamar: i => lakukan(A.lamar(G, i)),
   berobat: () => lakukan(A.berobat(G)), istirahat: () => lakukan(A.istirahat(G)), pasangan: () => lakukan(A.waktuPasangan(G)), ajari: i => lakukan(A.ajariAnak(G, i)), bakar: () => lakukan(A.bakarUmur(G)), gelap: i => lakukan(jalankanGelap(G, +i)), bersih: () => lakukan(bersihkanJejak(G)), pindah: () => lakukan(A.pindahSembunyi(G)), ampun: () => lakukan(A.ajukanAmpun(G)),
