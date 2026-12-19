@@ -5,6 +5,7 @@ import { orang, pemain, hidup, punya, fase, catat, lahirkan, ATR, umurBulat, PAN
 import { tickDunia, matikan, bentukRegu, segarkanPapan, bahayaTua, tambahDendam } from './dunia.js';
 import { undiEvent } from './event.js';
 import { politikMusiman } from './politik.js';
+import { okashiraMusiman } from './okashira.js';
 import { segarkanGelap, curigaMusiman } from './gelap.js';
 import { buronMusiman, pulangkanPewaris } from './buron.js';
 
@@ -48,6 +49,7 @@ export function musimBerikutnya(G) {
   bentukRegu(G);
   segarkanPapan(G);
   politikMusiman(G);
+  okashiraMusiman(G);
   curigaMusiman(G);
   buronMusiman(G);
   segarkanGelap(G);
@@ -87,11 +89,15 @@ export function lanjutPewaris(G, id) {
     if (diLembah) catat(G, `${p.nama} pulang ke ${DESA[asal].nama}. Desa memutuskan bahwa kesalahan ${lama.nama} berhenti pada ${lama.nama}.`, 'pribadi');
   } else if (p.desa === 'lembah') p.desa = lama.desa;
   // Jabatan tidak diwariskan. Pewaris hanya mendapat dukungan awal dari nama keluarganya.
-  // Kalau ia sudah jadi kepala klan dengan usahanya sendiri, kursinya tetap miliknya.
+  // Kalau ia sudah menjabat dengan usahanya sendiri, kursinya tetap miliknya.
   const orangTuaKepala = lama.klan && G.klan[lama.klan].kepala === lama.id, sudahKepala = p.klan && G.klan[p.klan].kepala === id;
-  for (const x of Object.values(G.desa)) if (x.pemimpin === id) x.pemimpin = null;
+  const sudahOkashira = Object.values(G.desa).some(x => x.pemimpin === id);
+  if (sudahOkashira) for (const x of Object.values(G.klan)) if (x.kepala === id) x.kepala = null; // pemain hanya memegang satu jabatan
+  for (const x of Object.values(G.desa)) if (x.pemimpin === lama.id) x.pemimpin = null;
   for (const x of Object.values(G.klan)) if (x.kepala === lama.id) x.kepala = null;
-  p.dukungan = sudahKepala ? 50 : Math.round((orangTuaKepala ? 25 : 0) + (lama.dukungan || 0) * 0.2); p.tantang = null; p.keputusan = null; G.kursi = null;
+  for (const x of Object.values(G.klan)) x.simpati = 0;
+  p.janji = null; p.mosi = null; G.kursiDesa = null;
+  p.dukungan = sudahKepala || sudahOkashira ? 50 : Math.round((orangTuaKepala ? 25 : 0) + (lama.dukungan || 0) * 0.2); p.tantang = null; p.keputusan = null; G.kursi = null;
   // Pewaris yang masih balita: dunia berjalan sampai ia cukup umur masuk akademi.
   while (p.umur < 6) { tickDunia(G); p.umur += 0.25; if (!p.hidup) break; }
   if (p.umur < 12 && p.umur % 1) { do { tickDunia(G); p.umur += 0.25; } while (p.umur % 1); }

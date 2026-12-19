@@ -3,6 +3,8 @@ import { DESA, ISTILAH } from '../data/dunia.js';
 import { acak, peluang, pilih, jepit, bulat } from './acak.js';
 import { orang, pemain, rel, catat, musuhPerang } from './keadaan.js';
 import { bentukRegu, segarkanPapan } from './dunia.js';
+import { turunOkashira } from './okashira.js';
+import { turunKepala } from './politik.js';
 
 export const TRUST_IKUT = 70, TRUST_REKAN = 80;
 const anakIkut = (G, p) => p.anak.map(i => orang(G, i)).filter(o => o?.hidup && o.umur < 18);
@@ -22,6 +24,7 @@ export function ringkasIkut(G) {
 
 export function kabur(G) {
   const p = pemain(G), y = yangIkut(G), u = [], asal = p.desa;
+  turunOkashira(G); turunKepala(G);
   p.buron = { asal, nilai: 100 + p.pangkat * 50 + Math.round((p.curiga || 0) / 2), sejak: G.hitung, pemimpin: G.desa[asal].pemimpin, tolak: -99 };
   for (const o of [p, y.pasangan, ...y.anak, ...y.rekan]) if (o) o.desa = 'lembah';
   p.curiga = 0; p.panas = 0; p.tandaCuriga = [];

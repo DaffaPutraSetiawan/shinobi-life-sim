@@ -1,6 +1,6 @@
 // Semua aksi musiman pemain. Tiap aksi mengembalikan { judul, teks, ubah } atau { galat }.
 import { DESA, DESA_UTAMA, ATRIBUT, ELEMEN, FUNGSI, ISTILAH, KLAN } from '../data/dunia.js';
-import { MISI, RANK, UJIAN, PAJAK } from '../data/misi.js';
+import { MISI, RANK, UJIAN } from '../data/misi.js';
 import { BURON } from '../data/buron.js';
 import { tambahBuruan, kuatSembunyi, peluangAmpun, tebusan, pulang, JEDA_AMPUN } from './buron.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
@@ -60,7 +60,7 @@ const TEKS_LATIH = {
 // ---------- Misi ----------
 export const dataMisi = m => (m.ujian ? UJIAN[m.ujian] : (m.buron ? BURON : MISI).find(x => x.id === m.id));
 export const sulitMisi = m => dataMisi(m).sulit ?? RANK[dataMisi(m).rank].sulit;
-export const bayarMisi = m => (m.ujian ? 0 : m.buron ? dataMisi(m).bayar : Math.round(RANK[dataMisi(m).rank].bayar * m.kali * (1 - PAJAK)));
+export const bayarMisi = m => (m.ujian ? 0 : m.buron ? dataMisi(m).bayar : Math.round(RANK[dataMisi(m).rank].bayar * m.kali * (1 - (m.pajak ?? 40) / 100)));
 
 export function dayaJurus(G, j, p = pemain(G)) {
   return (j.daya + p.atr.teknik * 0.06) * (punya(p, 'chakra') ? 1.15 : 1) * (punya(p, 'retak') ? 0.75 : 1);
@@ -130,7 +130,7 @@ export function tuntaskanMisi(G, m, jid, s, { lebih = false, catatan = [], efekJ
       const rp = (sempurna ? Math.ceil(rk.jasa / 2) + 1 : 1) * (m.buron ? -1 : 1);
       p.rep = jepit(p.rep + rp, -100, 100);
       if (m.buron) ubah.push(`Reputasi ${rp}`, ...akibatBuron(G, d, m, sempurna));
-      else { p.jasa += jasa; G.desa[p.desa].kas += Math.round(rk.bayar * PAJAK); ubah.push(`Jasa +${jasa}`, `Reputasi +${rp}`); }
+      else { p.jasa += jasa; G.desa[p.desa].kas += Math.round(rk.bayar * (m.pajak ?? 40) / 100); ubah.push(`Jasa +${jasa}`, `Reputasi +${rp}`); }
       teks = sempurna ? 'Semuanya berjalan sesuai rencana, dan itu jauh lebih jarang terjadi dari yang orang kira.' : 'Tugas selesai. Perban dan laporan menyusul.';
     }
     // Pengalaman: misi yang lebih sulit dari kemampuanmu mengajarkan lebih banyak.

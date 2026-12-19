@@ -59,7 +59,7 @@ export function syaratKepala(G) {
     { nama: `Dukungan ${SYARAT_KEPALA.duel}`, ada: (p.dukungan || 0) >= SYARAT_KEPALA.duel }, ...(tunggu > 0 ? [{ nama: `Menunggu ${tunggu} musim sejak tantangan terakhir`, ada: false }] : []),
   ];
 }
-export const layakKepala = G => { const p = pemain(G); return !!p.klan && !p.buron && p.pangkat >= SYARAT_KEPALA.pangkat && p.umur >= SYARAT_KEPALA.umur; };
+export const layakKepala = G => { const p = pemain(G); return !!p.klan && !p.buron && G.desa[p.desa].pemimpin !== p.id && p.pangkat >= SYARAT_KEPALA.pangkat && p.umur >= SYARAT_KEPALA.umur; };
 export function tantang(G) {
   const p = pemain(G);
   if (sisaAksi(G) < 1) return habis;
@@ -70,6 +70,7 @@ export function tantang(G) {
 }
 function naikKepala(G) {
   const p = pemain(G), lama = orang(G, G.klan[p.klan].kepala);
+  if (G.desa[p.desa].pemimpin === p.id) return [];
   G.klan[p.klan].kepala = p.id; G.kursi = null;
   p.dukungan = Math.max(p.dukungan || 0, 50); p.keputusan = null;
   catat(G, `${lama && lama.id !== p.id ? `${lama.nama} menyerahkan kursinya. ` : ''}Kamu sekarang Kepala Klan ${KLAN[p.klan].nama}.`, 'pribadi');
@@ -122,6 +123,7 @@ export function politikMusiman(G) {
   if (p.umur < 12) return;
   p.dukungan ??= Math.round(wajar(p));
   if (p.buron) { p.dukungan = Math.max(0, p.dukungan - 4); G.kursi = null; return; }
+  if (G.desa[p.desa].pemimpin === p.id) { G.kursi = null; return; } // Okashira diurus di okashira.js
   if (kepalaKlan(G)) {
     const ks = G.klan[p.klan];
     ks.kas = kasKlan(G) + 12 + hidup(G).filter(o => o.klan === p.klan && o.desa === p.desa && o.pangkat).length * 2;
@@ -148,13 +150,6 @@ export function terapkanPolitik(G, k, n) {
   if (k === 'lepasKepala') return turunKepala(G);
   if (k === 'puas' && ks) { ks.puas = jepit(ks.puas + n, 0, 100); return [`Kepuasan klan ${n > 0 ? '+' : ''}${n}`]; }
   if (k === 'kasKlan' && ks) { ks.kas = Math.max(0, kasKlan(G) + n); return [`Kas klan ${n > 0 ? '+' : ''}${n}`]; }
-  if (k === 'okashiraMundur') {
-    const d = G.desa[p.desa], lama = orang(G, d.pemimpin), baru = terkuat(G, o => o.desa === p.desa && o.pangkat >= 2 && o.id !== lama?.id);
-    if (!baru) return [];
-    d.pemimpin = baru.id; if (ks) ks.puas = 60;
-    catat(G, `${lama?.nama ?? 'Pemimpin lama'} mundur karena tekanan klan. ${baru.nama} menjadi ${ISTILAH.pemimpin} ${DESA[p.desa].nama}.`, 'politik');
-    return [`${baru.nama} menjadi ${ISTILAH.pemimpin}`];
-  }
   return null;
 }
-terapkanPolitik.kunci = new Set(['dukungan', 'kepala', 'lepasKepala', 'puas', 'kasKlan', 'okashiraMundur']);
+terapkanPolitik.kunci = new Set(['dukungan', 'kepala', 'lepasKepala', 'puas', 'kasKlan']);

@@ -103,6 +103,7 @@ function diplomasi(G) {
   const desaPemain = pemain(G).desa;
   for (const kunci of Object.keys(G.hub)) {
     const [a, b] = kunci.split('|'), h = G.hub[kunci];
+    if (h.aliansi && (h.nilai < 0 || h.status !== 'damai')) { h.aliansi = false; catat(G, `Aliansi ${DESA[a].nama} dan ${DESA[b].nama} berakhir.`, 'politik'); }
     const watak = d => { const o = orang(G, G.desa[d].pemimpin); return !o ? 0 : (punya(o, 'ambisius') ? -1.2 : 0) + (punya(o, 'pendendam') ? -1 : 0) + (punya(o, 'kasih') ? 1.4 : 0) + (punya(o, 'pragmatis') ? 0.8 : 0); };
     h.nilai = jepit(h.nilai + bulat(G, -6, 6) + watak(a) + watak(b) - G.bara / 50 + (h.nilai < 0 ? 0.75 : -0.8), -100, 100);
     const ikut = [a, b].includes(desaPemain);
@@ -117,10 +118,12 @@ function diplomasi(G) {
       G.desa[a].kas -= 90; G.desa[b].kas -= 90;
       const lama = G.hitung - h.sejak;
       if (lama >= 4 && peluang(G, 0.12 + lama * 0.02 + (Math.min(G.desa[a].kas, G.desa[b].kas) < 100 ? 0.25 : 0))) {
-        const ma = militer(G, a), mb = militer(G, b), menang = ma * (0.7 + acak(G) * 0.6) > mb * (0.7 + acak(G) * 0.6) ? a : b, kalah = menang === a ? b : a;
+        // Sekutu menyumbang seperempat kekuatannya.
+        const bantuan = d => DESA_UTAMA.filter(x => x !== a && x !== b && hub(G, x, d)?.aliansi).reduce((s, x) => s + militer(G, x) * 0.25, 0);
+        const ma = militer(G, a) + bantuan(a), mb = militer(G, b) + bantuan(b), menang = ma * (0.7 + acak(G) * 0.6) > mb * (0.7 + acak(G) * 0.6) ? a : b, kalah = menang === a ? b : a;
         const rampasan = Math.max(0, Math.min(200, Math.round(G.desa[kalah].kas * 0.3)));
         G.desa[menang].kas += rampasan; G.desa[kalah].kas -= rampasan;
-        h.nilai = -22; ganti('siaga');
+        h.nilai = -22; ganti('siaga'); G.hasilPerang = { menang, kalah };
         catat(G, `Gencatan senjata. ${DESA[menang].nama} pulang sebagai pemenang, ${DESA[kalah].nama} membayar upeti.`, 'perang');
       }
     }
@@ -128,7 +131,7 @@ function diplomasi(G) {
   const adaPerang = Object.values(G.hub).some(h => h.status === 'perang');
   if (!adaPerang) G.bara = jepit(G.bara - 1.2, 0, 100);
   for (const d of DESA_UTAMA) G.desa[d].bonus = (G.desa[d].bonus || 0) * 0.9; // keuntungan dari intel curian memudar
-  for (const d of DESA_UTAMA) G.desa[d].kas = Math.round(jepit(G.desa[d].kas + 25 + militer(G, d) / 8 - 22, 0, 4000));
+  for (const d of DESA_UTAMA) G.desa[d].kas = Math.round(jepit(G.desa[d].kas + 25 + militer(G, d) / 8 - 22 + ((G.desa[d].pajak ?? 40) - 40) * 1.5, 0, 4000));
   if (!G.sindikat && G.bara >= 75) { G.sindikat = true; catat(G, 'Para buronan di Lembah Tanpa Nama bersatu menjadi sindikat. Jalanan semakin berbahaya.', 'perang'); }
   if (G.sindikat && G.bara < 45) { G.sindikat = false; catat(G, 'Sindikat di Lembah Tanpa Nama pecah dan menghilang.', 'politik'); }
 }
@@ -141,7 +144,9 @@ function intrikDesa(G) {
       pem = terkuat(G, o => o.desa === d && o.pangkat >= 2) || terkuat(G, o => o.desa === d);
       ds.pemimpin = pem?.id ?? null;
       if (pem) catat(G, `Dewan ${DESA[d].nama} mengangkat ${pem.nama} (${namaKlan(pem)}) sebagai ${ISTILAH.pemimpin} baru.`, 'politik');
+      if (pem && d === pemain(G).desa) G.kursiDesa = { desa: d, ganti: pem.id }; // pemain boleh maju di pemilihan
       for (const k of Object.keys(KLAN)) if (KLAN[k].desa === d) G.klan[k].puas = bulat(G, 45, 65);
+      delete ds.pajak;
     }
     for (const k of Object.keys(KLAN)) if (KLAN[k].desa === d) {
       const ks = G.klan[k];
@@ -150,9 +155,9 @@ function intrikDesa(G) {
         if (k === pemain(G).klan && ks.kepala) G.kursi = { klan: k, ganti: ks.kepala }; // pemain boleh ikut memperebutkannya
       }
       const perang = musuhPerang(G, d).length;
-      ks.puas = jepit(ks.puas + bulat(G, -6, 5) + (pem?.klan === k ? 3 : 0) - perang * 1.5 + (ds.kas < 150 ? -2 : 0) + (ks.puas < 50 ? 1 : 0), 0, 100);
+      ks.puas = jepit(ks.puas + bulat(G, -6, 5) + (pem?.klan === k ? 3 : 0) - perang * 1.5 + (ds.kas < 150 ? -2 : 0) - ((ds.pajak ?? 40) - 40) * 0.07 + (ks.puas < 50 ? 1 : 0), 0, 100);
       const kep = orang(G, ks.kepala);
-      if (ks.puas < 12 && pem && kep && kep.id !== G.pemain && pem.klan !== k && peluang(G, 0.35)) {
+      if (ks.puas < 12 && pem && kep && kep.id !== G.pemain && pem.id !== G.pemain && pem.klan !== k && peluang(G, 0.35)) {
         ks.puas = 60;
         if (kuasa(kep) * (0.6 + acak(G) * 0.8) > kuasa(pem)) {
           ds.pemimpin = kep.id;
@@ -187,7 +192,7 @@ export function segarkanPapan(G) {
   const perang = musuhPerang(G, p.desa);
   for (const m of isi) {
     const lawan = DESA_UTAMA.filter(d => d !== p.desa);
-    G.papan.push({ id: m.id, musuh: m.musuh ? (perang.length ? pilih(G, perang) : pilih(G, lawan)) : null, kali: perang.length && m.musuh ? 1.4 : 1 });
+    G.papan.push({ id: m.id, pajak: G.desa[p.desa].pajak ?? 40, musuh: m.musuh ? (perang.length ? pilih(G, perang) : pilih(G, lawan)) : null, kali: perang.length && m.musuh ? 1.4 : 1 });
   }
   const u = UJIAN[p.pangkat + 1];
   if (u && p.umur >= u.umur && p.jasa >= u.jasa) G.papan.unshift({ id: u.id, ujian: p.pangkat + 1, musuh: null, kali: 1 });

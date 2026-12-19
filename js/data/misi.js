@@ -6,7 +6,6 @@ export const RANK = {
   A: { sulit: 65, bayar: 130, jasa: 7, pangkat: 3 },
   S: { sulit: 80, bayar: 220, jasa: 12, pangkat: 3 },
 };
-export const PAJAK = 0.4;
 export const MISI = [
   { id: 'kucing', rank: 'D', nama: 'Cari ternak yang hilang', utama: 'wawasan', kedua: 'karisma', fungsi: 'jebakan', teks: 'Seekor sapi milik pedagang beras kabur ke hutan. Jejaknya masih baru.' },
   { id: 'ladang', rank: 'D', nama: 'Jaga ladang semalam', utama: 'tempur', kedua: 'wawasan', fungsi: 'jebakan', teks: 'Babi hutan merusak panen tiga malam berturut-turut.' },

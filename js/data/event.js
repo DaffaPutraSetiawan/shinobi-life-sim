@@ -271,11 +271,12 @@ export const EVENT = [
       { teks: 'Mundur dengan terhormat', dampak: { lepasKepala: true, rep: 6, stress: -10 }, hasil: 'Kamu menyerahkan stempel itu sendiri. Beberapa orang membungkuk, dan sungguh-sungguh.' },
       { teks: 'Beli kesetiaan mereka', dampak: { ryo: -250, dukungan: 22, rep: -4 }, hasil: 'Rapat itu berubah topik. Semua orang tahu kenapa.' },
     ] },
-  { id: 'desakan', kat: 'Politik', judul: 'Klan menuntut jawaban', syarat: { pemicu: 'politik' },
+  { id: 'desakan', kat: 'Politik', judul: 'Klan menuntut jawaban', target: 'okashira', syarat: { pemicu: 'politik' },
     narasi: 'Anggota klanmu berkumpul di halaman tanpa diundang. Mereka lelah diabaikan {pemimpin}. Seseorang di belakang sudah membawa obor.',
     pilihan: [
       { teks: 'Tenangkan mereka', dampak: { puas: 28, dukungan: -8, stress: 6 }, hasil: 'Obornya padam satu per satu. Beberapa orang pulang tanpa menatapmu.' },
-      { teks: 'Tuntut {pemimpin} mundur', cek: { atribut: 'karisma', sulit: 55 }, sukses: { okashiraMundur: true, dukungan: 15, rep: 6 }, gagal: { puas: 15, rep: -8, dukungan: -6, stress: 10 }, hasil: 'Tiga klan lain berdiri di belakangmu sebelum kamu selesai bicara.', hasilGagal: 'Tidak ada klan lain yang berdiri. Kamu berjalan pulang melewati semua mata itu.' },
+      { teks: 'Tuntut {pemimpin} mundur', cek: { atribut: 'karisma', sulit: 55 }, sukses: { kosongkanKursi: true, puas: 35, dukungan: 15, rep: 6 }, gagal: { puas: 15, rep: -8, dukungan: -6, stress: 10 }, hasil: 'Tiga klan lain berdiri di belakangmu sebelum kamu selesai bicara.', hasilGagal: 'Tidak ada klan lain yang berdiri. Kamu berjalan pulang melewati semua mata itu.' },
+      { teks: 'Pimpin kudeta', duel: 'kudeta', sukses: { okashira: 'kudeta', rep: -15, stress: 10 }, gagal: { vit: -50, dukungan: -30, stress: 15 }, hasil: '{target} menyerahkan stempel desa tanpa menatapmu. Di luar, obor-obor itu bersorak.', hasilGagal: 'Obor-obor itu padam lebih dulu darimu. Besok, semua orang akan bilang tidak pernah ada di sana.' },
       { teks: 'Bagikan kas klan', dampak: { kasKlan: -150, puas: 24, dukungan: 8 }, hasil: 'Uang tidak menyelesaikan masalahnya. Uang menyelesaikan malam itu.' },
     ] },
   { id: 'sengketa', kat: 'Politik', judul: 'Dua keluarga, satu sumur', jeda: 20, syarat: { tempat: 'desa', kepala: true },
@@ -291,6 +292,45 @@ export const EVENT = [
       { teks: 'Bongkar di depan klan', dampak: { kasKlan: 120, dukungan: 5, stress: 10 }, sifat: { kasih: { stress: 12 } }, hasil: 'Ia tidak membela diri. Ia hanya meminta maaf pada anak-anaknya.' },
       { teks: 'Minta dikembalikan diam-diam', cek: { atribut: 'karisma', sulit: 44 }, sukses: { kasKlan: 90, stress: 3 }, gagal: { kasKlan: -60, dukungan: -4 }, hasil: 'Bulan berikutnya angkanya cocok, dan sedikit lebih.', hasilGagal: 'Ia menghilang malam itu bersama peti kecil.' },
       { teks: 'Minta bagian', dampak: { ryo: 120, kasKlan: -40, dukungan: -6, rep: -3 }, hasil: 'Ia mengangguk, terlalu cepat. Sekarang kalian saling memegang rahasia.' },
+    ] },
+
+  // ---------- Okashira ----------
+  { id: 'pemilihan', kat: 'Politik', judul: 'Pemilihan Okashira', target: 'okashira', syarat: { pemicu: 'politik' },
+    narasi: 'Kursi pemimpin {desa} kosong. {target} menjaganya untuk sementara dan terlihat nyaman di sana. Tiga klan dan seluruh rakyat akan memilih sebelum bulan purnama.',
+    pilihan: [
+      { teks: 'Maju, dan berjanji menurunkan pajak', cek: { pemilu: true, bonus: 12 }, sukses: { okashira: 'janji', rep: 3 }, gagal: { stress: 8, dukungan: -8 }, hasil: 'Nama yang paling sering dibacakan dari kotak suara itu adalah namamu. Janjimu dibacakan sekali lagi, dengan suara lebih keras.', hasilGagal: '{target} menang. Ia mengutip janjimu dalam pidatonya.' },
+      { teks: 'Maju tanpa janji apa pun', cek: { pemilu: true }, sukses: { okashira: true, rep: 6 }, gagal: { stress: 8, dukungan: -8 }, hasil: 'Kamu tidak menjanjikan apa-apa, dan mereka tetap memilihmu. Itu lebih berat.', hasilGagal: '"Jujur sekali," kata orang-orang sambil memilih {target}.' },
+      { teks: 'Dukung {target}', dampak: { trust: 30, dukungan: 6, puas: 8 }, hasil: '{target} menang dengan mudah dan tahu persis berkat siapa.' },
+      { teks: 'Pulang dan memberi makan anjing', dampak: { stress: -6 }, hasil: 'Desa memilih pemimpin baru. Anjingmu tidak peduli, dan kamu iri padanya.' },
+    ] },
+  { id: 'kudeta_desa', kat: 'Politik', judul: 'Obor di halaman istana', target: 'okashira', syarat: { pemicu: 'politik' },
+    narasi: 'Penjaga gerbangmu sudah berganti seragam. {target} berdiri di tangga dengan seluruh klannya. "Kami sudah menunggu dengan sabar," katanya. "Sekarang tidak lagi."',
+    pilihan: [
+      { teks: 'Turun dan hadapi {target}', duel: 'kudeta', sukses: { usirTarget: true, dukungan: 24, rep: 6 }, gagal: { lepasOkashira: true, vit: -50, stress: 15 }, hasil: 'Satu per satu obor itu diturunkan. Orang-orang yang tadi berteriak kini mencari tempat untuk melihat.', hasilGagal: '{target} mengambil stempel dari lantai, tepat di samping tanganmu.' },
+      { teks: 'Serahkan stempelnya', dampak: { lepasOkashira: true, rep: 4, stress: -12 }, hasil: 'Tidak ada yang mati malam ini. Kamu yakin itu cukup penting untuk diingat.' },
+      { teks: 'Beli kesetiaan mereka', dampak: { kasDesa: -400, puasSemua: 14, rep: -6 }, hasil: 'Mereka pulang membawa peti. Kamu baru saja mengajari semua klan cara meminta.' },
+      { teks: 'Kabur lewat terowongan', dampak: { kabur: true }, hasil: 'Terowongan itu dibuat pendahulumu untuk malam seperti ini. Kamu dulu mengira itu lucu.' },
+    ] },
+  { id: 'mosi_dewan', kat: 'Politik', judul: 'Dewan meminta waktumu', syarat: { pemicu: 'politik' },
+    narasi: 'Semua tetua hadir, yang tidak pernah terjadi untuk kabar baik. Gulungan di tengah meja berjudul "Mosi", dan tintanya sudah kering.',
+    pilihan: [
+      { teks: 'Pertahankan kepemimpinanmu', cek: { atribut: 'karisma', sulit: 56 }, sukses: { dukungan: 26, rep: 3, stress: 6 }, gagal: { lepasOkashira: true, stress: 12 }, hasil: 'Gulungan itu digulung kembali. Salah satu tetua terlihat kecewa, dan kamu mencatat yang mana.', hasilGagal: 'Pidatomu bagus. Suaranya tetap tujuh lawan dua.' },
+      { teks: 'Buka gudang desa untuk rakyat', dampak: { kasDesa: -300, dukungan: 24 }, hasil: 'Kerumunan di luar lebih keras dari suara siapa pun di dalam ruangan.' },
+      { teks: 'Mundur dengan terhormat', dampak: { lepasOkashira: true, rep: 8, stress: -15 }, hasil: 'Kamu berjalan pulang tanpa pengawal. Udara malam terasa lebih ringan dari yang kamu ingat.' },
+    ] },
+  { id: 'pengungsi', kat: 'Politik', judul: 'Orang-orang di gerbang', jeda: 24, syarat: { tempat: 'desa', okashira: true },
+    narasi: 'Tiga ratus orang dari perbatasan duduk di depan gerbang. Mereka membawa kuali, tikar, dan seorang nenek yang batuk terus-menerus.',
+    pilihan: [
+      { teks: 'Buka gerbang', dampak: { kasDesa: -180, rep: 8, dukungan: 5, puasSemua: -4 }, hasil: 'Musim berikutnya, pasar punya tiga warung baru dan satu bahasa baru.' },
+      { teks: 'Beri makanan, tutup gerbang', dampak: { kasDesa: -70, stress: 6 }, hasil: 'Mereka berterima kasih. Kamu berharap mereka tidak melakukannya.' },
+      { teks: 'Suruh mereka pergi', dampak: { rep: -8, puasSemua: 5, stress: 8 }, sifat: { kasih: { stress: 15 } }, hasil: 'Pagi harinya hanya tersisa bekas api dan satu sandal anak-anak.' },
+    ] },
+  { id: 'surat_asing', kat: 'Politik', judul: 'Surat dari desa lain', jeda: 24, syarat: { tempat: 'desa', okashira: true },
+    narasi: 'Pemimpin {musuh} menulis dengan tangannya sendiri. Di antara basa-basi ada satu kalimat: ia tahu siapa di dewanmu yang menjual rahasia, dan bersedia memberitahumu, kalau kamu memintanya dengan sopan.',
+    pilihan: [
+      { teks: 'Balas dengan sopan', dampak: { intelMusuh: true, dukungan: -4, stress: 5 }, hasil: 'Namanya ternyata orang yang paling sering memujimu.' },
+      { teks: 'Pancing pelakunya sendiri', cek: { atribut: 'intrik', sulit: 54 }, sukses: { dukungan: 10, rep: 4, intrik: 1 }, gagal: { puasSemua: -7, stress: 8 }, hasil: 'Tiga kabar palsu untuk tiga orang. Hanya satu yang sampai ke seberang.', hasilGagal: 'Kamu menuduh orang yang salah, di depan orang yang benar.' },
+      { teks: 'Bacakan surat itu di depan dewan', dampak: { dukungan: 6, puasSemua: -3 }, hasil: 'Ruangan itu hening. Salah satu dari mereka memegang cangkirnya terlalu erat.' },
     ] },
 
   // ---------- Kejadian kecil ----------

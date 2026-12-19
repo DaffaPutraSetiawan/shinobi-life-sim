@@ -64,9 +64,10 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.4 tahap 1:** Balai Dewan (mulai Chunin), meter dukungan, jabatan Kepala Klan lewat pemungutan suara, duel kehormatan, atau kursi kosong, satu keputusan gratis per musim, penantang, dan 6 kartu event politik. Jabatan tidak diwariskan. Logikanya ada di `js/mesin/politik.js`.
 
+**Baru di v0.4 tahap 2:** jabatan Okashira lewat pemilihan empat blok suara, mosi tidak percaya, atau kudeta. Pajak misi yang memengaruhi bayaran semua orang, anggaran, utusan damai, aliansi, dan perang. Klan yang kesal bisa mengkudeta. 5 kartu event. Logikanya ada di `js/mesin/okashira.js`.
+
 **Berikutnya:**
 
-1. v0.4 tahap 2: jadi Okashira lewat pemilihan, pajak, diplomasi, perang
-2. v0.4 tahap 3: Ketua Sindikat, mata-mata, kabar palsu
-3. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
-4. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.4 tahap 3: Ketua Sindikat, mata-mata, kabar palsu
+2. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
+3. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
