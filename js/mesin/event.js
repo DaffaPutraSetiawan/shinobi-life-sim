@@ -1,0 +1,164 @@
+// Mesin kartu event: memilih, mengisi teks, menghitung cek, dan menerapkan dampak.
+import { EVENT } from '../data/event.js';
+import { DESA, DESA_UTAMA, ATRIBUT, ISTILAH, FUNGSI } from '../data/dunia.js';
+import { SIFAT } from '../data/sifat.js';
+import { acak, bulat, peluang, pilih, jepit } from './acak.js';
+import { orang, pemain, hidup, punya, fase, musuhPerang, ubahRel, rel, nikahkan, buatOrang, catat, hub, umurBulat } from './keadaan.js';
+import { matikan, militer, segarkanPapan } from './dunia.js';
+
+const kartu = id => EVENT.find(e => e.id === id);
+export const bolehNikah = (G, p, o) =>
+  o.hidup && o.id !== p.id && o.jk !== p.jk && !o.pasangan && o.umur >= 18 && p.umur >= 18 && o.desa === p.desa &&
+  Math.abs(o.umur - p.umur) <= 10 && !p.ortu.includes(o.id) && !p.anak.includes(o.id) && !o.ortu.some(i => p.ortu.includes(i));
+
+const PEMILIH = {
+  sebaya: (G, p) => hidup(G).filter(o => o.desa === p.desa && o.id !== p.id && Math.abs(o.umur - p.umur) <= 2 && !o.ortu.some(i => p.ortu.includes(i))),
+  regu: G => G.regu.map(i => orang(G, i)),
+  jodoh: (G, p) => hidup(G).filter(o => bolehNikah(G, p, o)),
+  anak: (G, p) => p.anak.map(i => orang(G, i)).filter(o => o?.hidup && o.umur >= 4 && o.umur < 12),
+  dendam: (G, p) => p.dendam.map(d => orang(G, d.id)).filter(o => o?.hidup),
+  pemburu: (G, p) => hidup(G).filter(o => o.umur >= 14 && o.id !== p.pasangan && !p.anak.includes(o.id) && o.dendam.some(d => d.id === p.id)),
+};
+
+function cekSyarat(G, e) {
+  const p = pemain(G), s = e.syarat || {};
+  if (s.pemicu) return false; // hanya lewat pemicu
+  const f = fase(p);
+  if (s.fase === 'akademi' && f !== 'akademi') return false;
+  if (s.fase === 'aktif' && f === 'akademi') return false;
+  if (s.umurMin && p.umur < s.umurMin) return false;
+  if (s.umurMax && p.umur > s.umurMax) return false;
+  if (s.pangkatMin && p.pangkat < s.pangkatMin) return false;
+  if (s.lajang && p.pasangan) return false;
+  if (s.musim != null && G.musim !== s.musim) return false;
+  if (s.stressMax && p.stress > s.stressMax) return false;
+  if (s.perang && !musuhPerang(G, p.desa).length) return false;
+  if (s.punyaAnakKecil && !PEMILIH.anak(G, p).length) return false;
+  if (s.punyaDendam && !PEMILIH.dendam(G, p).length) return false;
+  if (s.diburu && !PEMILIH.pemburu(G, p).length) return false;
+  if (!bebasJeda(G, e)) return false;
+  if (e.target && !PEMILIH[e.target](G, p).length) return false;
+  return true;
+}
+const bebasJeda = (G, e) => { const t = G.terakhir[e.id]; return t == null || (!e.sekali && G.hitung - t >= (e.jeda || 0)); };
+
+export function undiEvent(G) {
+  const c = EVENT.filter(e => cekSyarat(G, e));
+  if (c.length) G.antre.push({ id: pilih(G, c).id, ctx: {} });
+}
+export function undiEventMisi(G) {
+  const e = kartu('dilema');
+  if (bebasJeda(G, e) && G.regu.length && peluang(G, 0.3)) G.antre.push({ id: 'dilema', ctx: {} });
+}
+
+// Ambil event berikutnya dari antrean dan lengkapi isinya. null kalau kosong.
+export function bukaEvent(G) {
+  const p = pemain(G);
+  while (G.antre.length) {
+    const a = G.antre[0], e = kartu(a.id), c = a.ctx;
+    if (!e || !p.hidup) { G.antre.shift(); continue; }
+    if (!a.siap) {
+      if (e.target && !orang(G, c.target)?.hidup) {
+        const t = PEMILIH[e.target](G, p);
+        if (!t.length) { G.antre.shift(); continue; }
+        c.target = pilih(G, t).id;
+      }
+      c.musuh ??= pilih(G, musuhPerang(G, p.desa).length ? musuhPerang(G, p.desa) : DESA_UTAMA.filter(d => d !== p.desa));
+      if (a.id === 'bayangan') c.sebab = p.dendam.find(d => d.id === c.target)?.sebab;
+      G.terakhir[a.id] = G.hitung;
+      a.siap = true;
+    }
+    return { kartu: e, ctx: c, narasi: isi(G, e.narasi, c), pilihan: e.pilihan.map((x, i) => ({ i, teks: isi(G, x.teks, c), kunci: kunciPilihan(p, x), cek: infoCek(G, x, c), ket: ringkas(x) })) };
+  }
+  return null;
+}
+function isi(G, t, c) {
+  const p = pemain(G);
+  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab };
+  return t.replace(/\{(\w+)\}/g, (_, k) => m[k] ?? 'seseorang');
+}
+function kunciPilihan(p, x) {
+  for (const [a, n] of Object.entries(x.butuh || {})) if (p.atr[a] < n) return `Butuh ${ATRIBUT[a].nama} ${n} (punyamu ${Math.floor(p.atr[a])})`;
+  if (x.dampak?.ryo < 0 && p.ryo + x.dampak.ryo < 0) return `Butuh ${-x.dampak.ryo} ${ISTILAH.uang}`;
+  return null;
+}
+function sulitCek(G, x, c) { return x.cek.lawan ? orang(G, c.target)?.atr[x.cek.atribut] ?? 40 : x.cek.sulit; }
+function infoCek(G, x, c) {
+  if (!x.cek) return null;
+  const p = pemain(G), b = x.cek.lawan && punyaDendam(p, c.target) ? 8 : 0;
+  return { atribut: ATRIBUT[x.cek.atribut].nama, persen: Math.round(jepit((p.atr[x.cek.atribut] + b - sulitCek(G, x, c) + 22) / 40, 0.05, 0.95) * 100) };
+}
+const punyaDendam = (p, id) => p.dendam.some(d => d.id === id);
+// Petunjuk dampak yang boleh dilihat sebelum memilih.
+function ringkas(x) {
+  const d = x.dampak || {}, r = [];
+  if (d.ryo) r.push(`${ISTILAH.uang} ${tanda(d.ryo)}`);
+  if (d.vit) r.push(`Vitalitas ${tanda(d.vit)}`);
+  if (d.vitMax) r.push(`Vitalitas maks ${tanda(d.vitMax)}`);
+  if (d.rep) r.push(`Reputasi ${tanda(d.rep)}`);
+  if (d.eksposur) r.push(`Eksposur ${tanda(d.eksposur)}%`);
+  return r.join(', ');
+}
+const tanda = n => (n > 0 ? '+' : '') + n;
+
+export function jawabEvent(G, i) {
+  const a = G.antre.shift(), e = kartu(a.id), x = e.pilihan[i], p = pemain(G), c = a.ctx;
+  let hasil = x.hasil, ubah = [];
+  // teks diisi sebelum dampak, karena dampak bisa mengubah siapa yang masih hidup
+  const jadi = t => isi(G, t, c);
+  if (x.cek) {
+    const ok = acak(G) * 100 < infoCek(G, x, c).persen;
+    hasil = jadi(ok ? x.hasil : x.hasilGagal || x.hasil);
+    ubah = terapkan(G, ok ? x.sukses : x.gagal, c);
+  } else { hasil = jadi(hasil); ubah = terapkan(G, x.dampak || {}, c); }
+  for (const [s, d] of Object.entries(x.sifat || {})) if (punya(p, s)) ubah.push(...terapkan(G, d, c).map(t => `${t} (${SIFAT[s].nama})`));
+  return { judul: e.judul, teks: hasil, ubah };
+}
+
+const LABEL = { vit: 'Vitalitas', stress: 'Stress', rep: 'Reputasi', ryo: ISTILAH.uang, jasa: 'Jasa' };
+export function terapkan(G, d, c = {}) {
+  const p = pemain(G), u = [], t = orang(G, c.target);
+  const namaT = t?.nama;
+  for (const [k, n] of Object.entries(d)) {
+    if (ATRIBUT[k]) { p.atr[k] = jepit(p.atr[k] + n, 1, 100); u.push(`${ATRIBUT[k].nama} ${tanda(n)}`); }
+    else if (k === 'vit') { p.vit = jepit(p.vit + n, 0, p.vitMaks); u.push(`Vitalitas ${tanda(n)}`); }
+    else if (k === 'vitMax') { p.vitMaks = jepit(p.vitMaks + n, 0, 120); p.vit = Math.min(p.vit, p.vitMaks); u.push(`Vitalitas maks ${tanda(n)}`); }
+    else if (k === 'stress') { p.stress = jepit(p.stress + n, 0, 100); u.push(`Stress ${tanda(n)}`); }
+    else if (k === 'stressJadi') { p.stress = n; u.push(`Stress turun ke ${n}`); }
+    else if (k === 'rep') { p.rep = jepit(p.rep + n, -100, 100); u.push(`Reputasi ${tanda(n)}`); }
+    else if (k === 'ryo' || k === 'jasa') { p[k] = Math.max(0, p[k] + n); u.push(`${LABEL[k]} ${tanda(n)}`); }
+    else if (k === 'bara') G.bara = jepit(G.bara + n, 0, 100);
+    else if (k === 'trust' && t) { ubahRel(p, t.id, n); u.push(`Trust ${namaT} ${n > 0 ? 'naik' : 'turun'}`); }
+    else if (k === 'rival' && t) { ubahRel(p, t.id, 0, n); u.push(`Rivalitas dengan ${namaT} naik`); }
+    else if (k === 'trustRegu') { G.regu.forEach(i => ubahRel(p, i, n)); u.push('Trust regu naik'); }
+    else if (k === 'sifat') { if (!punya(p, n) && SIFAT[n]) { p.sifat.push(n); u.push(`Trait baru: ${SIFAT[n].nama}`); } }
+    else if (k === 'eksposur') { tambahEksposur(G, c.jurus, c.musuh, n, true); u.push(`Eksposur di ${DESA[c.musuh].nama} ${tanda(n)}%`); }
+    else if (k === 'nikah' && t) { if (!p.pasangan && !t.pasangan) { nikahkan(p, t); ubahRel(p, t.id, 35); u.push(`Menikah dengan ${t.nama}`); catat(G, `Kamu menikah dengan ${t.nama}.`, 'pribadi'); } }
+    else if (k === 'anakLatih' && t) { t.atr[n] = jepit(t.atr[n] + 4, 1, 100); u.push(`${ATRIBUT[n].nama} ${t.nama} +4`); }
+    else if (k === 'bunuhTarget' && t) { p.dendam = p.dendam.filter(x => x.id !== t.id); matikan(G, t, `dibunuh ${p.nama} dari ${DESA[p.desa].nama}`, p); u.push(`${t.nama} tewas`); catat(G, `Kamu membunuh ${t.nama}. Keluarganya tidak akan lupa.`, 'duka'); }
+    else if (k === 'hapusDendam' && t) { p.dendam = p.dendam.filter(x => x.id !== t.id); u.push('Satu Benang Dendam putus'); }
+    else if (k === 'hapusPemburu' && t) { t.dendam = t.dendam.filter(x => x.id !== p.id); u.push(`Dendam ${t.nama} mereda`); }
+    else if (k === 'dendamMusuh') {
+      const korban = hidup(G).filter(o => o.desa === c.musuh && o.pangkat >= 1 && o.pangkat <= 2 && o.umur >= 16);
+      if (korban.length) { const o = pilih(G, korban); matikan(G, o, 'tidak pernah pulang dari perbatasan', p); u.push(`${o.nama} dari ${DESA[c.musuh].nama} tewas`); }
+    }
+    else if (k === 'intelMusuh') { catatIntel(G, c.musuh, true); u.push(`Intel akurat tentang ${DESA[c.musuh].nama}`); }
+  }
+  if (p.vit <= 0 && p.hidup) matikan(G, p, 'gugur karena luka-lukanya');
+  return u;
+}
+
+export function catatIntel(G, d, akurat) {
+  const kabur = n => akurat ? n : Math.round(n * (0.7 + acak(G) * 0.6) / 10) * 10;
+  G.intel[d] = { militer: kabur(militer(G, d)), kas: kabur(G.desa[d].kas), kapan: G.hitung, akurat };
+}
+
+export function tambahEksposur(G, jid, desa, n, antre) {
+  const j = G.jurus[jid];
+  if (!j || !desa) return;
+  const lama = j.eksposur[desa] || 0, baru = jepit(lama + n, 0, 100);
+  j.eksposur[desa] = baru;
+  if (!antre) return;
+  if (baru >= 70 && !j.julukan) { j.julukan = true; G.antre.push({ id: 'julukan', ctx: { jurus: jid, musuh: desa } }); }
+  if (baru >= 100 && lama < 100) G.antre.push({ id: 'terbaca', ctx: { jurus: jid, musuh: desa } });
+}

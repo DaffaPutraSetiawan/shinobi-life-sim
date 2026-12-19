@@ -1,0 +1,84 @@
+// Tombol "Musim Berikutnya": menggerakkan dunia, tubuh pemain, keluarga, lalu event.
+import { ISTILAH, DESA } from '../data/dunia.js';
+import { bulat, peluang, jepit } from './acak.js';
+import { orang, pemain, hidup, punya, fase, catat, lahirkan, ATR, umurBulat, PANGKAT_NAMA } from './bantu.js';
+import { tickDunia, matikan, bentukRegu, segarkanPapan, bahayaTua, tambahDendam } from './dunia.js';
+import { undiEvent } from './event.js';
+
+export const biayaHidup = p => (p.umur < 12 ? 0 : 10 + Math.max(0, p.pangkat - 1) * 18 + (p.pasangan ? 12 : 0) + p.anak.length * 10 + Math.round(Math.max(0, p.ryo - 500) * 0.04)); // makin kaya, makin besar rumah tangganya
+
+function tubuhPemain(G) {
+  const p = pemain(G);
+  p.umur += 0.25;
+  p.vit = Math.min(p.vitMaks, p.vit + 5);
+  p.stress = jepit(p.stress - 3, 0, 100);
+  if (p.umur % 1 === 0 && p.umur > 40) { p.atr.tempur = Math.max(1, p.atr.tempur - (p.umur > 50 ? 1.5 : 1)); p.vitMaks -= 1; p.vit = Math.min(p.vit, p.vitMaks); }
+  if (p.umur === 12 && p.pangkat === 0) { p.pangkat = 1; catat(G, 'Kamu lulus akademi dan menjadi Genin.', 'pribadi'); }
+  const b = biayaHidup(p);
+  if (p.umur >= 12) {
+    p.ryo += p.pangkat * 10; // tunjangan pangkat
+    if (p.ryo < b) { p.ryo = 0; p.stress = jepit(p.stress + 8, 0, 100); if (!G.bokek) catat(G, 'Uangmu tidak cukup untuk biaya hidup. Stress naik tiap musim sampai kamu punya penghasilan lagi.', 'pribadi'); G.bokek = true; } else { p.ryo -= b; G.bokek = false; }
+  }
+  if (p.umur % 1 === 0 && p.umur > 50 && p.rep) p.rep -= Math.sign(p.rep);
+  // Anak
+  const s = orang(G, p.pasangan);
+  if (s) {
+    const ibu = p.jk === 'P' ? p : s;
+    if (ibu.umur < 43 && p.anak.length < 4 && peluang(G, (p.anak.length ? 0.04 : 0.1) + (G.musimBersama ? 0.28 : 0))) {
+      const k = lahirkan(G, p, s);
+      catat(G, `${k.nama}, anakmu, lahir.`, 'pribadi');
+      G.antre.push({ id: 'lahir', ctx: { anak: k.id } });
+    }
+  }
+  G.musimBersama = false;
+  if (p.vit <= 0 || p.vitMaks <= 0) matikan(G, p, 'meninggal karena tubuhnya menyerah');
+  else if (peluang(G, bahayaTua(p) * (p.vitMaks < 60 ? 1.6 : 1))) matikan(G, p, 'meninggal dengan tenang karena usia');
+}
+
+export function musimBerikutnya(G) {
+  if (G.gugur || G.tamat) return;
+  // Masa akademi berjalan per tahun supaya tidak terlalu panjang; setelah itu per musim.
+  do { tickDunia(G); tubuhPemain(G); } while (!G.gugur && fase(pemain(G)) === 'akademi' && pemain(G).umur % 1 !== 0);
+  G.aksi = 0; G.bakar = false;
+  if (G.gugur) return;
+  const p = pemain(G);
+  bentukRegu(G);
+  segarkanPapan(G);
+  if (p.stress >= 100) G.antre.push({ id: 'runtuh', ctx: {} });
+  else if (!G.antre.length && peluang(G, fase(p) === 'akademi' ? 1 : 0.5)) undiEvent(G);
+}
+
+export const calonPewaris = G => orang(G, G.gugur?.id ?? G.pemain).anak.map(i => orang(G, i)).filter(o => o?.hidup).sort((a, b) => b.umur - a.umur);
+
+function tutupBuku(G) {
+  const o = orang(G, G.gugur.id);
+  if (!G.silsilah.some(s => s.id === o.id)) G.silsilah.push({ id: o.id, nama: o.nama, umur: umurBulat(o), sebab: G.gugur.sebab, pangkat: PANGKAT_NAMA[o.pangkat], rep: Math.round(o.rep), tahun: G.tahun, jurus: o.jurus.map(j => G.jurus[j]?.nama).filter(Boolean) });
+}
+export function akhiri(G) { tutupBuku(G); G.tamat = true; G.antre = []; }
+
+export function lanjutPewaris(G, id) {
+  const lama = orang(G, G.gugur.id), p = orang(G, id);
+  tutupBuku(G);
+  const sebab = G.gugur.sebab;
+  G.gugur = null; G.antre = []; G.pemain = id; G.generasi++; G.regu = []; G.papan = []; G.calon = []; G.aksi = 0; G.bakar = false;
+  for (const k of ['ujian_sifat', 'janji_kecil', 'rival', 'senja']) delete G.terakhir[k];
+  const saudara = lama.anak.filter(i => i !== id && orang(G, i)?.hidup).length;
+  p.ryo += Math.round(lama.ryo / (saudara + 1));
+  p.rep = jepit(p.rep + Math.round(lama.rep * 0.4), -100, 100);
+  p.gulungan = lama.jurus.filter(j => !p.jurus.includes(j)).concat(lama.gulungan || []);
+  for (const d of lama.dendam) if (orang(G, d.id)?.hidup) tambahDendam(p, orang(G, d.id), d.sebab);
+  // Keluarga korban orang tuamu kini mengincarmu juga.
+  for (const o of hidup(G)) if (o.id !== id && o.dendam.some(d => d.id === lama.id)) tambahDendam(o, p, `mewarisi darah ${lama.nama}`);
+  p.relasi = {};
+  for (const [k, r] of Object.entries(lama.relasi)) if (r.trust >= 60 && orang(G, k)?.hidup && k !== id) p.relasi[k] = { trust: Math.round(r.trust * 0.5), rival: 0 };
+  catat(G, `${lama.nama} ${sebab}. ${p.nama} melanjutkan nama keluarga.`, 'pribadi');
+  if (p.desa === 'lembah') p.desa = lama.desa;
+  // Jabatan politik belum bisa dimainkan di versi ini, jadi pewaris melepasnya.
+  for (const x of [...Object.values(G.desa), ...Object.values(G.klan)]) for (const k of ['pemimpin', 'kepala']) if (x[k] === id) x[k] = null;
+  // Pewaris yang masih balita: dunia berjalan sampai ia cukup umur masuk akademi.
+  while (p.umur < 6) { tickDunia(G); p.umur += 0.25; if (!p.hidup) break; }
+  if (p.umur < 12 && p.umur % 1) { do { tickDunia(G); p.umur += 0.25; } while (p.umur % 1); }
+  if (p.umur === 12 && !p.pangkat) p.pangkat = 1;
+  p.stress = jepit(p.stress + 10, 0, 90);
+  bentukRegu(G); segarkanPapan(G);
+}

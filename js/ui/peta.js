@@ -1,0 +1,94 @@
+// Pemandangan desa dan peta dunia, digambar sebagai SVG bergaya cetak balok kayu.
+import { DESA, DESA_UTAMA } from '../data/dunia.js';
+
+const PALET = [
+  { langit: ['#6fb0d6', '#fbe1e6'], jauh: '#9db9cf', tengah: '#7fa98c', tanah: '#b4cd8d', tanah2: '#9dbb78', daun: ['#f3b1c4', '#e98fab'], jalan: '#ecdcb8', gugur: '#f7c3d2', surya: '#fff4ee' },
+  { langit: ['#2f8fca', '#c5ebee'], jauh: '#7fb0c6', tengah: '#4f9468', tanah: '#8cbc63', tanah2: '#74a651', daun: ['#4b9b57', '#37814a'], jalan: '#ecdcae', gugur: '#f5e58a', surya: '#fffbe0' },
+  { langit: ['#d5835e', '#fae0ad'], jauh: '#c79d8b', tengah: '#a8834e', tanah: '#d3b262', tanah2: '#bd994b', daun: ['#dd5f31', '#e89c36'], jalan: '#f1ddb0', gugur: '#dd5f31', surya: '#d93a2f' },
+  { langit: ['#7f9cbd', '#e8eff5'], jauh: '#b3c4d4', tengah: '#8ea6b4', tanah: '#edf2f5', tanah2: '#d7e1e8', daun: ['#f4f8fa', '#cfdce4'], jalan: '#cdd7dd', gugur: '#ffffff', surya: '#fff' },
+];
+export const WARNA_MUSIM = ['#d9658a', '#2f8a56', '#cf5a2a', '#4f7ea8'];
+
+const bulatan = (x, y, s, m) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 0Q-2-18-6-34M0 0Q0-20 10-36" stroke="#4a3530" stroke-width="6" fill="none"/><path d="M-34-40C-44-58-26-72-14-66C-10-84 18-84 22-66C40-68 44-46 30-38C20-28-22-28-34-40Z" fill="${m.daun[1]}"/><path d="M-30-46C-36-60-20-70-10-64C-6-78 14-78 16-64C26-64 30-54 22-50C8-42-18-40-30-46Z" fill="${m.daun[0]}"/></g>`;
+const cemara = (x, y, s, w, salju) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 0V-14H4V0Z" fill="#4a342c"/><path d="M0-112L22-66H14L30-38H20L36-10Q0-2-36-10L-20-38H-30L-14-66H-22Z" fill="${w}"/><path d="M0-112L22-66H14L30-38H20L36-10Q18-6 0-6Z" fill="#0d2430" opacity=".22"/>${salju ? '<path d="M0-112L17-76Q8-70 0-78Q-8-70-17-76ZM14-66L27-43Q14-36 0-46Q-14-36-27-43L-14-66Q0-58 14-66Z" fill="#fff" opacity=".92"/>' : ''}</g>`;
+
+// Rumah Jepang: badan kayu + atap melengkung. n = jumlah lantai.
+function rumah(x, y, w, n, atap, m, musim, hias = '') {
+  let g = '', yy = y, ww = w;
+  for (let i = 0; i < n; i++) {
+    const h = w * (i ? 0.26 : 0.36), a = ww * 0.3, e = ww * 0.68;
+    g += `<rect x="${x - ww / 2}" y="${yy - h}" width="${ww}" height="${h}" fill="#f4ead6"/><rect x="${x}" y="${yy - h}" width="${ww / 2}" height="${h}" fill="#c9b594" opacity=".55"/>`;
+    for (let k = 0; k <= 4; k++) g += `<rect x="${x - ww / 2 + (ww - 4) * k / 4}" y="${yy - h}" width="4" height="${h}" fill="#5a3b2e"/>`;
+    g += `<rect x="${x - ww / 2}" y="${yy - h * 0.45}" width="${ww}" height="3" fill="#5a3b2e"/>`;
+    if (!i) g += `<rect x="${x - ww * 0.11}" y="${yy - h * 0.72}" width="${ww * 0.22}" height="${h * 0.72}" fill="#3a2a2a"/>`;
+    const t = yy - h;
+    const P = `M${x - e} ${t + 5}Q${x - ww * 0.42} ${t - a * 0.1} ${x - ww * 0.26} ${t - a}H${x + ww * 0.26}Q${x + ww * 0.42} ${t - a * 0.1} ${x + e} ${t + 5}Q${x} ${t - 3} ${x - e} ${t + 5}Z`;
+    g += `<path d="${P}" fill="${atap}"/><path d="M${x} ${t - a}H${x + ww * 0.26}Q${x + ww * 0.42} ${t - a * 0.1} ${x + e} ${t + 5}Q${x + e / 2} ${t} ${x} ${t + 1}Z" fill="#0d1626" opacity=".25"/>`;
+    if (musim === 3) g += `<path d="M${x - ww * 0.36} ${t - a * 0.45}Q${x - ww * 0.3} ${t - a * 0.8} ${x - ww * 0.27} ${t - a - 3}H${x + ww * 0.27}Q${x + ww * 0.3} ${t - a * 0.8} ${x + ww * 0.36} ${t - a * 0.45}Q${x + ww * 0.15} ${t - a * 0.65} ${x} ${t - a * 0.42}Q${x - ww * 0.2} ${t - a * 0.7} ${x - ww * 0.36} ${t - a * 0.45}Z" fill="#fff"/>`;
+    else g += `<rect x="${x - ww * 0.28}" y="${t - a - 3}" width="${ww * 0.56}" height="5" rx="2" fill="#1b2436"/>`;
+    yy = t - a * 0.72; ww *= 0.68;
+  }
+  return `<ellipse cx="${x + 8}" cy="${y + 2}" rx="${w * 0.66}" ry="${w * 0.09}" fill="#14243a" opacity=".2"/>${g}${hias}`;
+}
+
+const TITIK = {
+  markas: [455, 196], balai: [262, 262], akademi: [652, 268], klinik: [226, 420], kedai: [668, 428], rumah: [338, 566], lapangan: [560, 566],
+};
+export const titikDesa = id => { const [x, y] = TITIK[id]; return [x / 9, y / 6.4]; };
+
+function ciriDesa(desa, m, musim) {
+  const snow = musim === 3;
+  if (desa === 'tetsugake') return `<path d="M-10 300L40 120L110 96L150 40L230 60L262 150L330 190L340 320H-10Z" fill="#8f5a4a"/><path d="M110 96L150 40L230 60L262 150L330 190L340 320H190L170 180Z" fill="#6e3f38"/><path d="M20 190L170 178M0 240L185 235M190 130L262 150M180 210L336 222" stroke="#b98570" stroke-width="5" opacity=".6"/><path d="M910 310V70L850 50L790 92L760 80L700 170L640 190L610 320Z" fill="#8f5a4a"/><path d="M910 310V70L850 50L820 140L840 320Z" fill="#6e3f38"/><path d="M650 220L820 208M690 170L812 150" stroke="#b98570" stroke-width="5" opacity=".6"/>${snow ? '<path d="M110 96L150 40L230 60L246 104L200 84L160 92L132 120ZM760 80L790 92L850 50L910 70V100L850 84L800 120Z" fill="#fff"/>' : ''}<rect x="78" y="196" width="40" height="46" rx="18" fill="#2a1d22"/><path d="M96 190C84 160 118 150 100 120C92 104 112 96 108 78" stroke="#fff" stroke-width="12" fill="none" opacity=".35" stroke-linecap="round"/>`;
+  if (desa === 'kuroshio') return `<rect x="-10" y="216" width="920" height="120" fill="#2b5c94"/><rect x="-10" y="216" width="920" height="26" fill="#5f95bd"/>${[[40, 262], [190, 250], [360, 266], [520, 252], [690, 268], [830, 254], [110, 290], [600, 292], [770, 296]].map(([x, y]) => `<path d="M${x} ${y}q14-14 28 0q14-14 28 0" stroke="#e9f4fa" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')}<path d="M20 310C40 250 70 236 96 200C120 236 150 260 170 310Z" fill="#2d3550"/><path d="M96 200C120 236 150 260 170 310H110Z" fill="#1e2440"/><g transform="translate(590 226)"><path d="M-40 8Q0 28 44 6L34 24H-30Z" fill="#4a2f2a"/><path d="M0 8V-58M4-54Q36-30 6-4Z" fill="#f7efe0" stroke="#4a2f2a" stroke-width="3"/></g><g transform="translate(770 232) scale(.6)"><path d="M-40 8Q0 28 44 6L34 24H-30Z" fill="#4a2f2a"/><path d="M0 8V-58M4-54Q36-30 6-4Z" fill="#f7efe0" stroke="#4a2f2a" stroke-width="3"/></g>`;
+  const hijau = snow ? '#5d7f86' : musim === 2 ? '#4d6b4a' : '#2d6a55';
+  let t = '';
+  for (let i = 0; i < 17; i++) t += cemara(i * 58 - 14, 300 + (i % 3) * 8, 1.15 + ((i * 7) % 5) * 0.14, i % 2 ? hijau : '#3f7d66', snow);
+  return t;
+}
+
+export function pemandangan(desa, musim) {
+  const m = PALET[musim], g = desa + musim, atap = { kirimori: '#34566b', tetsugake: '#7a2f2c', kuroshio: '#2b3a63' }[desa];
+  const R = (id, w, n, hias) => rumah(TITIK[id][0], TITIK[id][1], w, n, atap, m, musim, hias);
+  const awan = (x, y, w) => `<path d="M${x} ${y}h${w}a9 9 0 0 1 0 18h-${w * 0.3}a9 9 0 0 0 0 18h-${w * 0.45}a9 9 0 0 1 0-18h-${w * 0.25}a9 9 0 0 1 0-18Z" fill="#fff" opacity=".78"/>`;
+  const [lx, ly] = TITIK.lapangan, [kx, ky] = TITIK.kedai, [cx, cy] = TITIK.klinik, [mx] = TITIK.markas;
+  return `<svg viewBox="0 0 900 640" preserveAspectRatio="none" aria-hidden="true">
+  <defs><linearGradient id="l${g}" x2="0" y2="1"><stop stop-color="${m.langit[0]}"/><stop offset="1" stop-color="${m.langit[1]}"/></linearGradient></defs>
+  <rect width="900" height="330" fill="url(#l${g})"/><circle cx="600" cy="92" r="44" fill="${m.surya}"/>
+  <path d="M-10 260L120 170L200 214L330 96L372 112L420 92L560 220L660 170L790 232L910 180V330H-10Z" fill="${m.jauh}"/><path d="M330 96L372 112L420 92L452 122L414 132L392 122L366 144L338 124L306 118Z" fill="#fff"/>
+  ${ciriDesa(desa, m, musim)}${awan(60, 150, 190)}${awan(680, 196, 170)}
+  <path d="M-10 292Q200 250 420 276Q660 300 910 262V650H-10Z" fill="${m.tanah}"/><path d="M-10 420Q220 380 470 430Q700 470 910 410V650H-10Z" fill="${m.tanah2}"/>
+  <path d="M440 200Q470 260 430 320Q392 380 450 440Q500 500 440 650H536Q570 500 506 430Q456 380 492 320Q520 250 474 200Z" fill="${m.jalan}"/><path d="M262 264Q360 300 440 310L430 330Q340 320 250 280ZM652 270Q570 310 486 318L492 336Q600 326 668 284ZM226 422Q330 440 450 434L456 452Q320 462 222 436ZM668 430Q600 450 506 444L514 460Q610 470 676 444Z" fill="${m.jalan}"/>
+  ${musim === 3 ? '' : `<ellipse cx="820" cy="560" rx="120" ry="38" fill="#5d9cc0"/><path d="M770 556h40M820 570h50" stroke="#fff" stroke-width="3" opacity=".6"/>`}
+  ${bulatan(150, 330, 1.1, m)}${bulatan(770, 330, 1.2, m)}${bulatan(356, 300, 0.7, m)}${bulatan(556, 292, 0.7, m)}
+  ${R('markas', 130, 2, `<path d="M${mx - 96} 200V96M${mx + 96} 200V96" stroke="#3a2a2a" stroke-width="5"/><path d="M${mx - 94} 98q16 8 30 0v52q-14 8-30 0ZM${mx + 98} 98q16 8 30 0v52q-14 8-30 0Z" fill="${DESA[desa].warna}"/><circle cx="${mx - 79}" cy="126" r="8" fill="#fff"/><circle cx="${mx + 113}" cy="126" r="8" fill="#fff"/>`)}
+  ${R('balai', 84, 3)}${R('akademi', 124, 2)}
+  ${bulatan(96, 440, 1.3, m)}${R('klinik', 96, 1, `<rect x="${cx - 60}" y="${cy - 60}" width="20" height="46" fill="#fff"/><path d="M${cx - 50} ${cy - 50}q8 10 0 26q-8-16 0-26Z" fill="#3d8f5e"/>`)}
+  ${R('kedai', 100, 1, `<path d="M${kx - 26} ${ky - 34}h52v16h-12v-6h-2v6h-11v-6h-2v6h-11v-6h-2v6h-12Z" fill="#c8243f"/><ellipse cx="${kx - 58}" cy="${ky - 22}" rx="9" ry="12" fill="#e2503f"/><ellipse cx="${kx + 58}" cy="${ky - 22}" rx="9" ry="12" fill="#e2503f"/><path d="M${kx - 58} ${ky - 34}v-8M${kx + 58} ${ky - 34}v-8" stroke="#3a2a2a" stroke-width="2"/>`)}
+  ${bulatan(806, 470, 1.2, m)}${R('rumah', 104, 1)}${bulatan(236, 590, 1.2, m)}
+  <ellipse cx="${lx}" cy="${ly}" rx="84" ry="26" fill="${m.jalan}"/><g stroke="#5a3b2e" stroke-width="9" stroke-linecap="round"><path d="M${lx - 36} ${ly}v-52M${lx - 54} ${ly - 36}h36M${lx + 34} ${ly + 4}v-52M${lx + 16} ${ly - 32}h36"/></g><circle cx="${lx - 36}" cy="${ly - 58}" r="11" fill="#e8d2a2"/><circle cx="${lx + 34}" cy="${ly - 54}" r="11" fill="#e8d2a2"/>
+  ${desa === 'kirimori' ? cemara(30, 650, 2, '#1f5344', musim === 3) + cemara(880, 660, 2.2, '#1f5344', musim === 3) : bulatan(26, 650, 2.1, m) + bulatan(884, 660, 2.2, m)}
+  <g class="jatuh" fill="${m.gugur}">${Array.from({ length: 12 }, (_, i) => `<ellipse cx="${(i * 83 + 40) % 900}" cy="${(i * 149) % 600}" rx="${musim === 3 ? 4 : 6}" ry="${musim === 3 ? 4 : 3}" style="animation-delay:-${i * 1.3}s"/>`).join('')}</g></svg>`;
+}
+
+// ---------- Mode Dunia ----------
+const DUNIA = { kirimori: [258, 360], tetsugake: [470, 150], kuroshio: [664, 420], lembah: [464, 340] };
+export const titikDunia = id => [DUNIA[id][0] / 9, DUNIA[id][1] / 6.4];
+export const GARIS = { 'kirimori|tetsugake': [[258, 360], [300, 190], [470, 150]], 'kuroshio|tetsugake': [[470, 150], [660, 220], [664, 420]], 'kirimori|kuroshio': [[258, 360], [440, 590], [664, 420]] };
+export const tengahGaris = k => { const [a, b, c] = GARIS[k]; return [0, 1].map(i => (a[i] + 2 * b[i] + c[i]) / 4 / (i ? 6.4 : 9)); };
+export function petaDunia(hub, musim) {
+  const m = PALET[musim], salju = musim === 3;
+  const gunung = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-44 0L-10-62Q0-72 10-62L44 0Z" fill="#9a6a58"/><path d="M4-68Q8-66 10-62L44 0H8Z" fill="#6f463f"/><path d="M-20-44L-10-62Q0-72 10-62L20-44L8-50L0-42L-10-50Z" fill="#fff"/></g>`;
+  const W = { damai: '#2f7d5b', siaga: '#b9780c', perang: '#c8243f' };
+  const benteng = (id, w) => rumah(DUNIA[id][0], DUNIA[id][1], w, id === 'lembah' ? 1 : 3, id === 'lembah' ? '#5b4d69' : DESA[id].warna, m, musim);
+  return `<svg viewBox="0 0 900 640" preserveAspectRatio="none" aria-hidden="true"><rect width="900" height="640" fill="#2b6296"/>
+  ${[[60, 80], [780, 90], [840, 260], [50, 560], [820, 560], [160, 610], [700, 610], [40, 250], [860, 420], [640, 50]].map(([x, y]) => `<path d="M${x} ${y}q12-12 24 0q12-12 24 0" stroke="#8fbcd8" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')}
+  <path d="M120 300C90 200 190 150 260 110C340 40 470 30 570 60C680 80 760 170 750 250C800 300 770 360 720 350C760 400 780 470 700 520C620 570 560 520 520 550C420 610 260 590 190 510C120 460 140 380 120 300Z" fill="#1c4a76" transform="translate(6 12)"/>
+  <path d="M120 300C90 200 190 150 260 110C340 40 470 30 570 60C680 80 760 170 750 250C800 300 770 360 720 350C760 400 780 470 700 520C620 570 560 520 520 550C420 610 260 590 190 510C120 460 140 380 120 300Z" fill="${m.tanah}" stroke="#f3e6c4" stroke-width="7"/>
+  <path d="M260 120C340 50 470 40 570 70C670 90 740 170 735 240C640 260 560 210 470 230C380 240 300 200 260 120Z" fill="${salju ? '#d4dde4' : '#c9a98c'}"/><path d="M130 300C110 230 170 180 240 160C300 220 330 300 320 380C330 460 290 530 240 540C130 480 150 380 130 300Z" fill="${salju ? '#cfdcdc' : m.tanah2}"/>
+  ${gunung(330, 130, 1)}${gunung(580, 130, 1.1)}${gunung(650, 190, 0.9)}${gunung(392, 96, 0.8)}${gunung(540, 196, 0.6)}
+  ${[[170, 270], [205, 240], [196, 320], [160, 360], [190, 430], [240, 470], [300, 440], [330, 300], [286, 500], [230, 290], [320, 250]].map(([x, y], i) => cemara(x, y, 0.5, i % 2 ? '#2d6a55' : '#3f7d66', salju)).join('')}
+  ${[[400, 440], [560, 320], [600, 470], [420, 500], [560, 540 - 30]].map(([x, y]) => bulatan(x, y, 0.5, m)).join('')}
+  <path d="M470 236C440 280 500 300 470 350C440 400 500 440 520 545" stroke="#4d93bd" stroke-width="9" fill="none" stroke-linecap="round"/>
+  ${Object.entries(GARIS).map(([k, [a, b, c]]) => { const s = hub[k].status; return `<path d="M${a}Q${b} ${c}" fill="none" stroke="#fff" stroke-width="${s === 'perang' ? 13 : 9}" opacity=".85"/><path d="M${a}Q${b} ${c}" fill="none" stroke="${W[s]}" stroke-width="${s === 'perang' ? 8 : 4}" stroke-dasharray="${s === 'damai' ? '2 10' : s === 'siaga' ? '14 9' : 'none'}" stroke-linecap="round"/>`; }).join('')}
+  ${benteng('tetsugake', 58)}${benteng('lembah', 46)}${benteng('kirimori', 58)}${benteng('kuroshio', 58)}</svg>`;
+}
