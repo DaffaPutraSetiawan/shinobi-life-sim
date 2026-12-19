@@ -184,7 +184,6 @@ export function terapkan(G, d, c = {}) {
     else if (k === 'hukum') u.push(...hukum(G));
     else if (k === 'bara') G.bara = jepit(G.bara + n, 0, 100);
     else if (k === 'trust' && t) { ubahRel(p, t.id, n); u.push(`Trust ${namaT} ${n > 0 ? 'naik' : 'turun'}`); }
-    else if (k === 'rival' && t) { ubahRel(p, t.id, 0, n); u.push(`Rivalitas dengan ${namaT} naik`); }
     else if (k === 'trustRegu') { G.regu.forEach(i => ubahRel(p, i, n)); u.push('Trust regu naik'); }
     else if (k === 'sifat') { if (!punya(p, n) && SIFAT[n]) { p.sifat.push(n); u.push(`Trait baru: ${SIFAT[n].nama}`); } }
     else if (k === 'eksposur') { tambahEksposur(G, c.jurus, c.musuh, n, true); u.push(`Eksposur di ${DESA[c.musuh].nama} ${tanda(n)}%`); }

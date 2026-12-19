@@ -13,6 +13,8 @@ function periksa(s) {
   if (!G || G.versi !== VERSI || !G.orang?.[G.pemain]) return null;
   // Simpanan v0.1 belum punya kehidupan ganda. Kontraknya muncul mulai musim berikutnya.
   G.gelap ??= []; G.orang[G.pemain].curiga ??= 0;
+  // Kartu rival akademi sudah dihapus; tutup duelnya kalau kebetulan sedang berjalan.
+  if (G.duel?.sumber.event === 'rival') G.duel = null;
   // Di v0.2 tahap 2 pewaris sempat mewarisi status buronan. Sekarang tidak, jadi pulangkan.
   const p = G.orang[G.pemain];
   if (p.buron?.warisan) { pulangkanPewaris(G, p, p.buron.asal); if (p.hidup) { G.regu = []; bentukRegu(G); segarkanPapan(G); } }

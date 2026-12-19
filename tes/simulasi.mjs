@@ -159,6 +159,8 @@ for (const lamaSimpan of [false, true]) {
   musimBerikutnya(H);
 }
 function matikanUji(o) { o.hidup = false; o.mati = { tahun: 1, umur: 44, sebab: 'uji' }; }
+// Simpanan lama yang masih memuat kartu atau duel rival akademi tidak macet
+{ const G = duniaBaru({ nama: 'R', jk: 'L', desa: 'kirimori', klan: null, benih: 4 }); G.antre = [{ id: 'rival', ctx: {} }]; G.duel = { sumber: { event: 'rival' } }; const B = dariTeks(keTeks(G)); assert.equal(B.duel, null); assert.equal(bukaEvent(B), null); musimBerikutnya(B); }
 // Bakar umur selalu memotong vitalitas maksimal secara permanen
 { const G = duniaBaru({ nama: 'B', jk: 'L', desa: 'kirimori', klan: null, benih: 5 }); pemain(G).umur = 15; const v = pemain(G).vitMaks; A.bakarUmur(G); assert.equal(pemain(G).vitMaks, v - 4); assert.equal(A.sisaAksi(G), 4); assert(A.bakarUmur(G).galat); }
 
