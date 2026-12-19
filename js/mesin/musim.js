@@ -5,7 +5,7 @@ import { orang, pemain, hidup, punya, fase, catat, lahirkan, ATR, umurBulat, PAN
 import { tickDunia, matikan, bentukRegu, segarkanPapan, bahayaTua, tambahDendam } from './dunia.js';
 import { undiEvent } from './event.js';
 import { segarkanGelap, curigaMusiman } from './gelap.js';
-import { buronMusiman } from './buron.js';
+import { buronMusiman, pulangkanPewaris } from './buron.js';
 
 export const biayaHidup = p => (p.umur < 12 ? 0 : 10 + (p.buron ? 8 : Math.max(0, p.pangkat - 1) * 18) + (p.pasangan ? 12 : 0) + p.anak.length * 10 + Math.round(Math.max(0, p.ryo - 500) * 0.04)); // makin kaya, makin besar rumah tangganya
 
@@ -69,7 +69,7 @@ export function lanjutPewaris(G, id) {
   for (const k of ['ujian_sifat', 'janji_kecil', 'rival', 'senja']) delete G.terakhir[k];
   const saudara = lama.anak.filter(i => i !== id && orang(G, i)?.hidup).length;
   p.ryo += Math.round(lama.ryo / (saudara + 1));
-  p.rep = jepit(p.rep + Math.round(lama.rep * 0.4), -100, 100);
+  p.rep = jepit(p.rep + Math.round((lama.buron ? Math.max(0, lama.rep) : lama.rep) * 0.4), -100, 100);
   p.gulungan = lama.jurus.filter(j => !p.jurus.includes(j)).concat(lama.gulungan || []);
   for (const d of lama.dendam) if (orang(G, d.id)?.hidup) tambahDendam(p, orang(G, d.id), d.sebab);
   // Keluarga korban orang tuamu kini mengincarmu juga.
@@ -78,8 +78,9 @@ export function lanjutPewaris(G, id) {
   for (const [k, r] of Object.entries(lama.relasi)) if (r.trust >= 60 && orang(G, k)?.hidup && k !== id) p.relasi[k] = { trust: Math.round(r.trust * 0.5), rival: 0 };
   catat(G, `${lama.nama} ${sebab}. ${p.nama} melanjutkan nama keluarga.`, 'pribadi');
   if (lama.buron) {
-    if (p.desa === 'lembah' && p.umur >= 12) p.buron = { asal: lama.buron.asal, nilai: Math.max(80, Math.round(lama.buron.nilai * 0.35)), sejak: G.hitung, pemimpin: G.desa[lama.buron.asal].pemimpin, tolak: -99, warisan: true };
-    else if (p.desa === 'lembah') { p.desa = lama.buron.asal; catat(G, `${p.nama} diselundupkan pulang ke ${DESA[p.desa].nama} dan dibesarkan di sana.`, 'pribadi'); }
+    const diLembah = p.desa === 'lembah', asal = lama.buron.asal;
+    pulangkanPewaris(G, p, asal);
+    if (diLembah) catat(G, `${p.nama} pulang ke ${DESA[asal].nama}. Desa memutuskan bahwa kesalahan ${lama.nama} berhenti pada ${lama.nama}.`, 'pribadi');
   } else if (p.desa === 'lembah') p.desa = lama.desa;
   // Jabatan politik belum bisa dimainkan di versi ini, jadi pewaris melepasnya.
   for (const x of [...Object.values(G.desa), ...Object.values(G.klan)]) for (const k of ['pemimpin', 'kepala']) if (x[k] === id) x[k] = null;
@@ -88,6 +89,6 @@ export function lanjutPewaris(G, id) {
   if (p.umur < 12 && p.umur % 1) { do { tickDunia(G); p.umur += 0.25; } while (p.umur % 1); }
   if (p.umur === 12 && !p.pangkat) p.pangkat = 1;
   p.stress = jepit(p.stress + 10, 0, 90);
-  p.curiga = p.buron ? 0 : lama.buron ? 15 : Math.round((lama.curiga || 0) * 0.2); // nama keluarga ikut dicurigai
+  p.curiga = lama.buron ? 0 : Math.round((lama.curiga || 0) * 0.2); // nama keluarga ikut dicurigai
   bentukRegu(G); segarkanPapan(G); segarkanGelap(G);
 }

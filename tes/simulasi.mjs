@@ -89,7 +89,8 @@ for (let i = 0; i < N; i++) {
       stat.umur.push(p.umur); if (p.pangkat === 3) stat.jonin++; if (p.pangkat >= 2) stat.chunin++; if (p.anak.length) stat.menikah++;
       const s = G.gugur.sebab.replace(/".*"/, 'X'); stat.sebab[s] = (stat.sebab[s] || 0) + 1;
       const c = calonPewaris(G);
-      if (c.length) { lanjutPewaris(G, c[0].id); assert(pemain(G).umur >= 6); if (pemain(G).buron) { stat.warisanBuron++; assert(pemain(G).umur >= 12); } jagaJ = pemain(G).pangkat === 3; } else { akhiri(G); stat.gameOver++; assert(G.tamat); }
+      const dariBuron = !!p.buron;
+      if (c.length) { lanjutPewaris(G, c[0].id); assert(pemain(G).umur >= 6); { const q = pemain(G); assert(!q.buron && q.desa !== 'lembah' && (!dariBuron || !q.curiga), 'pewaris harus hidup normal'); if (dariBuron) stat.warisanBuron++; } jagaJ = pemain(G).pangkat === 3; } else { akhiri(G); stat.gameOver++; assert(G.tamat); }
     }
   }
   stat.gen.push(G.generasi);
@@ -105,8 +106,20 @@ for (const trust of [80, 40]) {
   const k = lahirkan(G, p, s); k.umur = 5; kabur(G);
   assert.equal(s.desa, trust >= 70 ? 'lembah' : 'kirimori'); assert.equal(k.desa, s.desa); assert.equal(s.pasangan, p.id); assert.equal(p.desa, 'lembah');
   G.gugur = { id: p.id, sebab: 'uji' }; p.hidup = false; p.mati = { tahun: 1, umur: 34, sebab: 'uji' }; lanjutPewaris(G, k.id);
-  assert.equal(k.desa, 'kirimori'); assert(!k.buron); // anak kecil selalu dibesarkan di desa asal
+  assert.equal(k.desa, 'kirimori'); assert(!k.buron);
 }
+// Pewaris dewasa yang ikut ke lembah juga pulang dan hidup normal, termasuk di simpanan lama
+for (const lamaSimpan of [false, true]) {
+  const G = duniaBaru({ nama: 'D', jk: 'L', desa: 'kirimori', klan: null, benih: 33 }), p = pemain(G); p.umur = 44; p.pangkat = 2;
+  const s = hidup(G).find(o => o.jk === 'P' && o.umur > 30 && o.desa === 'kirimori' && !p.ortu.includes(o.id)); const l = orang(G, s.pasangan); if (l) l.pasangan = null; nikahkan(p, s); p.relasi[s.id] = { trust: 90, rival: 0 };
+  const k = lahirkan(G, p, s); k.umur = 17; k.pangkat = 1; kabur(G); assert.equal(k.desa, 'lembah');
+  G.gugur = { id: p.id, sebab: 'uji' }; matikanUji(p); lanjutPewaris(G, k.id);
+  let H = G;
+  if (lamaSimpan) { k.desa = s.desa = 'lembah'; k.buron = { asal: 'kirimori', nilai: 90, warisan: true, tolak: -99 }; G.papan = []; H = dariTeks(keTeks(G)); }
+  const q = pemain(H); assert.equal(q.desa, 'kirimori'); assert(!q.buron && !q.curiga); assert.equal(orang(H, s.id).desa, 'kirimori'); assert(H.regu.length === 2 && H.papan.every(m => !m.buron));
+  musimBerikutnya(H);
+}
+function matikanUji(o) { o.hidup = false; o.mati = { tahun: 1, umur: 44, sebab: 'uji' }; }
 // Bakar umur selalu memotong vitalitas maksimal secara permanen
 { const G = duniaBaru({ nama: 'B', jk: 'L', desa: 'kirimori', klan: null, benih: 5 }); pemain(G).umur = 15; const v = pemain(G).vitMaks; A.bakarUmur(G); assert.equal(pemain(G).vitMaks, v - 4); assert.equal(A.sisaAksi(G), 4); assert(A.bakarUmur(G).galat); }
 
@@ -119,6 +132,6 @@ console.log(`Penduduk ${Math.min(...stat.pop)}-${Math.max(...stat.pop)}, rata-ra
 console.log('Umur -> atribut puncak, ryo, jasa, stress, vitalitas maks:', Object.entries(stat.puncak).map(([u, r]) => `${u}: ${[0, 1, 2, 3, 4].map(i => Math.round(r.reduce((s, x) => s + x[i], 0) / r.length)).join('/')}`).join('  '));
 { const r = (a, i) => rata(a.map(x => x[i])), h = stat.ganda.filter(x => !x[3]), c = stat.ganda.filter(x => x[3]);
 console.log(`Hidup bersih: umur ${r(stat.bersih, 0)} | ganda hati-hati: umur ${r(h, 0)}, kontrak ${r(h, 2)}, tertangkap ${r(h, 1)}x | ganda ceroboh: umur ${r(c, 0)}, kontrak ${r(c, 2)}, tertangkap ${r(c, 1)}x | bayaran rata-rata ${(stat.gelapRyo / stat.gelap).toFixed(0)}`); }
-console.log(`Pernah buronan: ${stat.buron.length} orang, umur wafat ${rata(stat.buron)} | musim sebagai buronan ${stat.musimBuron}, nilai rata-rata ${rata(stat.nilai)}, maks ${Math.max(...stat.nilai)} | permohonan ampun ${stat.ampun.length}, diterima ${(stat.ampun.reduce((a, b) => a + b, 0) / stat.ampun.length * 100).toFixed(0)}% | pewaris lahir sebagai buronan ${stat.warisanBuron}`);
+console.log(`Pernah buronan: ${stat.buron.length} orang, umur wafat ${rata(stat.buron)} | musim sebagai buronan ${stat.musimBuron}, nilai rata-rata ${rata(stat.nilai)}, maks ${Math.max(...stat.nilai)} | permohonan ampun ${stat.ampun.length}, diterima ${(stat.ampun.reduce((a, b) => a + b, 0) / stat.ampun.length * 100).toFixed(0)}% | pewaris buronan yang pulang dan hidup normal ${stat.warisanBuron}`);
 console.log('Hasil misi', stat.tingkat); console.log('Sebab wafat', stat.sebab); console.log('Event', stat.event);
 console.log('Semua pemeriksaan lolos.');

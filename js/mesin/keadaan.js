@@ -16,6 +16,8 @@ export const waktu = G => `Tahun ${G.tahun}, ${MUSIM[G.musim]}`;
 export const umurBulat = o => Math.floor(o.umur);
 export const namaKlan = o => (o.klan ? 'Klan ' + KLAN[o.klan].nama : 'Warga Biasa');
 export const namaPangkat = o => (o.umur < (o.desa === 'lembah' ? 14 : 6) ? 'Anak-anak' : o.desa === 'lembah' ? 'Buronan' : PANGKAT[o.pangkat]);
+// Untuk keluarga pemain: tinggal di lembah tidak membuat mereka buronan.
+export const pangkatKeluarga = o => (o.umur < 6 ? 'Anak-anak' : PANGKAT[o.pangkat]);
 export const kuasa = o => Math.round((Math.max(o.atr.tempur, o.atr.teknik, o.atr.intrik) * 2 + o.atr.wawasan) / 3);
 
 export function catat(G, teks, jenis = 'kabar') {

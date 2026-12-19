@@ -2,7 +2,7 @@
 import { DESA, DESA_UTAMA, KLAN, WARGA, ATRIBUT, ELEMEN, FUNGSI, ISTILAH, MUSIM, klanDari } from './data/dunia.js';
 import { SIFAT } from './data/sifat.js';
 import { RANK } from './data/misi.js';
-import { duniaBaru, pemain, orang, hidup, fase, rel, waktu, umurBulat, namaKlan, namaPangkat, musuhPerang, kuasa, hub, ATR } from './mesin/keadaan.js';
+import { duniaBaru, pemain, orang, hidup, fase, rel, waktu, umurBulat, namaKlan, namaPangkat, pangkatKeluarga, musuhPerang, kuasa, hub, ATR } from './mesin/keadaan.js';
 import * as A from './mesin/aksi.js';
 import { musimBerikutnya, calonPewaris, lanjutPewaris, akhiri, biayaHidup } from './mesin/musim.js';
 import { bisaGelap, dataGelap, teksGelap, targetAda, peluangGelap, curigaKontrak, bayarGelap, jalankanGelap, bersihkanJejak, kuatBersih } from './mesin/gelap.js';
@@ -154,7 +154,7 @@ function bukaTempat(id) {
   } else if (id === 'gerbang') {
     const b = p.buron, harga = tebusan(p), tunggu = JEDA_AMPUN - (G.hitung - b.tolak), asal = DESA[b.asal].nama;
     buka(`${judul}<p>Di balik tiang merah ini, jalan menuju ${asal}. Surat permohonan lama masih menggantung di palangnya, tidak terbaca lagi.</p>
-    <h3>Ajukan pengampunan</h3><dl class="data hitung"><dt>Dasar</dt><dd>+5%</dd>${faktorAmpun(G).filter(f => !f.sembunyi).map(f => `<dt class="${f.ada ? '' : 'belum'}">${f.nama}</dt><dd class="${f.ada ? '' : 'belum'}">${f.nilai > 0 ? '+' : ''}${f.nilai}%${f.ada ? '' : ', belum'}</dd>`).join('')}</dl>
+    <h3>Ajukan pengampunan</h3><dl class="data hitung"><dt>Dasar</dt><dd>+5%</dd>${faktorAmpun(G).map(f => `<dt class="${f.ada ? '' : 'belum'}">${f.nama}</dt><dd class="${f.ada ? '' : 'belum'}">${f.nilai > 0 ? '+' : ''}${f.nilai}%${f.ada ? '' : ', belum'}</dd>`).join('')}</dl>
     <button class="utama" data-a="ampun" ${n || p.ryo < harga || tunggu > 0 ? 'disabled' : ''}>Ajukan, ${angka(harga)} ${ISTILAH.uang}, peluang ${Math.round(peluangAmpun(G))}%</button>
     <p class="redup">${tunggu > 0 ? `Permohonan terakhirmu ditolak. Coba lagi ${tunggu} musim lagi.` : p.ryo < harga ? `Kamu baru punya ${angka(p.ryo)} ${ISTILAH.uang}. Turunkan nilai buruan atau kumpulkan uang dulu.` : 'Uang hanya diambil kalau permohonan diterima.'} Kalau diampuni, kamu pulang bersama keluargamu dengan pangkat turun satu tingkat.</p>`);
   } else if (id === 'klinik') {
@@ -191,7 +191,7 @@ function daftarJurus(aksi, mati) {
 function bukaProfil() {
   const p = pemain(G), keluarga = [[p.pasangan, 'Pasangan'], ...p.anak.map(i => [i, 'Anak']), ...p.ortu.map(i => [i, 'Orang tua'])].map(([i, h]) => [orang(G, i), h]).filter(([o]) => o);
   buka(`<h2>${esc(p.nama)}</h2><h3>Trait</h3>${p.sifat.length ? `<dl class="data sifat">${p.sifat.map(s => `<dt>${SIFAT[s].nama}</dt><dd>${SIFAT[s].ket}</dd>`).join('')}</dl>` : '<p class="redup">Kepribadianmu belum terbentuk. Pilihan di akademi akan menentukannya.</p>'}
-  <h3>Keluarga</h3>${keluarga.length ? keluarga.map(([o, h]) => kartu(o, `${h}, ${o.hidup ? `${umurBulat(o)} tahun, ${namaPangkat(o)}${o.desa !== p.desa ? `, di ${DESA[o.desa].nama}` : ''}` : `wafat di usia ${o.mati.umur}, ${esc(o.mati.sebab)}`}`)).join('') : '<p class="redup">Kamu tumbuh tanpa keluarga.</p>'}
+  <h3>Keluarga</h3>${keluarga.length ? keluarga.map(([o, h]) => kartu(o, `${h}, ${o.hidup ? `${umurBulat(o)} tahun, ${pangkatKeluarga(o)}${o.desa !== p.desa ? `, di ${DESA[o.desa].nama}` : ''}` : `wafat di usia ${o.mati.umur}, ${esc(o.mati.sebab)}`}`)).join('') : '<p class="redup">Kamu tumbuh tanpa keluarga.</p>'}
   ${!p.anak.some(i => orang(G, i)?.hidup) ? '<p class="peringatan">Kamu belum punya anak kandung. Kalau karaktermu wafat sekarang, permainan berakhir.</p>' : ''}
   ${p.dendam.length ? `<h3>Benang Dendam</h3><dl class="data">${p.dendam.map(d => `<dt>${esc(d.nama)}, ${DESA[d.desa].nama}</dt><dd>${esc(d.sebab)}</dd>`).join('')}</dl>` : ''}${silsilah()}`);
 }
@@ -241,7 +241,7 @@ function layarEvent(e, id) {
 }
 function layarGugur() {
   const o = orang(G, G.gugur.id), c = calonPewaris(G);
-  buka(`${muka(o).replace('class="potret ', 'style="width:120px;filter:grayscale(1)" class="potret ')}<h2>${esc(o.nama)}, ${umurBulat(o)} tahun</h2><p>${esc(o.nama)} ${esc(G.gugur.sebab)}.</p>${c.length ? `<h3>Siapa yang melanjutkan?</h3>${c.map(k => kartu(k, `${umurBulat(k)} tahun, ${namaPangkat(k)}. ${ATR.map(a => `${ATRIBUT[a].nama} ${Math.floor(k.atr[a])}`).join(', ')}${k.sifat.length ? `<br>${k.sifat.map(s => SIFAT[s].nama).join(', ')}` : ''}`, `<button class="utama" data-a="waris:${k.id}">Lanjutkan</button>`)).join('')}<p class="redup">Pewaris menerima Ryo, gulungan jurus, sebagian reputasi, dan Benang Dendam keluarga.</p>` : '<p><b>Tidak ada anak kandung yang tersisa.</b> Nama keluarga ini berhenti di sini.</p><button class="utama" data-a="tamat">Lihat kisah keluarga</button>'}`, true);
+  buka(`${muka(o).replace('class="potret ', 'style="width:120px;filter:grayscale(1)" class="potret ')}<h2>${esc(o.nama)}, ${umurBulat(o)} tahun</h2><p>${esc(o.nama)} ${esc(G.gugur.sebab)}.</p>${c.length ? `<h3>Siapa yang melanjutkan?</h3>${c.map(k => kartu(k, `${umurBulat(k)} tahun, ${pangkatKeluarga(k)}. ${ATR.map(a => `${ATRIBUT[a].nama} ${Math.floor(k.atr[a])}`).join(', ')}${k.sifat.length ? `<br>${k.sifat.map(s => SIFAT[s].nama).join(', ')}` : ''}`, `<button class="utama" data-a="waris:${k.id}">Lanjutkan</button>`)).join('')}<p class="redup">Pewaris menerima Ryo, gulungan jurus, sebagian reputasi, dan Benang Dendam keluarga.${o.buron ? ` Status buronan tidak diwariskan: ia pulang ke ${DESA[o.buron.asal].nama} dan hidup normal.` : ''}</p>` : '<p><b>Tidak ada anak kandung yang tersisa.</b> Nama keluarga ini berhenti di sini.</p><button class="utama" data-a="tamat">Lihat kisah keluarga</button>'}`, true);
 }
 function layarTamat() {
   buka(`<h2>Akhir sebuah nama</h2><p>${G.silsilah.length} generasi, sampai ${waktu(G).toLowerCase()}.</p>${silsilah()}<button class="utama" data-a="ulang">Mulai hidup baru</button>`, true);

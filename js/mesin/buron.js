@@ -71,12 +71,20 @@ export function faktorAmpun(G) {
     { nama: 'Karisma', nilai: Math.round(p.atr.karisma * 0.4), ada: true },
     { nama: `${ISTILAH.pemimpin} yang memburumu sudah diganti`, nilai: 25, ada: G.desa[b.asal].pemimpin !== b.pemimpin },
     { nama: perang.length ? `Intel akurat tentang ${perang.map(d => DESA[d].nama).join(' atau ')}` : `Intel akurat tentang musuh saat ${DESA[b.asal].nama} berperang`, nilai: 45, ada: !!intel },
-    { nama: 'Kesalahan orang tua, bukan kesalahanmu', nilai: 30, ada: !!b.warisan, sembunyi: !b.warisan },
     { nama: 'Nilai buruan', nilai: -Math.round(b.nilai / 20), ada: true },
   ];
 }
 export const peluangAmpun = G => jepit(5 + faktorAmpun(G).reduce((s, f) => s + (f.ada ? f.nilai : 0), 0), 2, 95);
 export const tebusan = p => p.buron.nilai;
+
+// Status buronan tidak diwariskan: pewaris dan keluarganya pulang ke desa asal sebagai warga biasa.
+const EVENT_BURON = ['pemburu_bayaran', 'kabar_rumah', 'pelarian', 'poster', 'api_unggun'];
+export function pulangkanPewaris(G, p, asal) {
+  const saudara = p.ortu.flatMap(i => [orang(G, i), ...(orang(G, i)?.anak || []).map(a => orang(G, a))]);
+  for (const o of [p, orang(G, p.pasangan), ...p.anak.map(i => orang(G, i)), ...saudara]) if (o?.hidup && o.desa === 'lembah') o.desa = asal;
+  p.buron = null; p.curiga = 0; p.panas = 0; p.tandaCuriga = [];
+  G.antre = G.antre.filter(a => !EVENT_BURON.includes(a.id));
+}
 
 export function pulang(G) {
   const p = pemain(G), asal = p.buron.asal, u = [];

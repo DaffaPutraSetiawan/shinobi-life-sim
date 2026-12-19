@@ -50,7 +50,7 @@ Tambahkan satu objek di `js/data/event.js`:
 
 **Baru di v0.2 tahap 1:** Pasar Gelap (usia 14), 4 jenis kontrak gelap, meter kecurigaan dengan penyelidikan dan sidang, 5 kartu event kehidupan ganda. Simpanan v0.1 tetap bisa dimuat.
 
-**Baru di v0.2 tahap 2:** kabur dari desa, peta Lembah Tanpa Nama, 8 kontrak bursa, nilai buruan dan pemburu bayaran, komplotan, keluarga yang ikut atau tertinggal, pengampunan, pewaris buronan, 5 kartu event.
+**Baru di v0.2 tahap 2:** kabur dari desa, peta Lembah Tanpa Nama, 8 kontrak bursa, nilai buruan dan pemburu bayaran, komplotan, keluarga yang ikut atau tertinggal, pengampunan, 5 kartu event.
 
 **Berikutnya:**
 
