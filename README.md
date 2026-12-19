@@ -59,10 +59,11 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.3 tahap 1:** misi Rank B ke atas dan ujian berjalan dalam tiga babak dengan meter Situasi, tujuan tambahan, jurus sekali per misi, dan pilihan mundur. Rekan regu punya peran dan bisa diserahi satu babak. Cerita tiap misi ada di `js/data/babak.js`.
 
+**Baru di v0.3 tahap 2:** duel 3 sampai 5 ronde (Serang, Bertahan, Tipu, satu kali Jurus) untuk rival akademi, pertandingan antar-desa, musuh dendam, pemburu bayaran, dan misi "Duel melawan jenderal". Pilihan event bisa memicu duel dengan `duel: 'latih' | 'turnamen' | 'dendam' | 'pemburu'` sebagai pengganti `cek`.
+
 **Berikutnya:**
 
-1. v0.3 tahap 2: duel Serang, Bertahan, Tipu
-2. v0.3 tahap 3: rival tetap dan keseimbangan
-3. v0.4: politik, jadi Kepala Klan, Okashira, atau Ketua Sindikat
-4. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
-5. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.3 tahap 3: rival tetap dan keseimbangan
+2. v0.4: politik, jadi Kepala Klan, Okashira, atau Ketua Sindikat
+3. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
+4. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

@@ -4,6 +4,7 @@ import { DESA, ATRIBUT, FUNGSI } from '../data/dunia.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
 import { ATR, orang, pemain, punya, rel, ubahRel } from './keadaan.js';
 import { matikan } from './dunia.js';
+import { mulaiDuel, beratDuel } from './duel.js';
 import { sisaAksi, dataMisi, sulitMisi, bonusJurus, jalankanMisi, tuntaskanMisi, jurusTerlarang } from './aksi.js';
 
 export const bertahap = m => !!CERITA[dataMisi(m).id];
@@ -52,6 +53,8 @@ export function beratMisi(G, m) {
 
 export function lihatBabak(G) {
   const s = G.misi, d = dataMisi(s.m), p = pemain(G), c = CERITA[d.id], musuh = DESA[s.m.musuh]?.nama, j = G.jurus[s.jid];
+  // Beberapa misi berakhir dengan duel, bukan dengan satu pilihan.
+  if (s.babak === 2 && c.duel) return { nama: d.nama, babak: 2, situasi: s.situasi, lalu: s.lalu, narasi: c.n[2].replaceAll('{musuh}', musuh), duel: c.duel, pilihan: [{ jenis: 'duel', a: 'tempur', teks: 'Mulai duel', ket: `Bisa mematikan. ${s.situasi >= 2 ? 'Karena kamu menguasai keadaan, tenagamu +1' : s.situasi <= -2 ? 'Karena kamu terdesak, tenagamu -1' : 'Menang dengan sisa tenaga 2 ke atas berarti kamu bisa mengampuninya, dengan bayaran 50% lebih besar'}`, atribut: beratDuel(G, c.duel), persen: 50 }] };
   const pilihan = s.cara.map(({ a, v }) => ({ jenis: 'cara', a, teks: CARA[s.babak][a][v][0], ket: GAYA[a].ket, atribut: ATRIBUT[a].nama, persen: persen(G, mampu(G, s.m, a) + (GAYA[a].mudah || 0)) }));
   if (s.babak === 2) pilihan.push({ jenis: 'lebih', a: d.utama, teks: c.lebih, ket: s.m.ujian ? 'Lebih berisiko, reputasi jauh lebih besar' : 'Lebih berisiko, bayaran 50% lebih besar', atribut: ATRIBUT[d.utama].nama, persen: persen(G, mampu(G, s.m, d.utama) - 11) });
   if (j && !s.pakai && s.babak > 0) pilihan.push({ jenis: 'jurus', a: d.utama, teks: `Pakai ${j.nama}`, ket: `Sekali per misi${j.fungsi === d.fungsi ? `, cocok untuk misi ini` : ''}${s.m.musuh ? ', bisa ada saksi' : ''}${j.terlarang ? ', vitalitas maks -3' : ''}`, atribut: 'Jurus', persen: persen(G, mampu(G, s.m, d.utama) + bonusJurus(G, s.m, s.jid) * 1.3) });
@@ -68,6 +71,7 @@ export function jawabBabak(G, i) {
   if (i === 'mundur') return mundur(G);
   const x = lihatBabak(G).pilihan[i];
   if (!x || x.kunci) return { galat: 'Pilihan itu tidak tersedia.' };
+  if (x.jenis === 'duel') return mulaiDuel(G, CERITA[d.id].duel, { misi: true, ctx: { musuh: s.m.musuh } });
   const ok = acak(G) * 100 < x.persen, ubah = [], g = GAYA[x.a];
   let teks, geser;
   if (x.jenis === 'rekan') {
@@ -111,6 +115,15 @@ function selesai(G, ok, teks) {
   const nilai = ok ? (s.situasi >= 3 ? 5 : -7) : s.situasi <= -2 ? -20 : -19;
   const h = tuntaskanMisi(G, s.m, s.pakai ? s.jid : null, nilai, { lebih: s.lebih, catatan: s.ubah, efekJurus: false });
   return { ...h, teks: `${teks} ${h.teks}` };
+}
+
+export function selesaiDuelMisi(G, hasil, teks, d, efek) {
+  const s = G.misi, ok = hasil === 'menang';
+  s.ubah.push(...efek);
+  if (hasil === 'kabur' || hasil === 'seri') { const h = mundur(G); return { ...h, tingkat: hasil === 'seri' ? 'Seri' : 'Mundur', teks: `${teks} ${hasil === 'seri' ? 'Ia menyarungkan pedangnya. "Lain kali," katanya.' : 'Kamu hidup. Hari ini itu cukup.'}` }; }
+  s.lebih = ok && d.tenaga.aku >= 2;
+  s.situasi = ok ? (s.lebih ? 3 : 1) : -3;
+  return selesai(G, ok, `${teks}${s.lebih ? ` Pedangmu berhenti sejengkal dari leher ${d.lawan.nama}, dan kamu menurunkannya.` : ''}`);
 }
 
 function mundur(G) {

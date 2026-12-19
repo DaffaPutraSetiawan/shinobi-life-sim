@@ -9,6 +9,8 @@ import { bisaGelap, dataGelap, teksGelap, targetAda, peluangGelap, curigaKontrak
 import { faktorAmpun, peluangAmpun, tebusan, kuatSembunyi, kuatPemburu, kabur, ringkasIkut, TRUST_IKUT, JEDA_AMPUN } from './mesin/buron.js';
 import { berangkat, bertahap, beratMisi, lihatBabak, jawabBabak, namaSituasi, peran } from './mesin/babak.js';
 import { BABAK } from './data/babak.js';
+import { jawabDuel, jurusDuel, peluangKabur, yakin, MAKS_RONDE } from './mesin/duel.js';
+import { GERAK, JENIS, KEBIASAAN } from './data/duel.js';
 import { bukaEvent, jawabEvent } from './mesin/event.js';
 import { militer } from './mesin/dunia.js';
 import { simpan, muat, hapus, keTeks, dariTeks } from './mesin/simpan.js';
@@ -101,7 +103,8 @@ function buka(html, kunci = false) {
 }
 function tutup() { tempat = null; if (pop.open) pop.close(); gambar(); }
 pop.addEventListener('cancel', e => { if (kunciPop) e.preventDefault(); });
-pop.addEventListener('close', () => { tempat = null; });
+// Peristiwa ini datang terlambat, jadi pastikan jendelanya memang masih tertutup.
+pop.addEventListener('close', () => { if (!pop.open) { tempat = null; pop.innerHTML = ''; } });
 pop.addEventListener('click', e => { if (e.target === pop && !kunciPop) tutup(); });
 
 const nada = t => (/cedera|^Stress \+|^Nilai buruan \+?\d|tinggal di|^Kecurigaan \+|Pangkat turun|menguat$|separuh|dendam$|^Kas .*-|^Vitalitas.* -|tewas|gugur|Reputasi -|Eksposur .*\+|turun$|Luka|Runtuh|^Jasa -|terlarang|permanen/i.test(t) ? 'buruk' : /\+|naik|Stress -|Stress turun|^Kecurigaan (-|turun)|^Nilai buruan -|ikut|bersamamu|Kembali ke|Gulungan|baru|reda|putus|akurat|dikuasai|Eksposur/.test(t) ? 'baik' : '');
@@ -218,7 +221,7 @@ function bukaPanduan() {
   buka(`<h2>Hari pertama</h2><p>Kamu enam tahun. Setiap tahun di akademi kamu punya <b>3 aksi</b>. Ketuk bangunan di peta untuk memakainya, lalu tekan <b>Tahun berikutnya</b>.</p><p>Di usia 12 kamu mendapat regu, misi, dan jurus sendiri, dan waktu berjalan per musim. Di usia 14 <b>Pasar Gelap</b> terbuka: kerja ilegal dengan bayaran besar, asal tidak ketahuan desa.</p><p>Satu aturan keras: hanya <b>anak kandung</b> yang bisa meneruskan permainan setelah karaktermu wafat.</p><button class="utama" data-a="tutup">Mulai</button>`);
 }
 function bukaMenu() {
-  buka(`<h2>Menu</h2><p>Permainan tersimpan otomatis di browser ini setiap kali kamu bertindak.</p><p class="redup">Versi 0.3, tahap 1: misi bertahap.</p><div class="daftar">${btn('panduan', 'Cara bermain')}${btn('ekspor', 'Salin simpanan', 'Untuk pindah perangkat atau cadangan')}${btn('impor', 'Muat dari teks simpanan')}${btn('ulangtanya', 'Mulai hidup baru', 'Menghapus permainan yang sekarang')}</div>`);
+  buka(`<h2>Menu</h2><p>Permainan tersimpan otomatis di browser ini setiap kali kamu bertindak.</p><p class="redup">Versi 0.3, tahap 2: duel.</p><div class="daftar">${btn('panduan', 'Cara bermain')}${btn('ekspor', 'Salin simpanan', 'Untuk pindah perangkat atau cadangan')}${btn('impor', 'Muat dari teks simpanan')}${btn('ulangtanya', 'Mulai hidup baru', 'Menghapus permainan yang sekarang')}</div>`);
 }
 
 // ---------- Alur aksi, event, kematian ----------
@@ -229,10 +232,23 @@ function lakukan(h) {
   buka(`<h2>${esc(h.judul)}</h2>${h.tingkat ? `<h3>${h.tingkat}</h3>` : ''}<p>${esc(h.teks)}</p>${daftarUbah(h.ubah)}<button class="utama" data-a="lanjut:${kembali || ''}" autofocus>Lanjut</button>`, true);
 }
 // Misi bertahap: lanjut ke babak berikutnya, atau tampilkan hasil akhirnya.
-function langkah(h) { if (h.mulai) { simpan(G); gambar(); layarBabak(); } else lakukan(h); }
+function langkah(h) { if (h.mulai) { simpan(G); gambar(); if (G.duel) layarDuel(); else layarBabak(); } else lakukan(h); }
+function layarDuel() {
+  const d = G.duel, p = pemain(G), l = d.lawan, r = d.riwayat.at(-1), y = yakin(G), mati = JENIS[d.jenis].mati;
+  const tenaga = (n, maks, nama) => `<span class="tenaga" role="img" aria-label="Tenaga ${nama} ${n} dari ${maks}">${Array.from({ length: maks }, (_, i) => `<i class="${i < n ? '' : 'habis'}"></i>`).join('')}</span>`;
+  const sisi = (o, n, maks, k) => `<div class="sisi ${k} ${r && (k === 'aku' ? r.akuKena : r.diaKena) ? 'kena' : ''}">${muka(o)}<b>${esc(o.nama)}</b>${tenaga(n, maks, esc(o.nama))}</div>`;
+  const gerak = Object.entries(GERAK).map(([id, g]) => `<button class="gerak" data-a="duel:${id}"><b>${g.nama}</b><span>${ATRIBUT[g.atribut].nama} ${Math.floor(p.atr[g.atribut])}</span><small>Mengalahkan ${GERAK[g.kalahkan].nama}</small></button>`).join('');
+  const ronde = r ? `${GERAK[r.aku] ? `<b>${GERAK[r.aku].nama}</b> lawan <b>${GERAK[r.dia].nama}</b>. ` : ''}${esc(r.teks)} ${r.diaKena === 2 ? '<b>Telak!</b>' : r.diaKena ? '<b>Kena.</b>' : r.akuKena === 2 ? '<b>Kamu kena telak.</b>' : r.akuKena ? '<b>Kamu kena.</b>' : r.seri ? '' : '<b>Tertangkis.</b>'}` : `${esc(l.nama)} ${KEBIASAAN[d.gaya].ket[0].toLowerCase()}${KEBIASAAN[d.gaya].ket.slice(1)}`;
+  buka(`<h2>Ronde ${d.ronde} dari ${MAKS_RONDE}</h2><div class="arena">${sisi(p, d.tenaga.aku, d.maks.aku, 'aku')}${sisi(l, d.tenaga.dia, d.maks.dia, 'dia')}</div>
+  <div class="lalu ${r ? (r.diaKena > r.akuKena ? 'baik' : r.akuKena ? 'buruk' : 'netral') : 'netral'}"><p>${ronde}</p></div>
+  <p>${d.tanda.teks} Sepertinya ia akan <b>${GERAK[d.tanda.gerak].nama}</b>. <span class="redup">Kamu ${y}% yakin.</span></p>
+  <div class="gerakan">${gerak}</div>
+  <div class="daftar">${jurusDuel(G).map(x => btn(`duel:jurus:${x.id}`, `Pakai ${esc(G.jurus[x.id].nama)}`, `Sekali per duel, kena telak kalau berhasil${G.jurus[x.id].terlarang ? '. Vitalitas maks -3' : ''}`, `Jurus<br>${x.persen}%`)).join('')}${mati ? btn('duel:menyerah', 'Kabur', 'Kalau gagal, kamu kena sekali', `Intrik<br>${peluangKabur(G)}%`) : btn('duel:menyerah', 'Menyerah', 'Dihitung kalah, tanpa bahaya')}</div>
+  <p class="redup">${mati ? `<b>Duel ini bisa mematikan.</b> Vitalitasmu ${Math.round(p.vit)}.` : JENIS[d.jenis].ket}</p>`, true);
+}
 function layarBabak() {
   const b = lihatBabak(G), n = b.situasi;
-  const tombol = (x, i) => btn(`babak:${i}`, esc(x.teks), esc(x.ket), x.kunci ? '' : `${x.atribut}<br>${x.persen}%`, !!x.kunci);
+  const tombol = (x, i) => btn(`babak:${i}`, esc(x.teks), esc(x.ket), x.kunci ? '' : `${x.atribut}<br>${x.jenis === 'duel' ? 'Duel' : `${x.persen}%`}`, !!x.kunci);
   const grup = (judul, f) => { const a = b.pilihan.map((x, i) => [x, i]).filter(([x]) => f(x.jenis)); return a.length ? `${judul ? `<h3>${judul}</h3>` : ''}<div class="daftar">${a.map(([x, i]) => tombol(x, i)).join('')}</div>` : ''; };
   tempat = 'markas';
   buka(`<h2>${b.nama}</h2><ol class="langkah">${BABAK.map((t, i) => `<li class="${i < b.babak ? 'lewat' : i === b.babak ? 'kini' : ''}" ${i === b.babak ? 'aria-current="step"' : ''}>${t}</li>`).join('')}</ol>
@@ -245,6 +261,7 @@ function layarBabak() {
 // Setelah hasil ditutup: kematian dulu, lalu event yang mengantre, lalu kembali ke tempat semula.
 function lanjut(id) {
   if (G.gugur) return layarGugur();
+  if (G.duel) return layarDuel();
   if (G.misi) return layarBabak();
   const e = bukaEvent(G);
   simpan(G);
@@ -254,7 +271,7 @@ function lanjut(id) {
 }
 function layarEvent(e, id) {
   const t = orang(G, e.ctx.target);
-  buka(`<h2>${e.kartu.judul}</h2>${t ? kartu(t, `${namaPangkat(t)}, ${umurBulat(t)} tahun, ${DESA[t.desa].nama}`) : ''}<p>${esc(e.narasi)}</p><div class="daftar">${e.pilihan.map(x => btn(`jawab:${x.i}:${id || ''}`, esc(x.teks), x.kunci || x.ket, x.cek ? `${x.cek.atribut}<br>${x.cek.persen}%` : '', !!x.kunci)).join('')}</div>`, true);
+  buka(`<h2>${e.kartu.judul}</h2>${t ? kartu(t, `${namaPangkat(t)}, ${umurBulat(t)} tahun, ${DESA[t.desa].nama}`) : ''}<p>${esc(e.narasi)}</p><div class="daftar">${e.pilihan.map(x => btn(`jawab:${x.i}:${id || ''}`, esc(x.teks), x.kunci || x.ket, x.duel ? `Duel<br>${x.duel}` : x.cek ? `${x.cek.atribut}<br>${x.cek.persen}%` : '', !!x.kunci)).join('')}</div>`, true);
 }
 function layarGugur() {
   const o = orang(G, G.gugur.id), c = calonPewaris(G);
@@ -274,7 +291,7 @@ const AKSI = {
   berobat: () => lakukan(A.berobat(G)), istirahat: () => lakukan(A.istirahat(G)), pasangan: () => lakukan(A.waktuPasangan(G)), ajari: i => lakukan(A.ajariAnak(G, i)), bakar: () => lakukan(A.bakarUmur(G)), gelap: i => lakukan(jalankanGelap(G, +i)), bersih: () => lakukan(bersihkanJejak(G)), pindah: () => lakukan(A.pindahSembunyi(G)), ampun: () => lakukan(A.ajukanAmpun(G)),
   kaburtanya: () => buka(`<h2>Tinggalkan ${DESA[pemain(G).desa].nama}?</h2><p>${esc(ringkasIkut(G))}</p><p>Di Lembah Tanpa Nama tidak ada tunjangan dan ujian pangkat, dan tabib dua kali lebih mahal. Kontraknya besar, tanpa potongan, dan pemburu bayaran akan mencarimu. Pasangan ikut kalau Trust-nya ${TRUST_IKUT} ke atas.</p><div class="tombol2"><button class="kedua" data-a="tempat:gang">Batal</button><button class="utama" data-a="kabur">Kabur malam ini</button></div>`),
   kabur: () => { tempat = null; const ubah = kabur(G); G.antre.unshift({ id: 'pelarian', ctx: {} }); lakukan({ judul: 'Tidak ada yang menoleh', teks: 'Kamu keluar lewat pintu belakang dengan satu tas dan tanpa pamit.', ubah }); },
-  jawab: (i, id) => { tempat = id || null; lakukan(jawabEvent(G, +i)); },
+  jawab: (i, id) => { tempat = id || null; langkah(jawabEvent(G, +i)); }, duel: (g, j) => langkah(jawabDuel(G, g, j)),
   musim: () => { if (pop.open) pop.close(); musimBerikutnya(G); jurusPakai = {}; gambar(); lanjut(''); $('.jurnal')?.scrollTo(0, 0); },
   waris: id => { lanjutPewaris(G, id); simpan(G); mode = 'desa'; tutup(); buka(`<h2>${esc(pemain(G).nama)}</h2><p>Kamu sekarang ${umurBulat(pemain(G))} tahun dan membawa nama keluarga. Beberapa orang akan menyambutmu karena itu, dan beberapa akan mencarimu karena itu juga.</p><button class="utama" data-a="tutup">Mulai</button>`); },
   tamat: () => { akhiri(G); simpan(G); layarTamat(); },
