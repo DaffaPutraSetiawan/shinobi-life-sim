@@ -1,6 +1,6 @@
 // Mesin kartu event: memilih, mengisi teks, menghitung cek, dan menerapkan dampak.
 import { EVENT } from '../data/event.js';
-import { DESA, DESA_UTAMA, ATRIBUT, ISTILAH, FUNGSI } from '../data/dunia.js';
+import { DESA, DESA_UTAMA, ATRIBUT, ISTILAH, PANGKAT } from '../data/dunia.js';
 import { SIFAT } from '../data/sifat.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
 import { orang, pemain, hidup, punya, fase, musuhPerang, ubahRel, rel, nikahkan, buatOrang, catat, hub, umurBulat } from './keadaan.js';
@@ -14,6 +14,9 @@ export const bolehNikah = (G, p, o) =>
 const PEMILIH = {
   sebaya: (G, p) => hidup(G).filter(o => o.desa === p.desa && o.id !== p.id && Math.abs(o.umur - p.umur) <= 2 && !o.ortu.some(i => p.ortu.includes(i))),
   regu: G => G.regu.map(i => orang(G, i)),
+  dekat: (G, p) => [...G.regu, p.pasangan].map(i => orang(G, i)).filter(o => o?.hidup),
+  // Rekan yang paling dipercaya, untuk dimintai alibi
+  sekutu: (G, p) => PEMILIH.dekat(G, p).sort((a, b) => rel(p, b.id).trust - rel(p, a.id).trust).slice(0, 1),
   jodoh: (G, p) => hidup(G).filter(o => bolehNikah(G, p, o)),
   anak: (G, p) => p.anak.map(i => orang(G, i)).filter(o => o?.hidup && o.umur >= 4 && o.umur < 12),
   dendam: (G, p) => p.dendam.map(d => orang(G, d.id)).filter(o => o?.hidup),
@@ -30,6 +33,7 @@ function cekSyarat(G, e) {
   if (s.umurMax && p.umur > s.umurMax) return false;
   if (s.pangkatMin && p.pangkat < s.pangkatMin) return false;
   if (s.lajang && p.pasangan) return false;
+  if (s.gelapMin && (p.gelapKe || 0) < s.gelapMin) return false;
   if (s.musim != null && G.musim !== s.musim) return false;
   if (s.stressMax && p.stress > s.stressMax) return false;
   if (s.perang && !musuhPerang(G, p.desa).length) return false;
@@ -68,7 +72,7 @@ export function bukaEvent(G) {
       G.terakhir[a.id] = G.hitung;
       a.siap = true;
     }
-    return { kartu: e, ctx: c, narasi: isi(G, e.narasi, c), pilihan: e.pilihan.map((x, i) => ({ i, teks: isi(G, x.teks, c), kunci: kunciPilihan(p, x), cek: infoCek(G, x, c), ket: ringkas(x) })) };
+    return { kartu: e, ctx: c, narasi: isi(G, e.narasi, c), pilihan: e.pilihan.map((x, i) => ({ i, teks: isi(G, x.teks, c), kunci: kunciPilihan(p, x, c), cek: infoCek(G, x, c), ket: ringkas(x) })) };
   }
   return null;
 }
@@ -77,7 +81,8 @@ function isi(G, t, c) {
   const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab };
   return t.replace(/\{(\w+)\}/g, (_, k) => m[k] ?? 'seseorang');
 }
-function kunciPilihan(p, x) {
+function kunciPilihan(p, x, c) {
+  if (x.butuhTrust && rel(p, c.target).trust < x.butuhTrust) return `Butuh Trust ${x.butuhTrust} (sekarang ${rel(p, c.target).trust})`;
   for (const [a, n] of Object.entries(x.butuh || {})) if (p.atr[a] < n) return `Butuh ${ATRIBUT[a].nama} ${n} (punyamu ${Math.floor(p.atr[a])})`;
   if (x.dampak?.ryo < 0 && p.ryo + x.dampak.ryo < 0) return `Butuh ${-x.dampak.ryo} ${ISTILAH.uang}`;
   return null;
@@ -96,6 +101,8 @@ function ringkas(x) {
   if (d.vit) r.push(`Vitalitas ${tanda(d.vit)}`);
   if (d.vitMax) r.push(`Vitalitas maks ${tanda(d.vitMax)}`);
   if (d.rep) r.push(`Reputasi ${tanda(d.rep)}`);
+  if (d.curiga) r.push(`Kecurigaan ${tanda(d.curiga)}`);
+  if (d.hukum) r.push('Pangkat turun, sebagian besar harta disita');
   if (d.eksposur) r.push(`Eksposur ${tanda(d.eksposur)}%`);
   return r.join(', ');
 }
@@ -127,6 +134,9 @@ export function terapkan(G, d, c = {}) {
     else if (k === 'stressJadi') { p.stress = n; u.push(`Stress turun ke ${n}`); }
     else if (k === 'rep') { p.rep = jepit(p.rep + n, -100, 100); u.push(`Reputasi ${tanda(n)}`); }
     else if (k === 'ryo' || k === 'jasa') { p[k] = Math.max(0, p[k] + n); u.push(`${LABEL[k]} ${tanda(n)}`); }
+    else if (k === 'curiga') u.push(...tambahCuriga(G, n));
+    else if (k === 'curigaJadi') { p.curiga = n; setelCuriga(p); u.push(`Kecurigaan turun ke ${n}`); }
+    else if (k === 'hukum') u.push(...hukum(G));
     else if (k === 'bara') G.bara = jepit(G.bara + n, 0, 100);
     else if (k === 'trust' && t) { ubahRel(p, t.id, n); u.push(`Trust ${namaT} ${n > 0 ? 'naik' : 'turun'}`); }
     else if (k === 'rival' && t) { ubahRel(p, t.id, 0, n); u.push(`Rivalitas dengan ${namaT} naik`); }
@@ -151,6 +161,38 @@ export function terapkan(G, d, c = {}) {
 export function catatIntel(G, d, akurat) {
   const kabur = n => akurat ? n : Math.round(n * (0.7 + acak(G) * 0.6) / 10) * 10;
   G.intel[d] = { militer: kabur(militer(G, d)), kas: kabur(G.desa[d].kas), kapan: G.hitung, akurat };
+}
+
+// ---------- Kecurigaan ----------
+// Ambang 40 dan 70 memunculkan event sekali, lalu aktif lagi setelah meter turun cukup jauh.
+const AMBANG = [[40, 'tatapan', 28, 8], [70, 'selidik', 55, 4]]; // ambang, event, aktif lagi di bawah, jeda musim
+function setelCuriga(p) { p.tandaCuriga = (p.tandaCuriga || []).filter(id => p.curiga > AMBANG.find(a => a[1] === id)[2]); }
+export function tambahCuriga(G, n) {
+  const p = pemain(G), lama = p.curiga || 0;
+  p.curiga = Math.round(jepit(lama + n, 0, 100));
+  setelCuriga(p);
+  const antre = id => { if (!G.antre.some(a => a.id === id)) G.antre.push({ id, ctx: {} }); };
+  if (p.curiga >= 100) antre('tertangkap');
+  else if (n > 0) {
+    // Hanya ambang tertinggi yang baru dilewati yang memunculkan event.
+    const lewat = AMBANG.filter(([b, id]) => p.curiga >= b && !p.tandaCuriga.includes(id));
+    p.tandaCuriga.push(...lewat.map(a => a[1]));
+    const e = lewat.at(-1);
+    if (e && G.hitung - (G.terakhir[e[1]] ?? -99) >= e[3]) antre(e[1]);
+  }
+  return p.curiga === lama ? [] : [`Kecurigaan ${tanda(p.curiga - lama)}`];
+}
+function hukum(G) {
+  const p = pemain(G), u = [], sita = Math.round(p.ryo * 0.7);
+  if (p.pangkat > 1) { p.pangkat--; u.push(`Pangkat turun: ${PANGKAT[p.pangkat]}`); }
+  p.jasa = Math.floor(p.jasa / 2); u.push('Jasa tinggal separuh');
+  if (sita) { p.ryo -= sita; u.push(`${ISTILAH.uang} -${sita}`); }
+  p.rep = jepit(p.rep - 20, -100, 100); p.stress = jepit(p.stress + 15, 0, 100); p.curiga = 20; setelCuriga(p);
+  p.tertangkap = (p.tertangkap || 0) + 1;
+  p.panas = 0; p.gangTutup = G.hitung + 4; G.gelap = []; // kontak menjauh setahun setelah penangkapan
+  segarkanPapan(G);
+  catat(G, `Kamu dihukum dewan ${DESA[p.desa].nama} karena bekerja untuk pihak luar.`, 'duka');
+  return [...u, 'Reputasi -20', 'Stress +15', 'Kecurigaan turun ke 20'];
 }
 
 export function tambahEksposur(G, jid, desa, n, antre) {

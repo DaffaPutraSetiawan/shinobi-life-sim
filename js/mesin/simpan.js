@@ -6,4 +6,10 @@ export function muat() { try { return periksa(localStorage.getItem(KUNCI)); } ca
 export function hapus() { try { localStorage.removeItem(KUNCI); } catch { /* penyimpanan diblokir */ } }
 export const keTeks = G => btoa(unescape(encodeURIComponent(JSON.stringify(G))));
 export function dariTeks(t) { try { return periksa(decodeURIComponent(escape(atob(t.trim())))); } catch { return null; } }
-function periksa(s) { const G = JSON.parse(s); return G && G.versi === VERSI && G.orang?.[G.pemain] ? G : null; }
+function periksa(s) {
+  const G = JSON.parse(s);
+  if (!G || G.versi !== VERSI || !G.orang?.[G.pemain]) return null;
+  // Simpanan v0.1 belum punya kehidupan ganda. Kontraknya muncul mulai musim berikutnya.
+  G.gelap ??= []; G.orang[G.pemain].curiga ??= 0;
+  return G;
+}

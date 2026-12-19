@@ -100,7 +100,7 @@ export function duniaBaru(opsi) {
   const G = {
     versi: VERSI, rng: (opsi.benih ?? Math.floor(Math.random() * 2 ** 31)) | 0, nid: 1,
     tahun: 22, musim: 0, hitung: 0, orang: {}, jurus: {}, desa: {}, klan: {}, hub: {},
-    bara: 20, sindikat: false, jurnal: [], papan: [], regu: [], calon: [], antre: [], terakhir: {}, intel: {},
+    bara: 20, sindikat: false, jurnal: [], papan: [], gelap: [], regu: [], calon: [], antre: [], terakhir: {}, intel: {},
     pemain: null, aksi: 0, bakar: false, generasi: 1, silsilah: [], gugur: null, tamat: false, musimBersama: false,
   };
   for (const d of DESA_UTAMA) G.desa[d] = { kas: bulat(G, 900, 1500), pemimpin: null };
@@ -131,7 +131,7 @@ export function duniaBaru(opsi) {
   const ortu = hidup(G).filter(o => o.desa === p.desa && o.klan === p.klan && o.umur >= 26 && o.umur <= 45);
   const a = ortu.find(o => o.pasangan) || ortu[0];
   if (a) { a.anak.push(p.id); p.ortu.push(a.id); const b = G.orang[a.pasangan]; if (b) { b.anak.push(p.id); p.ortu.push(b.id); } }
-  p.ryo = 30; p.stress = 5;
+  p.ryo = 30; p.stress = 5; p.curiga = 0;
   G.pemain = p.id;
   catat(G, `${p.nama} masuk akademi ${DESA[p.desa].nama} di usia enam tahun.`, 'pribadi');
   return G;

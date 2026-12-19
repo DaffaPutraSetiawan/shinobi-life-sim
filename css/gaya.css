@@ -56,12 +56,13 @@ button:disabled { cursor: not-allowed; }
 .diri h2 { font-size: 25px; }
 .diri p { color: #cbd8ea; font-size: 15px; }
 .batang { display: grid; gap: 8px; }
-.bar { display: grid; grid-template-columns: 78px minmax(0, 1fr) 62px; gap: 10px; align-items: center; font-size: 14px; }
+.bar { display: grid; grid-template-columns: 82px minmax(0, 1fr) 62px; gap: 10px; align-items: center; font-size: 14px; }
 .bar i { display: block; height: 10px; border-radius: 2px; background: #0f2143; overflow: hidden; position: relative; }
 .bar i b { position: absolute; inset: 0 auto 0 0; background: #e9f0f8; transition: width .35s; }
 .bar i u { position: absolute; inset: 0 0 0 auto; background: repeating-linear-gradient(135deg, #0f2143 0 4px, #54719f 4px 6px); }
 .bar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
-.bar .bahaya { background: #ff8a94; }
+.bar .bahaya { background: #ff8a94; } .bar .waspada { background: #f0bf5f; }
+.terang .bar { grid-template-columns: 92px minmax(0, 1fr) 62px; } .terang .bar i { background: #d5dee8; } .terang .bar i b { background: var(--nila); } .terang .bar i .waspada { background: var(--kuning); } .terang .bar i .bahaya { background: var(--beni); }
 .atribut { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 13px; color: #cbd8ea; }
 .atribut b { display: block; font: 400 23px/1.1 'Potta One', sans-serif; color: #fff; }
 .menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -108,7 +109,7 @@ button.pilih:hover:not(:disabled) { background: var(--nila); color: #fff; } butt
 .kartu { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; } .kartu .potret { border-radius: 3px; } .kartu b { font-weight: 900; } .kartu p { font-size: 14px; color: var(--redup); line-height: 1.4; }
 .kartu .tombol { display: flex; gap: 6px; flex-wrap: wrap; justify-content: end; } .kartu .kedua { padding: 8px 14px; min-height: 44px; }
 .misi { border: 2px solid var(--garis); border-radius: 4px; padding: 12px 14px; display: grid; gap: 8px; } .misi header { display: flex; gap: 10px; align-items: baseline; } .misi header b { font-weight: 900; font-size: 17px; flex: 1; } .misi header span { font: 400 20px/1 'Potta One', sans-serif; color: var(--nila); }
-.misi p { font-size: 15px; } .misi.ujian { border-color: var(--beni); }
+.misi p { font-size: 15px; } .misi.ujian { border-color: var(--beni); } .misi.gelap { border-color: #8f7bb0; } .misi.gelap header span { color: #5b4684; }
 .odds { display: flex; height: 12px; border-radius: 2px; overflow: hidden; } .odds i { display: block; }
 .kaki { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; font-size: 14px; } .kaki .utama { min-height: 44px; padding-block: 8px; }
 .chip { display: flex; flex-wrap: wrap; gap: 6px; border: 0; margin: 0; padding: 0; } .chip legend { font-weight: 900; padding: 0 0 6px; }

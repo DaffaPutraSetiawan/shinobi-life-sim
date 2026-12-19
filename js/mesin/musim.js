@@ -4,6 +4,7 @@ import { bulat, peluang, jepit } from './acak.js';
 import { orang, pemain, hidup, punya, fase, catat, lahirkan, ATR, umurBulat, PANGKAT_NAMA } from './bantu.js';
 import { tickDunia, matikan, bentukRegu, segarkanPapan, bahayaTua, tambahDendam } from './dunia.js';
 import { undiEvent } from './event.js';
+import { segarkanGelap, curigaMusiman } from './gelap.js';
 
 export const biayaHidup = p => (p.umur < 12 ? 0 : 10 + Math.max(0, p.pangkat - 1) * 18 + (p.pasangan ? 12 : 0) + p.anak.length * 10 + Math.round(Math.max(0, p.ryo - 500) * 0.04)); // makin kaya, makin besar rumah tangganya
 
@@ -44,6 +45,8 @@ export function musimBerikutnya(G) {
   const p = pemain(G);
   bentukRegu(G);
   segarkanPapan(G);
+  curigaMusiman(G);
+  segarkanGelap(G);
   if (p.stress >= 100) G.antre.push({ id: 'runtuh', ctx: {} });
   else if (!G.antre.length && peluang(G, fase(p) === 'akademi' ? 1 : 0.5)) undiEvent(G);
 }
@@ -80,5 +83,6 @@ export function lanjutPewaris(G, id) {
   if (p.umur < 12 && p.umur % 1) { do { tickDunia(G); p.umur += 0.25; } while (p.umur % 1); }
   if (p.umur === 12 && !p.pangkat) p.pangkat = 1;
   p.stress = jepit(p.stress + 10, 0, 90);
-  bentukRegu(G); segarkanPapan(G);
+  p.curiga = Math.round((lama.curiga || 0) * 0.2); // nama keluarga ikut dicurigai
+  bentukRegu(G); segarkanPapan(G); segarkanGelap(G);
 }

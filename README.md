@@ -48,10 +48,13 @@ Tambahkan satu objek di `js/data/event.js`:
 
 **Sudah ada (v0.1):** pembuatan karakter, masa akademi, 3 aksi per musim + bakar umur, 5 atribut, 15 trait, regu 3 orang, 19 misi Rank D sampai S, ujian Chunin dan Jonin, racik jurus + eksposur + julukan, pernikahan dan anak, pewarisan dinasti, game over tanpa anak kandung, diplomasi dan perang antar-desa, kudeta, sindikat, Benang Dendam lintas generasi, info desa lawan yang tertutup dan bisa usang, 21 kartu event, simpan otomatis, ekspor/impor simpanan.
 
+**Baru di v0.2 tahap 1:** Gang Belakang (usia 14), 4 jenis kontrak gelap, meter kecurigaan dengan penyelidikan dan sidang, 5 kartu event kehidupan ganda. Simpanan v0.1 tetap bisa dimuat.
+
 **Berikutnya:**
 
-1. Kehidupan ganda: meter kecurigaan, kontrak gelap, jalur buronan, dan 3 event terkait
-2. Panel politik: Kepala Klan dan pemimpin desa yang bisa dimainkan, dan 2 event terkait
-3. Spesialis divisi (medis, intelijen, operasi khusus) dan disinformasi
-4. Event sampai 100+, suara, dan pilihan era awal
-5. Opsional: simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.2 tahap 2: jalur buronan di Lembah Tanpa Nama, nilai buruan, pemburu bayaran, pengampunan
+2. v0.2 tahap 3: sekitar 15 event lagi dan keseimbangan setelah usia 25
+3. v0.3: misi bertahap dengan keputusan di tengah jalan, duel rival
+4. v0.4: politik, jadi Kepala Klan, Okashira, atau Ketua Sindikat
+5. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
+6. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

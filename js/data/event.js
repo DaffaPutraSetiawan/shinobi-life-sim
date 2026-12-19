@@ -131,6 +131,43 @@ export const EVENT = [
       { teks: 'Pura-pura tidak mendengar', dampak: { stress: -3 }, hasil: 'Topi jerami itu pindah ke meja lain.' },
     ] },
 
+  // ---------- Kehidupan ganda ----------
+  { id: 'tawaran', kat: 'Kehidupan ganda', judul: 'Tawaran di gang belakang', sekali: true, syarat: { fase: 'aktif', umurMin: 14 },
+    narasi: 'Perempuan bertudung itu tahu namamu, pangkatmu, dan berapa sisa uangmu. "Satu bungkusan, satu malam, dan tidak ada yang perlu tahu."',
+    pilihan: [
+      { teks: 'Ambil bungkusannya', dampak: { ryo: 80, curiga: 8, intrik: 2 }, sifat: { setia: { stress: 12 } }, hasil: 'Isinya ringan. Uangnya tidak. Sejak malam itu kamu tahu pintu mana yang harus diketuk di Gang Belakang.' },
+      { teks: 'Tolak dan pergi', dampak: { stress: -3 }, hasil: '"Tidak apa-apa," katanya. "Orang biasanya kembali saat butuh."' },
+      { teks: 'Laporkan ke markas', dampak: { jasa: 2, rep: 4 }, hasil: 'Regu penjaga datang ke gang itu dan menemukan secangkir teh yang masih hangat.' },
+    ] },
+  { id: 'tatapan', kat: 'Kehidupan ganda', judul: 'Tatapan curiga orang dekat', target: 'dekat', syarat: { pemicu: 'curiga' },
+    narasi: '{target} meletakkan sepasang sandalmu di meja. Ada lumpur merah di solnya. "Tanah seperti ini hanya ada di luar tembok. Kamu bilang semalam di rumah."',
+    pilihan: [
+      { teks: 'Ceritakan yang sebenarnya', butuhTrust: 45, dampak: { trust: 12, stress: -10, curiga: -8 }, hasil: '{target} lama diam. "Kalau mereka bertanya padaku, kamu ada di rumah."' },
+      { teks: 'Karang alasan', cek: { atribut: 'intrik', sulit: 38 }, sukses: { curiga: -12, stress: 4 }, gagal: { trust: -20, curiga: 8, stress: 8 }, hasil: 'Ceritamu punya cukup banyak detail membosankan untuk dipercaya.', hasilGagal: '{target} mengangguk terlalu pelan. Ia tidak percaya satu kata pun.' },
+      { teks: 'Balik marah', dampak: { trust: -25, stress: 5 }, hasil: '{target} membawa lampunya keluar ruangan.' },
+    ] },
+  { id: 'selidik', kat: 'Kehidupan ganda', judul: 'Penyelidik mengetuk pintu', target: 'sekutu', syarat: { pemicu: 'curiga' },
+    narasi: 'Dua penyelidik {desa} duduk di ruang depanmu. Salah satunya bertanya, yang lain hanya menghitung jumlah cangkir. Mereka ingin tahu di mana kamu pada malam tanpa bulan.',
+    pilihan: [
+      { teks: 'Minta {target} memberi alibi', butuhTrust: 60, dampak: { curiga: -30, trust: -8 }, hasil: '"Ia bersamaku," kata {target} tanpa berkedip. Kamu berutang sesuatu yang tidak bisa dibayar dengan uang.' },
+      { teks: 'Arahkan mereka ke orang lain', cek: { atribut: 'intrik', sulit: 50 }, sukses: { curiga: -35, stress: 8 }, gagal: { curiga: 15, rep: -5 }, sifat: { kasih: { stress: 15 } }, hasil: 'Malam itu orang lain yang pintunya diketuk.', hasilGagal: 'Orang yang kamu tunjuk ternyata sudah mati dua tahun lalu.' },
+      { teks: 'Jawab seperlunya', dampak: { stress: 12, curiga: -5 }, hasil: 'Mereka pergi. Cangkir mereka tidak disentuh.' },
+    ] },
+  { id: 'tertangkap', kat: 'Kehidupan ganda', judul: 'Lampu-lampu menyala serentak', syarat: { pemicu: 'curiga' },
+    narasi: 'Gang itu tiba-tiba terang. Enam penjaga {desa}, satu gulungan berisi semua malammu, dan atasanmu sendiri yang membacakannya.',
+    pilihan: [
+      { teks: 'Terima hukuman', dampak: { hukum: true }, hasil: 'Lambang pangkatmu dilepas di depan semua orang. Dewan memberimu kesempatan kedua dengan suara terpecah.' },
+      { teks: 'Suap sebelum sidang', dampak: { ryo: -300, curigaJadi: 45, rep: -5 }, hasil: 'Satu halaman hilang dari gulungan itu. Orang yang mencabutnya sekarang tahu hargamu.' },
+      { teks: 'Bela diri di depan dewan', cek: { atribut: 'karisma', sulit: 58 }, sukses: { curigaJadi: 35, stress: 15 }, gagal: { hukum: true, stress: 10 }, hasil: 'Kamu berbicara selama satu jam. Bukti yang sama mulai terdengar seperti penyamaran tugas.', hasilGagal: 'Dewan mendengarkan dengan sopan, lalu membacakan keputusan yang sudah ditulis sejak pagi.' },
+    ] },
+  { id: 'kenalan_lama', kat: 'Kehidupan ganda', judul: 'Orang yang tahu terlalu banyak', jeda: 32, syarat: { fase: 'aktif', gelapMin: 3 },
+    narasi: 'Kurir kontrak pertamamu kini mabuk di kedai dan bercerita keras-keras tentang "si murid sopan yang kerja malam". Belum ada yang bertanya siapa.',
+    pilihan: [
+      { teks: 'Bayari kamar dan diamnya', dampak: { ryo: -60, curiga: -5 }, hasil: 'Ia tertidur sebelum sempat berterima kasih. Besoknya ia tidak ingat apa-apa.' },
+      { teks: 'Ikut tertawa, belokkan ceritanya', butuh: { karisma: 38 }, dampak: { curiga: -8, karisma: 2 }, hasil: 'Di akhir malam, si murid sopan dalam cerita itu sudah jadi perempuan tua dari {musuh}.' },
+      { teks: 'Pura-pura tidak kenal', dampak: { curiga: 8 }, hasil: 'Ia melambai ke arahmu saat kamu keluar. Pemilik kedai melihatnya.' },
+    ] },
+
   // ---------- Kejadian kecil ----------
   { id: 'festival', kat: 'Desa', judul: 'Malam lampion', jeda: 14, syarat: { fase: 'aktif', musim: 1 },
     narasi: 'Seluruh {desa} turun ke jalan. Untuk satu malam, tidak ada yang bertanya pangkat.',

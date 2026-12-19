@@ -96,7 +96,7 @@ function siklusHidup(G) {
 }
 function lepasPasangan(G, o) { const q = orang(G, o.pasangan); if (q) q.pasangan = null; o.pasangan = null; }
 
-export const militer = (G, d) => Math.round(hidup(G).filter(o => o.desa === d && o.pangkat).reduce((s, o) => s + kuasa(o) * (0.5 + o.pangkat * 0.4), 0) / 10);
+export const militer = (G, d) => Math.round(hidup(G).filter(o => o.desa === d && o.pangkat).reduce((s, o) => s + kuasa(o) * (0.5 + o.pangkat * 0.4), 0) / 10 + (G.desa[d].bonus || 0));
 
 function diplomasi(G) {
   const desaPemain = pemain(G).desa;
@@ -126,6 +126,7 @@ function diplomasi(G) {
   }
   const adaPerang = Object.values(G.hub).some(h => h.status === 'perang');
   if (!adaPerang) G.bara = jepit(G.bara - 1.2, 0, 100);
+  for (const d of DESA_UTAMA) G.desa[d].bonus = (G.desa[d].bonus || 0) * 0.9; // keuntungan dari intel curian memudar
   for (const d of DESA_UTAMA) G.desa[d].kas = Math.round(jepit(G.desa[d].kas + 25 + militer(G, d) / 8 - 22, 0, 4000));
   if (!G.sindikat && G.bara >= 75) { G.sindikat = true; catat(G, 'Para buronan di Lembah Tanpa Nama bersatu menjadi sindikat. Jalanan semakin berbahaya.', 'perang'); }
   if (G.sindikat && G.bara < 45) { G.sindikat = false; catat(G, 'Sindikat di Lembah Tanpa Nama pecah dan menghilang.', 'politik'); }
