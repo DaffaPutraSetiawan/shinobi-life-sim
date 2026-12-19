@@ -4,6 +4,7 @@ import { bulat, peluang, jepit } from './acak.js';
 import { orang, pemain, hidup, punya, fase, catat, lahirkan, ATR, umurBulat, PANGKAT_NAMA } from './bantu.js';
 import { tickDunia, matikan, bentukRegu, segarkanPapan, bahayaTua, tambahDendam } from './dunia.js';
 import { undiEvent } from './event.js';
+import { politikMusiman } from './politik.js';
 import { segarkanGelap, curigaMusiman } from './gelap.js';
 import { buronMusiman, pulangkanPewaris } from './buron.js';
 
@@ -46,6 +47,7 @@ export function musimBerikutnya(G) {
   const p = pemain(G);
   bentukRegu(G);
   segarkanPapan(G);
+  politikMusiman(G);
   curigaMusiman(G);
   buronMusiman(G);
   segarkanGelap(G);
@@ -84,8 +86,12 @@ export function lanjutPewaris(G, id) {
     pulangkanPewaris(G, p, asal);
     if (diLembah) catat(G, `${p.nama} pulang ke ${DESA[asal].nama}. Desa memutuskan bahwa kesalahan ${lama.nama} berhenti pada ${lama.nama}.`, 'pribadi');
   } else if (p.desa === 'lembah') p.desa = lama.desa;
-  // Jabatan politik belum bisa dimainkan di versi ini, jadi pewaris melepasnya.
-  for (const x of [...Object.values(G.desa), ...Object.values(G.klan)]) for (const k of ['pemimpin', 'kepala']) if (x[k] === id) x[k] = null;
+  // Jabatan tidak diwariskan. Pewaris hanya mendapat dukungan awal dari nama keluarganya.
+  // Kalau ia sudah jadi kepala klan dengan usahanya sendiri, kursinya tetap miliknya.
+  const orangTuaKepala = lama.klan && G.klan[lama.klan].kepala === lama.id, sudahKepala = p.klan && G.klan[p.klan].kepala === id;
+  for (const x of Object.values(G.desa)) if (x.pemimpin === id) x.pemimpin = null;
+  for (const x of Object.values(G.klan)) if (x.kepala === lama.id) x.kepala = null;
+  p.dukungan = sudahKepala ? 50 : Math.round((orangTuaKepala ? 25 : 0) + (lama.dukungan || 0) * 0.2); p.tantang = null; p.keputusan = null; G.kursi = null;
   // Pewaris yang masih balita: dunia berjalan sampai ia cukup umur masuk akademi.
   while (p.umur < 6) { tickDunia(G); p.umur += 0.25; if (!p.hidup) break; }
   if (p.umur < 12 && p.umur % 1) { do { tickDunia(G); p.umur += 0.25; } while (p.umur % 1); }

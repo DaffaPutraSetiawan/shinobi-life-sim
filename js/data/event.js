@@ -249,6 +249,50 @@ export const EVENT = [
       { teks: 'Katakan ia salah orang', cek: { atribut: 'intrik', sulit: 42 }, sukses: { curiga: -4 }, gagal: { trust: -18, curiga: 8 }, hasil: 'Kamu cukup meyakinkan sampai ia meminta maaf.', hasilGagal: '"Aku melihat wajahmu," katanya pelan.' },
     ] },
 
+  // ---------- Politik klan ----------
+  { id: 'tantang_kepala', kat: 'Politik', judul: 'Di hadapan para tetua', target: 'kepala', syarat: { pemicu: 'politik' },
+    narasi: 'Seluruh klan duduk melingkar. {target} tidak berdiri dari kursinya. "Jadi," katanya, "akhirnya ada yang cukup berani untuk mengatakannya di dalam ruangan."',
+    pilihan: [
+      { teks: 'Minta pemungutan suara', cek: { suara: true }, sukses: { kepala: true, rep: 5 }, gagal: { dukungan: -22, rep: -3, stress: 10 }, hasil: 'Tangan-tangan terangkat satu per satu. Yang terakhir adalah tangan {target} sendiri.', hasilGagal: 'Terlalu banyak mata yang menatap lantai. {target} berterima kasih atas pendapatmu.' },
+      { teks: 'Tantang duel kehormatan', duel: 'tahta', sukses: { kepala: true, rep: 3 }, gagal: { vit: -18, dukungan: -20, stress: 8 }, hasil: '{target} meletakkan senjatanya di kakimu. Ruangan itu tetap hening sampai tetua tertua mengangguk.', hasilGagal: '{target} membantumu berdiri di depan semua orang. Itu lebih menyakitkan dari pukulannya.' },
+      { teks: 'Tarik kembali ucapanmu', dampak: { dukungan: -5 }, hasil: 'Kamu menunduk dan menyebutnya salah paham. Tidak ada yang percaya, tetapi semua lega.' },
+    ] },
+  { id: 'kursi_kosong', kat: 'Politik', judul: 'Kursi yang baru kosong', target: 'kepala', syarat: { pemicu: 'politik' },
+    narasi: 'Dupa pemakaman kepala klan belum habis. {target} sudah duduk di kursi itu "untuk sementara". Beberapa tetua menatapmu, menunggu.',
+    pilihan: [
+      { teks: 'Ajukan dirimu', cek: { suara: true, bonus: 18 }, sukses: { kepala: true, rep: 5 }, gagal: { dukungan: -12, stress: 6 }, hasil: 'Tidak ada pidato. Para tetua hanya menggeser dupa itu ke depanmu.', hasilGagal: 'Selisihnya tipis. {target} memastikan semua orang tahu setipis apa.' },
+      { teks: 'Dukung {target}', dampak: { trust: 30, dukungan: 5, rep: 2 }, hasil: '{target} tidak akan lupa siapa yang pertama berdiri untuknya.' },
+      { teks: 'Tidak ikut campur', dampak: { stress: -4 }, hasil: 'Kamu pulang lebih awal dan tidur nyenyak.' },
+    ] },
+  { id: 'digulingkan', kat: 'Politik', judul: 'Kursi yang terasa dingin', target: 'penantang', syarat: { pemicu: 'politik' },
+    narasi: 'Rapat dimulai sebelum kamu datang. {target} berdiri di tengah ruangan, dan tidak ada yang memberimu tempat duduk.',
+    pilihan: [
+      { teks: 'Terima tantangan {target}', duel: 'tahta', sukses: { dukungan: 28, rep: 4 }, gagal: { lepasKepala: true, vit: -18, stress: 10 }, hasil: 'Kamu menang, dan ruangan itu mendadak penuh kursi kosong untukmu.', hasilGagal: '{target} mengambil stempel klan dari tanganmu dengan dua tangan, sangat sopan.' },
+      { teks: 'Mundur dengan terhormat', dampak: { lepasKepala: true, rep: 6, stress: -10 }, hasil: 'Kamu menyerahkan stempel itu sendiri. Beberapa orang membungkuk, dan sungguh-sungguh.' },
+      { teks: 'Beli kesetiaan mereka', dampak: { ryo: -250, dukungan: 22, rep: -4 }, hasil: 'Rapat itu berubah topik. Semua orang tahu kenapa.' },
+    ] },
+  { id: 'desakan', kat: 'Politik', judul: 'Klan menuntut jawaban', syarat: { pemicu: 'politik' },
+    narasi: 'Anggota klanmu berkumpul di halaman tanpa diundang. Mereka lelah diabaikan {pemimpin}. Seseorang di belakang sudah membawa obor.',
+    pilihan: [
+      { teks: 'Tenangkan mereka', dampak: { puas: 28, dukungan: -8, stress: 6 }, hasil: 'Obornya padam satu per satu. Beberapa orang pulang tanpa menatapmu.' },
+      { teks: 'Tuntut {pemimpin} mundur', cek: { atribut: 'karisma', sulit: 55 }, sukses: { okashiraMundur: true, dukungan: 15, rep: 6 }, gagal: { puas: 15, rep: -8, dukungan: -6, stress: 10 }, hasil: 'Tiga klan lain berdiri di belakangmu sebelum kamu selesai bicara.', hasilGagal: 'Tidak ada klan lain yang berdiri. Kamu berjalan pulang melewati semua mata itu.' },
+      { teks: 'Bagikan kas klan', dampak: { kasKlan: -150, puas: 24, dukungan: 8 }, hasil: 'Uang tidak menyelesaikan masalahnya. Uang menyelesaikan malam itu.' },
+    ] },
+  { id: 'sengketa', kat: 'Politik', judul: 'Dua keluarga, satu sumur', jeda: 20, syarat: { tempat: 'desa', kepala: true },
+    narasi: 'Dua keluarga klan mengklaim sumur yang sama. Yang satu punya surat tua, yang lain punya empat anak kecil. Keduanya menatap kepala klan mereka, yaitu kamu.',
+    pilihan: [
+      { teks: 'Berpihak pada surat itu', dampak: { dukungan: -3, rep: 4 }, hasil: 'Hukum tetap hukum. Anak-anak itu kini berjalan lebih jauh untuk air.' },
+      { teks: 'Berpihak pada anak-anak', dampak: { dukungan: 4, rep: -2 }, hasil: 'Surat tua itu dilipat kembali, pelan-pelan, oleh tangan yang gemetar.' },
+      { teks: 'Gali sumur kedua', dampak: { kasKlan: -80, dukungan: 9 }, hasil: 'Butuh sebelas hari. Di hari kedua belas, kedua keluarga minum dari sumur yang baru.' },
+    ] },
+  { id: 'bendahara', kat: 'Politik', judul: 'Angka yang tidak cocok', jeda: 28, syarat: { tempat: 'desa', kepala: true },
+    narasi: 'Catatan kas klan meleset sedikit, setiap bulan, dengan rapi. Bendahara itu mengajarimu berhitung waktu kecil.',
+    pilihan: [
+      { teks: 'Bongkar di depan klan', dampak: { kasKlan: 120, dukungan: 5, stress: 10 }, sifat: { kasih: { stress: 12 } }, hasil: 'Ia tidak membela diri. Ia hanya meminta maaf pada anak-anaknya.' },
+      { teks: 'Minta dikembalikan diam-diam', cek: { atribut: 'karisma', sulit: 44 }, sukses: { kasKlan: 90, stress: 3 }, gagal: { kasKlan: -60, dukungan: -4 }, hasil: 'Bulan berikutnya angkanya cocok, dan sedikit lebih.', hasilGagal: 'Ia menghilang malam itu bersama peti kecil.' },
+      { teks: 'Minta bagian', dampak: { ryo: 120, kasKlan: -40, dukungan: -6, rep: -3 }, hasil: 'Ia mengangguk, terlalu cepat. Sekarang kalian saling memegang rahasia.' },
+    ] },
+
   // ---------- Kejadian kecil ----------
   { id: 'festival', kat: 'Desa', judul: 'Malam lampion', jeda: 20, syarat: { tempat: 'desa', fase: 'aktif', musim: 1 },
     narasi: 'Seluruh {desa} turun ke jalan. Untuk satu malam, tidak ada yang bertanya pangkat.',

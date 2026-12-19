@@ -145,11 +145,14 @@ function intrikDesa(G) {
     }
     for (const k of Object.keys(KLAN)) if (KLAN[k].desa === d) {
       const ks = G.klan[k];
-      if (!orang(G, ks.kepala)?.hidup || orang(G, ks.kepala).desa !== d) ks.kepala = terkuat(G, o => o.klan === k && o.desa === d)?.id ?? null;
+      if (!orang(G, ks.kepala)?.hidup || orang(G, ks.kepala).desa !== d) {
+        ks.kepala = terkuat(G, o => o.klan === k && o.desa === d)?.id ?? null;
+        if (k === pemain(G).klan && ks.kepala) G.kursi = { klan: k, ganti: ks.kepala }; // pemain boleh ikut memperebutkannya
+      }
       const perang = musuhPerang(G, d).length;
       ks.puas = jepit(ks.puas + bulat(G, -6, 5) + (pem?.klan === k ? 3 : 0) - perang * 1.5 + (ds.kas < 150 ? -2 : 0) + (ks.puas < 50 ? 1 : 0), 0, 100);
       const kep = orang(G, ks.kepala);
-      if (ks.puas < 12 && pem && kep && pem.klan !== k && peluang(G, 0.35)) {
+      if (ks.puas < 12 && pem && kep && kep.id !== G.pemain && pem.klan !== k && peluang(G, 0.35)) {
         ks.puas = 60;
         if (kuasa(kep) * (0.6 + acak(G) * 0.8) > kuasa(pem)) {
           ds.pemimpin = kep.id;

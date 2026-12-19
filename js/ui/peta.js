@@ -35,7 +35,7 @@ function rumah(x, y, w, n, atap, m, musim, hias = '') {
 }
 
 const TITIK = {
-  markas: [455, 196], balai: [262, 262], akademi: [652, 268], klinik: [226, 420], kedai: [668, 428], gang: [392, 402], gerbang: [652, 268], rumah: [338, 566], lapangan: [560, 566],
+  markas: [455, 196], balai: [262, 262], akademi: [652, 268], klinik: [226, 420], kedai: [668, 428], gang: [392, 402], gerbang: [652, 268], dewan: [652, 268], rumah: [338, 566], lapangan: [560, 566],
 };
 export const titikDesa = id => { const [x, y] = TITIK[id]; return [x / 9, y / 6.4]; };
 
@@ -66,7 +66,10 @@ function ciriDesa(desa, m, musim) {
   return t;
 }
 
-export function pemandangan(desa, musim) {
+// Balai Dewan: pilar merah, tangga batu, dan lambang besar di bawah atap. Menggantikan akademi di peta orang dewasa.
+const dewan = (x, y, warna, R) => `${R}<g fill="#b3263a">${[-58, -34, 26, 50].map(d => `<rect x="${x + d}" y="${y - 45}" width="9" height="45"/>`).join('')}</g><circle cx="${x}" cy="${y - 62}" r="15" fill="#fff"/><circle cx="${x}" cy="${y - 62}" r="9" fill="${warna}"/><path d="M${x - 36} ${y}h72l8 8h-88ZM${x - 46} ${y + 8}h92l8 8h-108Z" fill="#b9b4ac"/><path d="M${x - 46} ${y + 8}h92v3h-92Z" fill="#8f8a83"/>`;
+
+export function pemandangan(desa, musim, dewasa = false) {
   const liar = desa === 'lembah', m = liar ? { ...PALET[musim], tanah: LEMBAH[musim][0], tanah2: LEMBAH[musim][1] } : PALET[musim], g = desa + musim, atap = { kirimori: '#34566b', tetsugake: '#7a2f2c', kuroshio: '#2b3a63', lembah: '#4d4358' }[desa];
   const R = (id, w, n, hias) => rumah(TITIK[id][0], TITIK[id][1], w, n, atap, m, musim, hias);
   const awan = (x, y, w) => `<path d="M${x} ${y}h${w}a9 9 0 0 1 0 18h-${w * 0.3}a9 9 0 0 0 0 18h-${w * 0.45}a9 9 0 0 1 0-18h-${w * 0.25}a9 9 0 0 1 0-18Z" fill="#fff" opacity=".78"/>`;
@@ -81,7 +84,7 @@ export function pemandangan(desa, musim) {
   ${musim === 3 || liar ? '' : `<ellipse cx="820" cy="560" rx="120" ry="38" fill="#5d9cc0"/><path d="M770 556h40M820 570h50" stroke="#fff" stroke-width="3" opacity=".6"/>`}
   ${bulatan(150, 330, 1.1, m)}${bulatan(770, 330, 1.2, m)}${bulatan(356, 300, 0.7, m)}${bulatan(556, 292, 0.7, m)}
   ${R('markas', 130, liar ? 1 : 2, `<path d="M${mx - 96} 200V96M${mx + 96} 200V96" stroke="#3a2a2a" stroke-width="5"/><path d="M${mx - 94} 98q16 8 30 0v52q-14 8-30 0ZM${mx + 98} 98q16 8 30 0v52q-14 8-30 0Z" fill="${DESA[desa].warna}"/><circle cx="${mx - 79}" cy="126" r="8" fill="#fff"/><circle cx="${mx + 113}" cy="126" r="8" fill="#fff"/>`)}
-  ${R('balai', 84, liar ? 2 : 3)}${liar ? gerbang(...TITIK.gerbang) : R('akademi', 124, 2)}
+  ${R('balai', 84, liar ? 2 : 3)}${liar ? gerbang(...TITIK.gerbang) : dewasa ? dewan(...TITIK.dewan, DESA[desa].warna, R('dewan', 124, 2)) : R('akademi', 124, 2)}
   ${bulatan(96, 440, 1.3, m)}${R('klinik', 96, 1, `<rect x="${cx - 60}" y="${cy - 60}" width="20" height="46" fill="#fff"/><path d="M${cx - 50} ${cy - 50}q8 10 0 26q-8-16 0-26Z" fill="#3d8f5e"/>`)}
   ${R('kedai', 100, 1, `<path d="M${kx - 26} ${ky - 34}h52v16h-12v-6h-2v6h-11v-6h-2v6h-11v-6h-2v6h-12Z" fill="#c8243f"/><ellipse cx="${kx - 58}" cy="${ky - 22}" rx="9" ry="12" fill="#e2503f"/><ellipse cx="${kx + 58}" cy="${ky - 22}" rx="9" ry="12" fill="#e2503f"/><path d="M${kx - 58} ${ky - 34}v-8M${kx + 58} ${ky - 34}v-8" stroke="#3a2a2a" stroke-width="2"/>`)}
   ${liar ? '' : gang(...TITIK.gang, musim)}

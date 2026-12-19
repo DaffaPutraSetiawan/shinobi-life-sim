@@ -62,8 +62,11 @@ Simpanan v0.1 tetap bisa dimuat.
 - **Misi bertahap:** misi Rank B ke atas dan ujian berjalan dalam tiga babak dengan meter Situasi, tujuan tambahan, jurus sekali per misi, dan pilihan mundur. Rekan regu punya peran dan bisa diserahi satu babak. Ceritanya ada di `js/data/babak.js`.
 - **Duel** sampai 5 ronde (Serang, Bertahan, Tipu, satu kali Jurus) untuk latihan akademi, pertandingan antar-desa, musuh dendam, pemburu bayaran, dan misi "Duel melawan jenderal". Pilihan event bisa memicu duel dengan `duel: 'latih' | 'turnamen' | 'dendam' | 'pemburu'` sebagai pengganti `cek`.
 
+**Baru di v0.4 tahap 1:** Balai Dewan (mulai Chunin), meter dukungan, jabatan Kepala Klan lewat pemungutan suara, duel kehormatan, atau kursi kosong, satu keputusan gratis per musim, penantang, dan 6 kartu event politik. Jabatan tidak diwariskan. Logikanya ada di `js/mesin/politik.js`.
+
 **Berikutnya:**
 
-1. v0.4: politik, jadi Kepala Klan, Okashira, atau Ketua Sindikat
-2. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
-3. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.4 tahap 2: jadi Okashira lewat pemilihan, pajak, diplomasi, perang
+2. v0.4 tahap 3: Ketua Sindikat, mata-mata, kabar palsu
+3. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
+4. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
