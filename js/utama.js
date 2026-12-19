@@ -9,7 +9,7 @@ import { bukaEvent, jawabEvent } from './mesin/event.js';
 import { militer } from './mesin/dunia.js';
 import { simpan, muat, hapus, keTeks, dariTeks } from './mesin/simpan.js';
 import { potret } from './ui/potret.js';
-import { pemandangan, petaDunia, titikDesa, titikDunia, tengahGaris, GARIS, WARNA_MUSIM } from './ui/peta.js';
+import { pemandangan, petaDunia, titikDesa, titikDunia, tengahGaris, GARIS, WARNA_MUSIM, WARNA_LANGIT, WARNA_LAUT } from './ui/peta.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), pop = $('#pop');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -26,7 +26,7 @@ function layarAwal() {
   const k = klanDari(baru.klan), bonus = Object.entries(k.bonus).map(([a, n]) => `${ATRIBUT[a].nama} ${n > 0 ? '+' : ''}${n}`).join(', ');
   const chip = (nm, v, t) => `<label><input type="radio" name="${nm}" value="${v}" ${String(baru[nm] ?? '') === v ? 'checked' : ''}><span>${t}</span></label>`;
   const gulir = $('.awal form')?.scrollTop || 0;
-  app.innerHTML = `<main class="awal"><div class="peta"><div class="panggung">${pemandangan(baru.desa, 0)}</div><header><h1>Shinobi Life Sim</h1><p>Jalani satu hidup dari akademi sampai senja, di dunia yang terus bergerak tanpa menunggumu.</p></header></div>
+  app.innerHTML = `<main class="awal"><div class="peta" style="background:${WARNA_LANGIT[0]}"><div class="panggung">${pemandangan(baru.desa, 0)}</div><header><h1>Shinobi Life Sim</h1><p>Jalani satu hidup dari akademi sampai senja, di dunia yang terus bergerak tanpa menunggumu.</p></header></div>
   <form id="buat"><div class="identitas">${potret({ rupa: baru.rupa, umur: 9, jk: baru.jk, klan: baru.klan, stress: 0, rep: 0, pangkat: 0, sifat: [], nama: 'calon murid' })}<label for="nama">Nama<input class="teks" id="nama" maxlength="18" autocomplete="off" value="${esc(baru.nama)}" placeholder="Misalnya Raiden"></label></div>
   <fieldset class="chip"><legend>Jenis kelamin</legend>${chip('jk', 'L', 'Laki-laki')}${chip('jk', 'P', 'Perempuan')}<button type="button" class="kedua" data-a="wajah">Ganti wajah</button></fieldset>
   <fieldset class="chip"><legend>Desa asal</legend>${DESA_UTAMA.map(d => chip('desa', d, DESA[d].nama)).join('')}</fieldset><p class="redup">${DESA[baru.desa].arti}. ${DESA[baru.desa].ket} ${DESA[baru.desa].konflik}</p>
@@ -75,7 +75,7 @@ function gambar() {
   let terakhir = '';
   const jurnal = G.jurnal.slice(0, 40).map(j => { const h = j.w !== terakhir ? `<h3>${j.w}</h3>` : ''; terakhir = j.w; return `<li class="${j.jenis}">${h}${esc(j.teks)}</li>`; }).join('');
   app.innerHTML = `<main class="main"><header class="atas"><h1><i></i>${waktu(G)}</h1><span><b>${angka(p.ryo)}</b> ${ISTILAH.uang}</span><span class="status ${st}">${NAMA_STATUS[st]}</span><button data-a="menu">Menu</button></header>
-  <section class="peta" aria-label="Peta"><div class="panggung">${peta}</div><div class="mode"><button data-a="mode:desa" aria-pressed="${mode === 'desa'}">${DESA[p.desa].nama}</button><button data-a="mode:dunia" aria-pressed="${mode === 'dunia'}">Dunia</button></div></section>
+  <section class="peta" aria-label="Peta" style="background:${mode === 'desa' ? WARNA_LANGIT[G.musim] : WARNA_LAUT}"><div class="panggung">${peta}</div><div class="mode"><button data-a="mode:desa" aria-pressed="${mode === 'desa'}">${DESA[p.desa].nama}</button><button data-a="mode:dunia" aria-pressed="${mode === 'dunia'}">Dunia</button></div></section>
   <section class="orang" aria-label="Karaktermu"><div class="diri">${muka(p)}<div><h2>${esc(p.nama)}</h2><p>${namaKlan(p)}</p><p>${namaPangkat(p)}, ${umurBulat(p)} tahun${G.generasi > 1 ? `, generasi ke-${G.generasi}` : ''}</p></div></div>
   <div class="batang">${bar('Vitalitas', p.vit, p.vitMaks, p.vit < 30 ? 'bahaya' : '', 100 - p.vitMaks)}${bar('Stress', p.stress, 0, p.stress > 70 ? 'bahaya' : '')}<div class="bar"><span>Reputasi</span><span>${p.rep > 20 ? 'Terhormat' : p.rep < -20 ? 'Ditakuti' : 'Belum dikenal'}</span><em>${p.rep > 0 ? '+' : ''}${Math.round(p.rep)}</em></div></div>
   <div class="atribut">${ATR.map(a => `<div><b>${Math.floor(p.atr[a])}</b>${ATRIBUT[a].nama}</div>`).join('')}</div>

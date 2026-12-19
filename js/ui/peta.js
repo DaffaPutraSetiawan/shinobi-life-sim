@@ -7,6 +7,7 @@ const PALET = [
   { langit: ['#d5835e', '#fae0ad'], jauh: '#c79d8b', tengah: '#a8834e', tanah: '#d3b262', tanah2: '#bd994b', daun: ['#dd5f31', '#e89c36'], jalan: '#f1ddb0', gugur: '#dd5f31', surya: '#d93a2f' },
   { langit: ['#7f9cbd', '#e8eff5'], jauh: '#b3c4d4', tengah: '#8ea6b4', tanah: '#edf2f5', tanah2: '#d7e1e8', daun: ['#f4f8fa', '#cfdce4'], jalan: '#cdd7dd', gugur: '#ffffff', surya: '#fff' },
 ];
+export const WARNA_LANGIT = PALET.map(m => m.langit[0]), WARNA_LAUT = '#2b6296';
 export const WARNA_MUSIM = ['#d9658a', '#2f8a56', '#cf5a2a', '#4f7ea8'];
 
 const bulatan = (x, y, s, m) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 0Q-2-18-6-34M0 0Q0-20 10-36" stroke="#4a3530" stroke-width="6" fill="none"/><path d="M-34-40C-44-58-26-72-14-66C-10-84 18-84 22-66C40-68 44-46 30-38C20-28-22-28-34-40Z" fill="${m.daun[1]}"/><path d="M-30-46C-36-60-20-70-10-64C-6-78 14-78 16-64C26-64 30-54 22-50C8-42-18-40-30-46Z" fill="${m.daun[0]}"/></g>`;

@@ -24,7 +24,8 @@ button:disabled { cursor: not-allowed; }
 
 /* ---------- Peta ---------- */
 .peta { position: relative; overflow: hidden; container-type: size; background: #7fb0c6; }
-.panggung { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100cqw, 140.63cqh); height: max(100cqh, 71.11cqw); }
+/* Lebar peta dibatasi 155% layar supaya semua bangunan tetap terlihat; sisa di atas diisi warna langit. */
+.panggung { --w: max(100cqw, min(140.63cqh, 155cqw)); position: absolute; left: 50%; bottom: min(0px, (100cqh - var(--w) * .7111) / 2); translate: -50% 0; width: var(--w); height: calc(var(--w) * .7111); }
 .panggung > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .jatuh ellipse { animation: jatuh 16s linear infinite; }
 @keyframes jatuh { from { transform: translate(40px, -640px) rotate(0); } to { transform: translate(-60px, 640px) rotate(50deg); } }
