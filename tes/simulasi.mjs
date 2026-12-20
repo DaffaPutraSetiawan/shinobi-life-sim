@@ -9,15 +9,17 @@ import { jalankanGelap, bersihkanJejak, peluangGelap, targetAda, bisaGelap } fro
 import { kabur, yangIkut, peluangAmpun, tebusan } from '../js/mesin/buron.js';
 import { berangkat, lihatBabak, jawabBabak, bertahap, beratMisi } from '../js/mesin/babak.js';
 import { jawabDuel, jurusDuel, yakin, MAKS_RONDE } from '../js/mesin/duel.js';
-import { GERAK } from '../js/data/duel.js';
+import { GERAK, JENIS } from '../js/data/duel.js';
 import * as P from '../js/mesin/politik.js';
 import * as O from '../js/mesin/okashira.js';
+import * as S from '../js/mesin/sindikat.js';
+import * as M from '../js/mesin/mata.js';
 import { keTeks, dariTeks } from '../js/mesin/simpan.js';
 import { KLAN, DESA_UTAMA } from '../js/data/dunia.js';
 
 const N = +process.argv[2] || 300;
 const acakJs = n => Math.floor(Math.random() * n);
-const stat = { gen: [], umur: [], pop: [], perang: 0, musim: 0, jonin: 0, chunin: 0, menikah: 0, gameOver: 0, sebab: {}, umurJonin: [], event: {}, tingkat: {}, kudeta: 0, sindikat: 0, puncak: {}, gelap: 0, gelapRyo: 0, ganda: [], bersih: [], ampun: [], buron: [], musimBuron: 0, nilai: [], warisanBuron: 0, ulang: [], ulangBuron: [], sering: {}, tahap: {}, duel: {}, jenisDuel: {}, politik: { tantang: 0, naik: 0, turun: 0, musim: 0, umur: [] }, oka: { mosi: 0, naik: 0, warga: 0, turun: 0, musim: 0, umur: [] } };
+const stat = { gen: [], umur: [], pop: [], perang: 0, musim: 0, jonin: 0, chunin: 0, menikah: 0, gameOver: 0, sebab: {}, umurJonin: [], event: {}, tingkat: {}, kudeta: 0, sindikat: 0, puncak: {}, gelap: 0, gelapRyo: 0, ganda: [], bersih: [], ampun: [], buron: [], musimBuron: 0, nilai: [], warisanBuron: 0, ulang: [], ulangBuron: [], sering: {}, tahap: {}, duel: {}, jenisDuel: {}, politik: { tantang: 0, naik: 0, turun: 0, musim: 0, umur: [] }, geng: { tantang: 0, naik: 0, turun: 0, musim: 0 }, mata: {}, oka: { mosi: 0, naik: 0, warga: 0, turun: 0, musim: 0, umur: [] } };
 
 // Bot duel: yang cermat mengikuti petunjuk dan memakai jurus, yang asal memilih acak.
 function mainDuel(G) {
@@ -29,7 +31,7 @@ function mainDuel(G) {
     h = G.asal ? jawabDuel(G, Object.keys(GERAK)[acakJs(3)]) : j && j.persen > 55 ? jawabDuel(G, 'jurus', j.id) : jawabDuel(G, balas);
     assert(!h.galat, h.galat); assert(++n <= MAKS_RONDE);
   }
-  if (!['dendam', 'pemburu', 'jenderal'].includes(jenis)) assert(!G.gugur, 'duel bersahabat tidak boleh membunuh');
+  if (!JENIS[jenis].mati) assert(!G.gugur, 'duel bersahabat tidak boleh membunuh');
   const k = `${G.asal ? 'asal  ' : 'cermat'} ${beda > 8 ? 'unggul  ' : beda > -8 ? 'seimbang' : 'kalah   '}`, t = h.tingkat || '?';
   const o = ((stat.duel[k] ??= { n: 0, menang: 0, ronde: 0, mati: 0 })); o.n++; o.ronde += n; if (/Menang|Sukses/.test(t)) o.menang++; if (G.gugur) o.mati++;
   stat.jenisDuel[jenis] = (stat.jenisDuel[jenis] || 0) + 1;
@@ -72,8 +74,14 @@ function satuAksi(G) {
   const p = pemain(G);
   let h;
   if (fase(p) === 'akademi') h = A.latih(G, ATR[acakJs(5)]);
-  else if (p.buron && p.ryo >= tebusan(p) && peluangAmpun(G) > 35 && G.hitung - p.buron.tolak >= 4) { h = A.ajukanAmpun(G); stat.ampun.push(p.buron ? 0 : 1); }
-  else if (p.buron && p.buron.nilai > 600 && Math.random() < 0.4) h = A.pindahSembunyi(G);
+  else if (p.buron && !G.bosLembah && p.ryo >= tebusan(p) && peluangAmpun(G) > 35 && G.hitung - p.buron.tolak >= 4) { h = A.ajukanAmpun(G); stat.ampun.push(p.buron ? 0 : 1); }
+  else if (p.buron && G.politikus !== undefined && G.bosLembah && !S.isKetua(G) && p.buron.nilai >= S.SYARAT_KETUA && !S.tungguKetua(G) && p.vit > 60 && S.ketuaLembah(G)) { h = S.tantangKetua(G); assert(h.mulai, h.galat); stat.geng.tantang++; return; }
+  else if (M.jabatan(G) && Math.random() < 0.2 && M.kas(G) > 200) {
+    const s = M.sasaran(G).filter(d => !G.mata?.[d]), ada = Object.keys(G.mata || {}), adu = M.pasanganAdu(G)[0];
+    h = s.length && Math.random() < 0.6 ? M.tanam(G, s[0]) : ada.length && Math.random() < 0.5 ? M.uji(G, ada[0]) : adu ? M.aduDomba(G, ...adu) : A.istirahat(G);
+    assert(!h.galat, h.galat); const j = h.judul.startsWith('Mata di') ? 'tanam' : h.judul; stat.mata[j] = (stat.mata[j] || 0) + 1;
+  }
+  else if (p.buron && p.buron.nilai > (G.bosLembah ? 1100 : 600) && Math.random() < 0.4) h = A.pindahSembunyi(G);
   else if (p.vit < 45 && p.ryo >= A.biayaKlinik(p)) h = A.berobat(G);
   else if (p.vit < 35 || p.stress > 68) h = A.istirahat(G);
   else if (G.ganda && bisaGelap(p) && Math.random() < 0.45) {
@@ -107,7 +115,7 @@ const mulai = performance.now();
 for (let i = 0; i < N; i++) {
   const klan = [...Object.keys(KLAN), null][i % 10], desa = klan ? KLAN[klan].desa : DESA_UTAMA[i % 3];
   const G = duniaBaru({ nama: 'Uji', jk: i % 2 ? 'L' : 'P', desa, klan, bakat: [null, 'chakra', 'jenius'][i % 3], benih: 1000 + i });
-  G.ganda = i % 2 === 1; G.ceroboh = i % 4 === 3; G.berani = i % 3 === 1; G.asal = i % 3 === 2; G.politikus = i % 2 === 0;
+  G.ganda = i % 2 === 1; G.ceroboh = i % 4 === 3; G.berani = i % 3 === 1; G.asal = i % 3 === 2; G.politikus = i % 2 === 0; G.bosLembah = i % 4 === 1;
   let jagaJ = false;
   for (let t = 0; t < 600 && !G.tamat; t++) {
     while (!G.gugur && A.sisaAksi(G) > 0) { satuAksi(G); if (!G.gugur) layaniEvent(G); }
@@ -121,6 +129,9 @@ for (let i = 0; i < N; i++) {
       if (!jagaJ && p.pangkat === 3) { jagaJ = true; stat.umurJonin.push(p.umur); }
     }
     stat.musim++;
+    { const p = pemain(G), k = S.isKetua(G); if (k && !p.pernahKetua) { p.pernahKetua = true; stat.geng.naik++; } if (k) stat.geng.musim++; if (p.sedangKetua && !k && !G.gugur) stat.geng.turun++; p.sedangKetua = k;
+      if (!k && !G.gugur) assert(G.geng?.ketua !== p.id); for (const d of Object.keys(G.mata || {})) { assert(G.mata[d].mutu > 0); if (G.mata[d].ganda) stat.mata.musimGanda = (stat.mata.musimGanda || 0) + 1; }
+      if (k && !G.gugur && S.bisaMemimpin(G)) { const opsi = [...S.KEPUTUSAN_GENG.map(x => [x, null]), ...S.KEPUTUSAN_DESA.flatMap(x => DESA_UTAMA.map(d => [x, d]))].filter(([x, d]) => !S.kunciGeng(G, x, d)), [x, d] = (S.geng(G).setia < 45 && opsi.find(([q]) => q.id === 'bagi')) || opsi[acakJs(opsi.length)], h = S.pimpin(G, x.id, d); assert(!h.galat && !/undefined|NaN/.test(JSON.stringify(h)), JSON.stringify(h)); stat.geng[x.id] = (stat.geng[x.id] || 0) + 1; } }
     { const p = pemain(G), o = O.okashira(G); assert(!o || !P.kepalaKlan(G), 'tidak boleh merangkap'); if (o && !p.pernahOka) { p.pernahOka = true; stat.oka.naik++; stat.oka.umur.push(p.umur); if (!p.klan) stat.oka.warga++; } if (o) stat.oka.musim++; if (p.sedangOka && !o && !G.gugur) stat.oka.turun++; p.sedangOka = o;
       if (o && !G.gugur && O.bisaMemerintah(G)) { const opsi = [...O.DALAM.map(k => [k, null]), ...O.LUAR.flatMap(k => DESA_UTAMA.filter(d => d !== p.desa).map(d => [k, d]))].filter(([k, d]) => !O.kunciPerintah(G, k, d) && (k.id !== 'perang' || Math.random() < 0.15)); assert(opsi.every(([k, d]) => typeof O.ketKeputusan(G, k, d) === 'string')); const cari = id => opsi.find(([k]) => k.id === id);
         const [k, d] = (!G.asal && O.rataPuas(G) < 40 && cari('klan')) || (!G.asal && p.dukungan < 45 && cari('rakyat')) || opsi[acakJs(opsi.length)]; const h = O.perintahkan(G, k.id, d); assert(!h.galat && !/undefined|NaN/.test(JSON.stringify(h)), JSON.stringify(h)); stat.oka[k.id] = (stat.oka[k.id] || 0) + 1; } }
@@ -195,5 +206,6 @@ for (const [k, o] of Object.entries(stat.duel).sort()) console.log('Duel', k, St
 console.log('Jenis duel', JSON.stringify(stat.jenisDuel));
 { const { umur, ...x } = stat.politik; console.log(`Politik: naik jadi kepala klan rata-rata umur ${rata(umur)}`, JSON.stringify(x)); }
 { const { umur, ...x } = stat.oka; console.log(`Okashira: naik rata-rata umur ${umur.length ? rata(umur) : '-'}`, JSON.stringify(x)); }
+console.log('Sindikat:', JSON.stringify(stat.geng)); console.log('Mata-mata:', JSON.stringify(stat.mata));
 console.log('Hasil misi', stat.tingkat); console.log('Sebab wafat', stat.sebab); console.log('Event', stat.event);
 console.log('Semua pemeriksaan lolos.');

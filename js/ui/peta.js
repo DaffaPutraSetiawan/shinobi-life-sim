@@ -35,7 +35,7 @@ function rumah(x, y, w, n, atap, m, musim, hias = '') {
 }
 
 const TITIK = {
-  markas: [455, 196], balai: [262, 262], akademi: [652, 268], klinik: [226, 420], kedai: [668, 428], gang: [392, 402], gerbang: [652, 268], dewan: [652, 268], rumah: [338, 566], lapangan: [560, 566],
+  markas: [455, 196], balai: [262, 262], akademi: [652, 268], klinik: [226, 420], kedai: [668, 428], gang: [392, 402], sindikat: [392, 402], gerbang: [652, 268], dewan: [652, 268], rumah: [338, 566], lapangan: [560, 566],
 };
 export const titikDesa = id => { const [x, y] = TITIK[id]; return [x / 9, y / 6.4]; };
 
@@ -44,6 +44,9 @@ function gang(x, y, musim) {
   const gubuk = (dx, w, h, a) => `<rect x="${x + dx}" y="${y - h}" width="${w}" height="${h}" fill="#4b4258"/><path d="M${x + dx} ${y - h * 0.66}h${w}M${x + dx} ${y - h * 0.33}h${w}" stroke="#332c40" stroke-width="3"/><path d="M${x + dx - 9} ${y - h + 4}L${x + dx + w * a} ${y - h - 22}L${x + dx + w + 9} ${y - h + 4}Z" fill="#2a2438"/>${musim === 3 ? `<path d="M${x + dx + w * a - 20} ${y - h - 9}L${x + dx + w * a} ${y - h - 23}L${x + dx + w * a + 18} ${y - h - 9}Q${x + dx + w * a} ${y - h - 13} ${x + dx + w * a - 20} ${y - h - 9}Z" fill="#fff"/>` : ''}`;
   return `<ellipse cx="${x + 4}" cy="${y + 2}" rx="52" ry="8" fill="#14243a" opacity=".22"/><rect x="${x - 10}" y="${y - 40}" width="22" height="40" fill="#15111f"/>${gubuk(-46, 36, 38, 0.45)}${gubuk(12, 32, 46, 0.55)}<path d="M${x - 10} ${y - 36}h22" stroke="#5a3b2e" stroke-width="3"/><circle cx="${x + 1}" cy="${y - 24}" r="13" fill="#b58be0" opacity=".3"/><ellipse cx="${x + 1}" cy="${y - 25}" rx="6" ry="8" fill="#b58be0"/><path d="M${x + 30} ${y}v-13h15v13Z" fill="#7a5540"/>`;
 }
+
+// Markas Sindikat: rumah gelap dengan dua panji merah tua, lambang topeng, dan obor yang menyala siang malam.
+const sindikat = (x, y, R) => `${R}<path d="M${x - 62} ${y}V${y - 92}M${x + 62} ${y}V${y - 92}" stroke="#2a2230" stroke-width="5"/><path d="M${x - 60} ${y - 90}h24v44l-12 9l-12-9ZM${x + 36} ${y - 90}h24v44l-12 9l-12-9Z" fill="#8d1f33"/><g fill="#f4ead6"><circle cx="${x - 48}" cy="${y - 66}" r="7"/><circle cx="${x + 48}" cy="${y - 66}" r="7"/></g><path d="M${x - 52} ${y - 67}h8M${x + 44} ${y - 67}h8" stroke="#2a2230" stroke-width="2.5"/>${[-24, 24].map(d => `<path d="M${x + d} ${y + 4}v-16" stroke="#3a2a2a" stroke-width="4"/><circle cx="${x + d}" cy="${y - 16}" r="10" fill="#ffb347" opacity=".35"/><path d="M${x + d} ${y - 28}q8 8 0 17q-8-9 0-17Z" fill="#ff8a2b"/>`).join('')}`;
 
 // Reruntuhan: ngarai di kiri-kanan, tembok kastil runtuh, dan patung tanpa kepala.
 function reruntuhan(salju) {
@@ -87,7 +90,7 @@ export function pemandangan(desa, musim, dewasa = false) {
   ${R('balai', 84, liar ? 2 : 3)}${liar ? gerbang(...TITIK.gerbang) : dewasa ? dewan(...TITIK.dewan, DESA[desa].warna, R('dewan', 124, 2)) : R('akademi', 124, 2)}
   ${bulatan(96, 440, 1.3, m)}${R('klinik', 96, 1, `<rect x="${cx - 60}" y="${cy - 60}" width="20" height="46" fill="#fff"/><path d="M${cx - 50} ${cy - 50}q8 10 0 26q-8-16 0-26Z" fill="#3d8f5e"/>`)}
   ${R('kedai', 100, 1, `<path d="M${kx - 26} ${ky - 34}h52v16h-12v-6h-2v6h-11v-6h-2v6h-11v-6h-2v6h-12Z" fill="#c8243f"/><ellipse cx="${kx - 58}" cy="${ky - 22}" rx="9" ry="12" fill="#e2503f"/><ellipse cx="${kx + 58}" cy="${ky - 22}" rx="9" ry="12" fill="#e2503f"/><path d="M${kx - 58} ${ky - 34}v-8M${kx + 58} ${ky - 34}v-8" stroke="#3a2a2a" stroke-width="2"/>`)}
-  ${liar ? '' : gang(...TITIK.gang, musim)}
+  ${liar ? sindikat(...TITIK.sindikat, rumah(...TITIK.sindikat, 84, 2, '#33283f', m, musim)) : gang(...TITIK.gang, musim)}
   ${bulatan(806, 470, 1.2, m)}${R('rumah', 104, 1)}${bulatan(236, 590, 1.2, m)}
   <ellipse cx="${lx}" cy="${ly}" rx="84" ry="26" fill="${m.jalan}"/><g stroke="#5a3b2e" stroke-width="9" stroke-linecap="round"><path d="M${lx - 36} ${ly}v-52M${lx - 54} ${ly - 36}h36M${lx + 34} ${ly + 4}v-52M${lx + 16} ${ly - 32}h36"/></g><circle cx="${lx - 36}" cy="${ly - 58}" r="11" fill="#e8d2a2"/><circle cx="${lx + 34}" cy="${ly - 54}" r="11" fill="#e8d2a2"/>
   ${desa === 'kirimori' ? cemara(30, 650, 2, '#1f5344', musim === 3) + cemara(880, 660, 2.2, '#1f5344', musim === 3) : bulatan(26, 650, 2.1, m) + bulatan(884, 660, 2.2, m)}

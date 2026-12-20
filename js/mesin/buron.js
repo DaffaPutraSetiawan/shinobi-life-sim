@@ -5,6 +5,7 @@ import { orang, pemain, rel, catat, musuhPerang } from './keadaan.js';
 import { bentukRegu, segarkanPapan } from './dunia.js';
 import { turunOkashira } from './okashira.js';
 import { turunKepala } from './politik.js';
+import { turunKetua, isKetua } from './sindikat.js';
 
 export const TRUST_IKUT = 70, TRUST_REKAN = 80;
 const anakIkut = (G, p) => p.anak.map(i => orang(G, i)).filter(o => o?.hidup && o.umur < 18);
@@ -60,7 +61,7 @@ export function buronMusiman(G) {
   const penjual = G.regu.map(i => orang(G, i)).find(o => rel(p, o.id).trust < 22 && peluang(G, 0.08));
   if (penjual) catat(G, `${penjual.nama} menjual tempat persembunyianmu.`, 'duka');
   const jeda = G.hitung - (G.terakhir.pemburu_bayaran ?? -99);
-  if (penjual || (jeda >= 5 && peluang(G, jepit(0.05 + p.buron.nilai / 2200, 0, 0.45)))) G.antre.push({ id: 'pemburu_bayaran', ctx: {} });
+  if (penjual || (jeda >= 5 && peluang(G, jepit(0.05 + p.buron.nilai / 2200, 0, 0.45) * (isKetua(G) ? 0.45 : 1)))) G.antre.push({ id: 'pemburu_bayaran', ctx: {} });
 }
 
 export const kuatSembunyi = p => Math.round(12 + p.atr.intrik / 4 + p.buron.nilai * 0.06);
@@ -69,7 +70,7 @@ export const kuatSembunyi = p => Math.round(12 + p.atr.intrik / 4 + p.buron.nila
 export const JEDA_AMPUN = 4;
 export function faktorAmpun(G) {
   const p = pemain(G), b = p.buron, perang = musuhPerang(G, b.asal);
-  const intel = perang.find(d => G.intel[d]?.akurat && G.hitung - G.intel[d].kapan < 4);
+  const intel = perang.find(d => (G.intel[d]?.akurat || G.intel[d]?.sumber === 'mata') && G.hitung - G.intel[d].kapan < 4);
   return [
     { nama: 'Karisma', nilai: Math.round(p.atr.karisma * 0.4), ada: true },
     { nama: 'Waktu yang sudah berlalu', nilai: Math.min(20, Math.floor((G.hitung - b.sejak) / 4) * 2), ada: true },
@@ -82,7 +83,7 @@ export const peluangAmpun = G => jepit(5 + faktorAmpun(G).reduce((s, f) => s + (
 export const tebusan = p => p.buron.nilai;
 
 // Status buronan tidak diwariskan: pewaris dan keluarganya pulang ke desa asal sebagai warga biasa.
-const EVENT_BURON = ['pemburu_bayaran', 'kabar_rumah', 'pelarian', 'poster', 'api_unggun'];
+const EVENT_BURON = ['pemburu_bayaran', 'kabar_rumah', 'pelarian', 'poster', 'api_unggun', 'tantang_ketua', 'pengkhianat', 'serbuan', 'upeti', 'anak_baru'];
 export function pulangkanPewaris(G, p, asal) {
   const saudara = p.ortu.flatMap(i => [orang(G, i), ...(orang(G, i)?.anak || []).map(a => orang(G, a))]);
   for (const o of [p, orang(G, p.pasangan), ...p.anak.map(i => orang(G, i)), ...saudara]) if (o?.hidup && o.desa === 'lembah') o.desa = asal;
@@ -92,11 +93,12 @@ export function pulangkanPewaris(G, p, asal) {
 
 export function pulang(G) {
   const p = pemain(G), asal = p.buron.asal, u = [];
+  turunKetua(G, 'Kamu meninggalkan sindikat dan berjalan pulang.');
   for (const o of [orang(G, p.pasangan), ...p.anak.map(i => orang(G, i))]) if (o?.hidup && o.desa === 'lembah') o.desa = asal;
   p.desa = asal; p.buron = null; p.curiga = 25; p.tandaCuriga = [];
   if (p.pangkat > 1) { p.pangkat--; }
   p.rep = jepit(p.rep + 15, -100, 100);
-  G.antre = G.antre.filter(a => !['pemburu_bayaran', 'kabar_rumah'].includes(a.id));
+  G.antre = G.antre.filter(a => !EVENT_BURON.includes(a.id));
   G.regu = []; G.calon = [];
   bentukRegu(G); segarkanPapan(G);
   catat(G, `${DESA[asal].nama} mengampunimu. Kamu pulang dengan pangkat yang diturunkan dan banyak mata yang mengawasi.`, 'pribadi');

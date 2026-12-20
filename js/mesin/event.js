@@ -7,6 +7,8 @@ import { kuasa, orang, pemain, hidup, punya, fase, musuhPerang, ubahRel, rel, ni
 import { matikan, militer, segarkanPapan } from './dunia.js';
 import { mulaiDuel, pesaing, beratDuel, LUKA_MATI } from './duel.js';
 import { JENIS } from '../data/duel.js';
+import { terapkanSindikat, isKetua, ketuaLembah, penantangKetua } from './sindikat.js';
+import { terapkanMata, jabatan } from './mata.js';
 import { terapkanOkashira, peluangPemilu, okashira, turunOkashira } from './okashira.js';
 import { terapkanPolitik, peluangSuara, kepalaKlan, turunKepala } from './politik.js';
 import { kabur, ringkasIkut, tambahBuruan, kuatPemburu } from './buron.js';
@@ -30,6 +32,8 @@ const PEMILIH = {
   tertinggal: (G, p) => { const s = orang(G, p.pasangan); return p.buron ? (s?.desa === p.buron.asal ? [s] : p.anak.map(i => orang(G, i)).filter(o => o?.hidup && o.desa === p.buron.asal)) : []; },
   dendam: (G, p) => p.dendam.map(d => orang(G, d.id)).filter(o => o?.hidup),
   pesaing: G => pesaing(G),
+  ketua: G => [ketuaLembah(G)].filter(o => o?.hidup && o.id !== G.pemain),
+  penantangKetua: G => penantangKetua(G),
   okashira: (G, p) => [orang(G, G.desa[p.desa]?.pemimpin)].filter(o => o?.hidup && o.id !== p.id),
   kepala: (G, p) => [orang(G, p.klan && G.klan[p.klan].kepala)].filter(o => o?.hidup && o.id !== p.id),
   penantang: (G, p) => hidup(G).filter(o => p.klan && o.klan === p.klan && o.desa === p.desa && o.id !== p.id && o.umur >= 20 && o.pangkat >= 2 && o.id !== p.pasangan && !p.anak.includes(o.id)).sort((a, b) => kuasa(b) - kuasa(a)).slice(0, 2),
@@ -56,6 +60,8 @@ function cekSyarat(G, e) {
   if (s.punyaDendam && !PEMILIH.dendam(G, p).length) return false;
   if (s.kepala && !kepalaKlan(G)) return false;
   if (s.okashira && !okashira(G)) return false;
+  if (s.ketua && !isKetua(G)) return false;
+  if (s.jabatan && !s.jabatan.includes(jabatan(G))) return false;
   if (s.keluargaJauh && !PEMILIH.tertinggal(G, p).length) return false;
   if (s.diburu && !PEMILIH.pemburu(G, p).length) return false;
   if (!bebasJeda(G, e)) return false;
@@ -134,6 +140,13 @@ function ringkas(x) {
   if (d.rep) r.push(`Reputasi ${tanda(d.rep)}`);
   if (d.curiga) r.push(`Kecurigaan ${tanda(d.curiga)}`);
   if (d.kasDesa) r.push(`Kas desa ${tanda(d.kasDesa)}`);
+  if (d.setia) r.push(`Kesetiaan ${tanda(d.setia)}`);
+  if (d.kasGeng) r.push(`Kas sindikat ${tanda(d.kasGeng)}`);
+  if (d.kasJabatan) r.push(`Kas jabatan ${tanda(d.kasJabatan)}`);
+  if (d.genting === 'serang') r.push('Perang langsung dimulai');
+  if (d.hubMusuh) r.push(`Hubungan ${d.hubMusuh > 0 ? 'membaik' : 'memburuk'}`);
+  if (d.genting === 'siaga') r.push('Kas desa -120');
+  if (d.lepasKetua) r.push('Jabatanmu lepas');
   if (d.lepasOkashira) r.push('Jabatanmu lepas');
   if (d.lepasKepala) r.push('Jabatanmu lepas');
   if (d.dukungan) r.push(`Dukungan ${tanda(d.dukungan)}`);
@@ -191,6 +204,8 @@ export function terapkan(G, d, c = {}) {
     else if (k === 'ryo' || k === 'jasa') { p[k] = Math.max(0, p[k] + n); u.push(`${LABEL[k]} ${tanda(n)}`); }
     else if (terapkanPolitik.kunci?.has(k)) u.push(...(terapkanPolitik(G, k, n) || []));
     else if (terapkanOkashira.kunci.has(k)) u.push(...(terapkanOkashira(G, k, n, t) || []));
+    else if (terapkanSindikat.kunci.has(k)) u.push(...(terapkanSindikat(G, k, n) || []));
+    else if (terapkanMata.kunci.has(k)) u.push(...(terapkanMata(G, k, n, c) || []));
     else if (k === 'lanjutan') G.antre.unshift({ id: n, ctx: { target: c.target, musuh: c.musuh, sebab: c.sebab } });
     else if (k === 'kabur') { u.push(...kabur(G)); G.antre.unshift({ id: 'pelarian', ctx: {} }); }
     else if (k === 'buruan') u.push(...tambahBuruan(G, n));

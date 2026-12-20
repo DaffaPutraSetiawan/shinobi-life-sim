@@ -9,6 +9,7 @@ export const GERAK = {
 export const JENIS = {
   latih:     { ket: 'Duel persahabatan. Kalah hanya berarti memar.', mati: false },
   turnamen:  { ket: 'Ada wasit dan penonton. Kalah berarti cedera ringan.', mati: false },
+  sindikat:  { ket: 'Duel ini bisa mematikan.', mati: true },
   kudeta:    { ket: 'Duel ini bisa mematikan.', mati: true },
   tahta:     { ket: 'Duel kehormatan di depan klan. Kalah berarti cedera dan kehilangan dukungan.', mati: false },
   dendam:    { ket: 'Duel ini bisa mematikan.', mati: true },

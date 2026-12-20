@@ -133,7 +133,7 @@ function diplomasi(G) {
   for (const d of DESA_UTAMA) G.desa[d].bonus = (G.desa[d].bonus || 0) * 0.9; // keuntungan dari intel curian memudar
   for (const d of DESA_UTAMA) G.desa[d].kas = Math.round(jepit(G.desa[d].kas + 25 + militer(G, d) / 8 - 22 + ((G.desa[d].pajak ?? 40) - 40) * 1.5, 0, 4000));
   if (!G.sindikat && G.bara >= 75) { G.sindikat = true; catat(G, 'Para buronan di Lembah Tanpa Nama bersatu menjadi sindikat. Jalanan semakin berbahaya.', 'perang'); }
-  if (G.sindikat && G.bara < 45) { G.sindikat = false; catat(G, 'Sindikat di Lembah Tanpa Nama pecah dan menghilang.', 'politik'); }
+  if (G.sindikat && G.bara < 45 && !(G.geng?.ketua === G.pemain && pemain(G).buron)) { G.sindikat = false; catat(G, 'Sindikat di Lembah Tanpa Nama pecah dan menghilang.', 'politik'); }
 }
 
 function intrikDesa(G) {

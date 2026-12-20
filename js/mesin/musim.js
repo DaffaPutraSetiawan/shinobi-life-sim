@@ -6,6 +6,8 @@ import { tickDunia, matikan, bentukRegu, segarkanPapan, bahayaTua, tambahDendam 
 import { undiEvent } from './event.js';
 import { politikMusiman } from './politik.js';
 import { okashiraMusiman } from './okashira.js';
+import { sindikatMusiman } from './sindikat.js';
+import { mataMusiman } from './mata.js';
 import { segarkanGelap, curigaMusiman } from './gelap.js';
 import { buronMusiman, pulangkanPewaris } from './buron.js';
 
@@ -50,6 +52,8 @@ export function musimBerikutnya(G) {
   segarkanPapan(G);
   politikMusiman(G);
   okashiraMusiman(G);
+  sindikatMusiman(G);
+  mataMusiman(G);
   curigaMusiman(G);
   buronMusiman(G);
   segarkanGelap(G);
@@ -96,6 +100,8 @@ export function lanjutPewaris(G, id) {
   for (const x of Object.values(G.desa)) if (x.pemimpin === lama.id) x.pemimpin = null;
   for (const x of Object.values(G.klan)) if (x.kepala === lama.id) x.kepala = null;
   for (const x of Object.values(G.klan)) x.simpati = 0;
+  if (G.geng?.ketua === lama.id) G.geng.ketua = null;
+  G.mata = {}; p.tantangKetua = null;
   p.janji = null; p.mosi = null; G.kursiDesa = null;
   p.dukungan = sudahKepala || sudahOkashira ? 50 : Math.round((orangTuaKepala ? 25 : 0) + (lama.dukungan || 0) * 0.2); p.tantang = null; p.keputusan = null; G.kursi = null;
   // Pewaris yang masih balita: dunia berjalan sampai ia cukup umur masuk akademi.

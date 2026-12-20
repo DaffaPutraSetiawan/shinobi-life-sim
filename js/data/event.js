@@ -333,6 +333,67 @@ export const EVENT = [
       { teks: 'Bacakan surat itu di depan dewan', dampak: { dukungan: 6, puasSemua: -3 }, hasil: 'Ruangan itu hening. Salah satu dari mereka memegang cangkirnya terlalu erat.' },
     ] },
 
+  // ---------- Sindikat ----------
+  { id: 'tantang_ketua', kat: 'Sindikat', judul: 'Orang yang paling ditakuti', target: 'ketua', syarat: { pemicu: 'sindikat' },
+    narasi: '{target} sedang makan malam sendirian di meja untuk dua belas orang. Ia menunjuk kursi di seberangnya dengan sumpit. "Aku sudah bertanya-tanya kapan kamu datang."',
+    pilihan: [
+      { teks: 'Tantang {target} untuk kursinya', duel: 'sindikat', sukses: { ketua: true, stress: 5 }, gagal: { vit: -50, stress: 12, buruan: -40 }, hasil: 'Dua belas kursi di meja itu terisi satu per satu. Tidak ada yang makan sebelum kamu.', hasilGagal: '{target} kembali ke makan malamnya. Supnya masih hangat.' },
+      { teks: 'Tawarkan setengah hasilmu untuk mundur', butuh: { karisma: 52 }, dampak: { ryo: -400, ketua: true }, hasil: '{target} menghitung uangnya, lalu melipat serbetnya. "Aku memang sudah tua," katanya.' },
+      { teks: 'Duduk dan makan bersama', dampak: { trust: 20, stress: -6 }, hasil: 'Ikannya enak. Percakapannya lebih enak lagi. Kalian berdua tahu ini hanya ditunda.' },
+    ] },
+  { id: 'pengkhianat', kat: 'Sindikat', judul: 'Pisau di balik jamuan', target: 'penantangKetua', syarat: { pemicu: 'sindikat' },
+    narasi: 'Tidak ada yang tertawa malam ini. {target} berdiri terakhir, dan semua orang menggeser kursinya sedikit menjauh darimu.',
+    pilihan: [
+      { teks: 'Hadapi {target} di depan semua orang', duel: 'sindikat', sukses: { setia: 28, rep: -4 }, gagal: { lepasKetua: true, vit: -50, stress: 12 }, hasil: 'Kursi-kursi itu bergeser kembali mendekat, dengan suara yang nyaris bersamaan.', hasilGagal: '{target} duduk di kursimu sebelum kamu menyentuh tanah.' },
+      { teks: 'Buka peti dan bagikan isinya', dampak: { kasGeng: -300, setia: 26 }, hasil: 'Kesetiaan ternyata punya berat, dan malam ini kamu yang menimbangnya.' },
+      { teks: 'Serahkan kursimu', dampak: { lepasKetua: true, stress: -14 }, hasil: 'Kamu keluar tanpa ada yang mengikuti. Di lembah ini, itu hadiah.' },
+    ] },
+  { id: 'serbuan', kat: 'Sindikat', judul: 'Obor di mulut lembah', syarat: { pemicu: 'sindikat' },
+    narasi: 'Seratus obor dari {musuh} bergerak menuruni tebing. Mereka membawa tali, jaring, dan daftar nama. Namamu ditulis paling besar.',
+    pilihan: [
+      { teks: 'Pimpin perlawanan', cek: { atribut: 'tempur', sulit: 64 }, sukses: { setia: 18, buruan: 60, rep: -6, vit: -12 }, gagal: { vit: -35, anggotaGugur: 2, setia: -10 }, hasil: 'Obor-obor itu naik kembali, jauh lebih sedikit dari saat turun.', hasilGagal: 'Kalian mundur sampai ke gua terdalam, menghitung siapa yang masih ada.' },
+      { teks: 'Pancing mereka ke ngarai buntu', cek: { atribut: 'intrik', sulit: 60 }, sukses: { setia: 14, stress: 6, intrik: 1 }, gagal: { anggotaGugur: 1, vit: -18, setia: -6 }, hasil: 'Mereka berputar sampai pagi, lalu pulang dengan kaki basah.', hasilGagal: 'Pemandu mereka lahir di lembah ini.' },
+      { teks: 'Tinggalkan gudang, selamatkan orang', dampak: { kasGeng: -250, setia: 10, stress: 8 }, hasil: 'Mereka membakar peti-peti kosong. Orang-orangmu menontonnya dari seberang, lengkap.' },
+    ] },
+  { id: 'upeti', kat: 'Sindikat', judul: 'Pedagang yang gemetar', jeda: 20, syarat: { tempat: 'lembah', ketua: true },
+    narasi: 'Seorang pedagang garam berlutut di depan mejamu. Anak buahmu merampoknya dua kali bulan ini, padahal ia sudah membayar untuk yang pertama.',
+    pilihan: [
+      { teks: 'Kembalikan barangnya', dampak: { kasGeng: -60, rep: 5, setia: -4 }, hasil: 'Bulan berikutnya, pedagang yang lewat jadi dua kali lipat. Anak buahmu mulai mengerti.' },
+      { teks: 'Ambil biaya perlindungan', dampak: { kasGeng: 110, rep: -4 }, hasil: 'Ia membayar dan berterima kasih, yang membuatmu sulit tidur.' },
+      { teks: 'Hukum perampoknya di depan umum', dampak: { setia: -8, rep: 8, stress: 5 }, hasil: 'Lembah ini tetap sarang penjahat. Sekarang ia sarang penjahat yang punya aturan.' },
+    ] },
+  { id: 'anak_baru', kat: 'Sindikat', judul: 'Pelarian paling muda', jeda: 24, syarat: { tempat: 'lembah', ketua: true },
+    narasi: 'Anak itu mungkin empat belas tahun. Ia membawa pisau dapur dan berkata ingin bergabung. Sepatunya masih bersih.',
+    pilihan: [
+      { teks: 'Antar dia pulang malam ini juga', dampak: { rep: 6, stress: -8 }, sifat: { kasih: { stress: -6 } }, hasil: 'Ia marah sepanjang jalan. Di depan rumahnya, ia memelukmu sebentar sekali.' },
+      { teks: 'Beri pekerjaan di dapur, jauh dari senjata', dampak: { kasGeng: -30, setia: 5 }, hasil: 'Supnya buruk, lalu lumayan, lalu jadi alasan orang pulang tepat waktu.' },
+      { teks: 'Suruh penjaga mengusirnya', dampak: { stress: 5 }, hasil: 'Pisau dapurnya tertinggal. Tidak ada yang mau memakainya.' },
+    ] },
+
+  // ---------- Mata-mata ----------
+  { id: 'laporan_genting', kat: 'Mata-mata', judul: 'Satu baris dalam sandi', syarat: { pemicu: 'mata' },
+    narasi: 'Laporan dari {musuh} datang tiga hari lebih cepat. Hanya satu baris: "Mereka berangkat sebelum bulan baru." Tulisannya benar. Tangannya mungkin gemetar, mungkin tidak.',
+    pilihan: [
+      { teks: 'Serang lebih dulu', dampak: { genting: 'serang' }, hasil: 'Pasukanmu berangkat sebelum fajar. Jawabannya ada di balik bukit.' },
+      { teks: 'Perkuat perbatasan', dampak: { genting: 'siaga' }, hasil: 'Seribu mata menatap cakrawala selama dua puluh hari.' },
+      { teks: 'Periksa kebenarannya', cek: { atribut: 'wawasan', sulit: 52 }, sukses: { genting: 'periksa' }, gagal: { genting: 'abai', stress: 6 }, hasil: 'Kamu membandingkan tiga hal kecil: harga gandum, jadwal kapal, dan jumlah burung gagak.', hasilGagal: 'Kamu masih memeriksa ketika bulan baru tiba.' },
+      { teks: 'Abaikan', dampak: { genting: 'abai' }, hasil: 'Kamu melipat kertas itu dan kembali bekerja.' },
+    ] },
+  { id: 'mata_tertangkap', kat: 'Mata-mata', judul: 'Toko payung yang terbakar', syarat: { pemicu: 'mata' },
+    narasi: 'Mata-matamu di {musuh} tertangkap. Mereka mengirim satu payung patah ke mejamu, dibungkus sangat rapi.',
+    pilihan: [
+      { teks: 'Tukar dengan uang', dampak: { kasJabatan: -160, hilangMata: true, rep: 3 }, hasil: 'Ia pulang dengan sembilan jari dan tidak pernah membicarakan yang kesepuluh.' },
+      { teks: 'Sangkal semuanya', dampak: { hilangMata: true, stress: 12 }, sifat: { setia: { stress: 10 }, kasih: { stress: 10 } }, hasil: '"Kami tidak mengenal orang itu," katamu. Kalimatnya pendek. Malamnya panjang.' },
+      { teks: 'Akui dan tanggung malunya', dampak: { hilangMata: true, hubMusuh: -16, rep: 5 }, hasil: 'Semua orang melakukannya. Kamu satu-satunya yang mengatakannya dengan suara keras.' },
+    ] },
+  { id: 'mata_musuh', kat: 'Mata-mata', judul: 'Tukang kebun yang terlalu rajin', jeda: 26, syarat: { tempat: 'desa', jabatan: ['okashira', 'kepala'] },
+    narasi: 'Tukang kebunmu menyiram tanaman di bawah jendela ruang rapat, setiap rapat. Di kamarnya ada sandi {musuh} dan gambar anak perempuan.',
+    pilihan: [
+      { teks: 'Beri dia kabar palsu', cek: { atribut: 'intrik', sulit: 50 }, sukses: { hubMusuh: 8, intelMusuh: true, intrik: 1 }, gagal: { hubMusuh: -10, stress: 6 }, hasil: 'Selama setahun, {musuh} menjaga gerbang yang salah.', hasilGagal: 'Besoknya kebun itu kosong, dan begitu juga satu laci di mejamu.' },
+      { teks: 'Tangkap dan umumkan', dampak: { dukungan: 8, hubMusuh: -14 }, hasil: 'Ia hanya bertanya siapa yang akan menyiram mawarnya.' },
+      { teks: 'Suruh pulang ke anaknya', dampak: { rep: 4, hubMusuh: 10, dukungan: -5 }, hasil: 'Setahun kemudian datang sekantong bibit mawar, tanpa nama pengirim.' },
+    ] },
+
   // ---------- Kejadian kecil ----------
   { id: 'festival', kat: 'Desa', judul: 'Malam lampion', jeda: 20, syarat: { tempat: 'desa', fase: 'aktif', musim: 1 },
     narasi: 'Seluruh {desa} turun ke jalan. Untuk satu malam, tidak ada yang bertanya pangkat.',

@@ -66,8 +66,9 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.4 tahap 2:** jabatan Okashira lewat pemilihan empat blok suara, mosi tidak percaya, atau kudeta. Pajak misi yang memengaruhi bayaran semua orang, anggaran, utusan damai, aliansi, dan perang. Klan yang kesal bisa mengkudeta. 5 kartu event. Logikanya ada di `js/mesin/okashira.js`.
 
+**Baru di v0.4 tahap 3:** jabatan Ketua Sindikat untuk buronan dengan nilai buruan 500 ke atas, direbut lewat duel mematikan. Kas, kesetiaan anak buah, dan tujuh keputusan (`js/mesin/sindikat.js`). Semua pemegang jabatan bisa menanam mata-mata yang laporannya tidak selalu benar, menguji kesetiaannya, dan mengadu domba dua desa dengan kabar palsu (`js/mesin/mata.js`). 8 kartu event, total 64.
+
 **Berikutnya:**
 
-1. v0.4 tahap 3: Ketua Sindikat, mata-mata, kabar palsu
-2. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
-3. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
+2. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

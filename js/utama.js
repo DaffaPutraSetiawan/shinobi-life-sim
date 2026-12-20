@@ -13,6 +13,8 @@ import { jawabDuel, jurusDuel, peluangKabur, yakin, MAKS_RONDE } from './mesin/d
 import { GERAK, JENIS, KEBIASAAN } from './data/duel.js';
 import * as P from './mesin/politik.js';
 import * as O from './mesin/okashira.js';
+import * as S from './mesin/sindikat.js';
+import * as M from './mesin/mata.js';
 import { bukaEvent, jawabEvent } from './mesin/event.js';
 import { militer } from './mesin/dunia.js';
 import { simpan, muat, hapus, keTeks, dariTeks } from './mesin/simpan.js';
@@ -59,7 +61,7 @@ function layarAwal() {
 // ---------- Layar main ----------
 const TEMPAT = {
   akademi: { nama: 'Akademi', boleh: p => fase(p) === 'akademi' }, lapangan: { nama: 'Lapangan Latihan', boleh: p => fase(p) !== 'akademi' },
-  markas: { nama: 'Markas Misi', umur: 12 }, balai: { nama: 'Balai Gulungan', umur: 12 }, dewan: { nama: 'Balai Dewan', boleh: p => fase(p) !== 'akademi' && !p.buron, kunci: p => (p.pangkat < 2 ? 'Chunin' : null) }, kedai: { nama: 'Kedai' }, klinik: { nama: 'Klinik' }, gang: { nama: 'Pasar Gelap', boleh: bisaGelap }, gerbang: { nama: 'Gerbang', boleh: p => !!p.buron }, rumah: { nama: 'Rumah' },
+  markas: { nama: 'Markas Misi', umur: 12 }, balai: { nama: 'Balai Gulungan', umur: 12 }, dewan: { nama: 'Balai Dewan', boleh: p => fase(p) !== 'akademi' && !p.buron, kunci: p => (p.pangkat < 2 ? 'Chunin' : null) }, kedai: { nama: 'Kedai' }, klinik: { nama: 'Klinik' }, gang: { nama: 'Pasar Gelap', boleh: bisaGelap }, sindikat: { nama: 'Markas Sindikat', boleh: p => !!p.buron, kunci: p => (S.isKetua(G) || p.buron.nilai >= S.SYARAT_KETUA ? null : `buruan ${S.SYARAT_KETUA}`) }, gerbang: { nama: 'Gerbang', boleh: p => !!p.buron }, rumah: { nama: 'Rumah' },
 };
 const bintang = k => `<svg viewBox="0 0 24 24" class="${k}" aria-hidden="true"><path d="M12 1L15 9L23 12L15 15L12 23L9 15L1 12L9 9Z"/></svg>`;
 function bar(nama, n, maks, k = '', potong = 0) { return `<div class="bar"><span>${nama}</span><i><b class="${k}" style="width:${Math.max(0, n)}%"></b>${potong > 0 ? `<u style="width:${potong}%"></u>` : ''}</i><em>${Math.round(n)}${maks ? `/${Math.round(maks)}` : ''}</em></div>`; }
@@ -87,8 +89,8 @@ function gambar() {
   const jurnal = G.jurnal.slice(0, 40).map(j => { const h = j.w !== terakhir ? `<h3>${j.w}</h3>` : ''; terakhir = j.w; return `<li class="${j.jenis}">${h}${esc(j.teks)}</li>`; }).join('');
   app.innerHTML = `<main class="main"><header class="atas"><h1><i></i>${waktu(G)}</h1><span><b>${angka(p.ryo)}</b> ${ISTILAH.uang}</span><span class="status ${st}">${NAMA_STATUS[st]}</span><button data-a="menu">Menu</button></header>
   <section class="peta" aria-label="Peta" style="background:${mode === 'desa' ? WARNA_LANGIT[G.musim] : WARNA_LAUT}"><div class="panggung">${peta}</div><div class="mode"><button data-a="mode:desa" aria-pressed="${mode === 'desa'}">${p.buron ? 'Lembah' : DESA[p.desa].nama}</button><button data-a="mode:dunia" aria-pressed="${mode === 'dunia'}">Dunia</button></div></section>
-  <section class="orang" aria-label="Karaktermu"><div class="diri">${muka(p)}<div><h2>${esc(p.nama)}</h2><p>${namaKlan(p)}</p>${O.okashira(G) ? `<p><b>${ISTILAH.pemimpin} ${DESA[p.desa].nama}</b></p>` : P.kepalaKlan(G) ? '<p><b>Kepala Klan</b></p>' : ''}<p>${namaPangkat(p)}, ${umurBulat(p)} tahun${G.generasi > 1 ? `, generasi ke-${G.generasi}` : ''}</p></div></div>
-  <div class="batang">${bar('Vitalitas', p.vit, p.vitMaks, p.vit < 30 ? 'bahaya' : '', 100 - p.vitMaks)}${bar('Stress', p.stress, 0, p.stress > 70 ? 'bahaya' : '')}<div class="bar"><span>Reputasi</span><span>${p.rep > 20 ? 'Terhormat' : p.rep < -20 ? 'Ditakuti' : 'Belum dikenal'}</span><em>${p.rep > 0 ? '+' : ''}${Math.round(p.rep)}</em></div>${p.curiga || p.gelapKe ? bar('Kecurigaan', p.curiga || 0, 100, p.curiga >= 70 ? 'bahaya' : p.curiga >= 40 ? 'waspada' : '') : ''}${P.kepalaKlan(G) || O.okashira(G) ? bar('Dukungan', p.dukungan || 0, 100, p.dukungan < 25 ? 'bahaya' : p.dukungan < 45 ? 'waspada' : '') : ''}${p.buron ? `<div class="bar"><span>Buruan</span><span>${p.buron.nilai >= 700 ? 'Diburu di mana-mana' : p.buron.nilai >= 350 ? 'Diburu' : 'Dicari'}</span><em>${angka(p.buron.nilai)}</em></div>` : ''}</div>
+  <section class="orang" aria-label="Karaktermu"><div class="diri">${muka(p)}<div><h2>${esc(p.nama)}</h2><p>${namaKlan(p)}</p>${O.okashira(G) ? `<p><b>${ISTILAH.pemimpin} ${DESA[p.desa].nama}</b></p>` : P.kepalaKlan(G) ? '<p><b>Kepala Klan</b></p>' : S.isKetua(G) ? '<p><b>Ketua Sindikat</b></p>' : ''}<p>${namaPangkat(p)}, ${umurBulat(p)} tahun${G.generasi > 1 ? `, generasi ke-${G.generasi}` : ''}</p></div></div>
+  <div class="batang">${bar('Vitalitas', p.vit, p.vitMaks, p.vit < 30 ? 'bahaya' : '', 100 - p.vitMaks)}${bar('Stress', p.stress, 0, p.stress > 70 ? 'bahaya' : '')}<div class="bar"><span>Reputasi</span><span>${p.rep > 20 ? 'Terhormat' : p.rep < -20 ? 'Ditakuti' : 'Belum dikenal'}</span><em>${p.rep > 0 ? '+' : ''}${Math.round(p.rep)}</em></div>${p.curiga || p.gelapKe ? bar('Kecurigaan', p.curiga || 0, 100, p.curiga >= 70 ? 'bahaya' : p.curiga >= 40 ? 'waspada' : '') : ''}${P.kepalaKlan(G) || O.okashira(G) ? bar('Dukungan', p.dukungan || 0, 100, p.dukungan < 25 ? 'bahaya' : p.dukungan < 45 ? 'waspada' : '') : ''}${S.isKetua(G) ? bar('Kesetiaan', S.geng(G).setia, 100, S.geng(G).setia < 25 ? 'bahaya' : S.geng(G).setia < 45 ? 'waspada' : '') : ''}${p.buron ? `<div class="bar"><span>Buruan</span><span>${p.buron.nilai >= 700 ? 'Diburu di mana-mana' : p.buron.nilai >= 350 ? 'Diburu' : 'Dicari'}</span><em>${angka(p.buron.nilai)}</em></div>` : ''}</div>
   <div class="atribut">${ATR.map(a => `<div><b>${Math.floor(p.atr[a])}</b>${ATRIBUT[a].nama}</div>`).join('')}</div>
   <nav class="menu"><button data-a="profil">Profil dan keluarga</button><button data-a="regu">${p.buron ? 'Komplotan' : 'Regu'} dan relasi</button><button data-a="jurus">Jurus</button></nav></section>
   <section class="jurnal" aria-label="Jurnal"><h2>Jurnal dan rumor</h2><ol>${jurnal}</ol></section>
@@ -109,7 +111,7 @@ pop.addEventListener('cancel', e => { if (kunciPop) e.preventDefault(); });
 pop.addEventListener('close', () => { if (!pop.open) { tempat = null; pop.innerHTML = ''; } });
 pop.addEventListener('click', e => { if (e.target === pop && !kunciPop) tutup(); });
 
-const nada = t => (/cedera|^Stress \+|^Nilai buruan \+?\d|tinggal di|^Kecurigaan \+|Pangkat turun|menguat$|separuh|dendam$|^Kas .*-|^Vitalitas.* -|tewas|gugur|Reputasi -|Eksposur .*\+|turun$|Luka|Runtuh|^Jasa -|^Dukungan -|Jabatan .* dilepas|^Kepuasan .*-|tanpa hasil|^Perang dengan .*(?<!berhenti)$|terlarang|permanen/i.test(t) ? 'buruk' : /\+|naik|Stress -|Stress turun|^Kecurigaan (-|turun)|^Nilai buruan -|ikut|bersamamu|Kembali ke|Gulungan|baru|reda|putus|akurat|dikuasai|Jabatan baru|membaik|berhenti|^Aliansi|makin kuat|menikah|Eksposur/.test(t) ? 'baik' : '');
+const nada = t => (/cedera|^Stress \+|^Nilai buruan \+?\d|tinggal di|^Kecurigaan \+|Pangkat turun|menguat$|separuh|dendam$|^Kas .*-|^Vitalitas.* -|tewas|gugur|Reputasi -|Eksposur .*\+|turun$|Luka|Runtuh|^Jasa -|^Dukungan -|^Kesetiaan -|^Hubungan dengan .*memburuk|^Mata-mata di .*(hilang|dibongkar|dipecat)|palsu$|keliru|Jabatan .* dilepas|^Kepuasan .*-|tanpa hasil|^Perang dengan .*(?<!berhenti)$|terlarang|permanen/i.test(t) ? 'buruk' : /\+|naik|Stress -|Stress turun|^Kecurigaan (-|turun)|^Nilai buruan -|ikut|bersamamu|Kembali ke|Gulungan|baru|reda|putus|akurat|dikuasai|bergabung|benar$|setia$|membatalkan|Jabatan baru|membaik|berhenti|^Aliansi|makin kuat|menikah|Eksposur/.test(t) ? 'baik' : '');
 const daftarUbah = u => (u.length ? `<ul class="ubah">${u.map(t => `<li class="${nada(t)}">${esc(t)}</li>`).join('')}</ul>` : '');
 const btn = (a, nama, ket = '', kanan = '', mati = false) => `<button class="pilih" data-a="${a}" ${mati ? 'disabled' : ''}><b>${nama}</b>${ket ? `<small>${ket}</small>` : ''}${kanan ? `<em>${kanan}</em>` : ''}</button>`;
 const kartu = (o, ket, tombol = '') => `<div class="kartu">${muka(o)}<div><b>${esc(o.nama)}</b><p>${ket}</p></div>${tombol ? `<div class="tombol">${tombol}</div>` : ''}</div>`;
@@ -152,6 +154,7 @@ function bukaTempat(id) {
       ${!p.pasangan ? `<h3>Mencari pasangan</h3>${p.umur < 18 ? '<p class="redup">Dibuka di usia 18 tahun.</p>' : calon.length ? calon.map(o => { const t = rel(p, o.id).trust; return kartu(o, `${namaKlan(o)}, ${umurBulat(o)} tahun. Trust ${t} dari 60`, t >= 60 ? `<button class="utama" data-a="lamar:${o.id}" ${n || p.ryo < A.MAHAR ? 'disabled' : ''}>Lamar, ${A.MAHAR} ${ISTILAH.uang}</button>` : `<button class="kedua" data-a="dekati:${o.id}" ${n ? 'disabled' : ''}>Dekati</button>`); }).join('') : '<p class="redup">Belum ada yang cocok di desa ini.</p>'}` : ''}`);
     }
   } else if (id === 'dewan') layarDewan(judul, n);
+  else if (id === 'sindikat') layarSindikat(judul, n);
   else if (id === 'gang') {
     const c = p.curiga || 0;
     buka(`${judul}<p><b>Kerja ilegal, dikerjakan sendirian.</b> Bayarannya besar, tetapi setiap kontrak membuat desa makin curiga.</p><p>${G.hitung < (p.gangTutup || 0) ? 'Lampion ungu itu padam.' : c >= 70 ? 'Terlalu banyak mata malam ini. Bahkan kurirnya enggan menatapmu.' : c >= 40 ? 'Dua wajah baru duduk di ujung lorong. Mereka tidak memesan apa pun.' : 'Satu lampion ungu menyala. Artinya ada pekerjaan.'}</p>
@@ -183,6 +186,37 @@ function kartuMisi(m, i, mati) {
   <div class="kaki"><span>${tiga ? `<b class="berat ${berat.toLowerCase()}">${berat}</b>, 3 babak` : `<b>${s(o.sukses)}% sukses</b>${o.selamat < 0.995 ? `, ${s(1 - o.selamat)}% bencana` : ''}`}<br>${ATRIBUT[d.utama].nama} dan ${ATRIBUT[d.kedua].nama}${m.ujian ? '' : `, ${A.bayarMisi(m)} ${ISTILAH.uang}, ${m.buron ? `<b>buruan sekitar +${d.buruan}</b>` : `jasa ${RANK[d.rank].jasa}`}`}</span><button class="utama" data-a="misi:${i}" ${mati ? 'disabled' : ''}>${m.ujian ? 'Ikut ujian' : 'Berangkat'}</button></div></article>`;
 }
 
+// Angka dari mata-mata ditampilkan apa adanya. Pemain harus menilai sendiri apakah itu benar.
+const teksIntel = (i, n) => `${i.sumber === 'mata' || i.akurat ? '' : 'sekitar '}${angka(n)}`;
+const asalIntel = i => `${i.sumber === 'mata' ? ' menurut mata-mata' : ''}${G.hitung - i.kapan >= 4 ? ', kabar lama' : ''}`;
+function bagianMata(n) {
+  const j = M.jabatan(G), k = M.kas(G), punya = G.mata || {};
+  if (!j) return '';
+  return `<h3>Mata-mata</h3><p class="redup">Laporan datang tiap musim, tetapi <b>tidak selalu benar</b>. Mata-mata yang gugup sering keliru, dan yang lama di luar bisa berbalik jadi agen ganda. Uji kesetiaannya sebelum mengambil keputusan besar.</p>
+  ${M.sasaran(G).map(d => { const m = punya[d], i = G.intel[d]; return m
+    ? `<h3 class="negeri">${DESA[d].nama}</h3><p>${i ? `Militer <b>${teksIntel(i, i.militer)}</b>, kas <b>${teksIntel(i, i.kas)}</b>. ` : ''}<span class="redup">Mata-mata ini ${M.keandalan(G, m)}, ${G.hitung - m.sejak < 1 ? "baru tiba" : `${G.hitung - m.sejak} musim di sana`}.</span></p><div class="daftar">${btn('uji:' + d, 'Uji kesetiaan', 'Memastikan ia bukan agen ganda dan laporannya benar', `Intrik<br>${M.peluangUji(G)}%`, n)}${btn('tarik:' + d, 'Tarik pulang', 'Tanpa biaya dan tanpa aksi')}</div>`
+    : ''; }).join('')}
+  <div class="daftar sela">${M.sasaran(G).filter(d => !punya[d]).map(d => btn('tanam:' + d, `Tanam di ${DESA[d].nama}`, k < M.BIAYA_MATA ? `${M.NAMA_KAS[j]} butuh ${M.BIAYA_MATA}` : 'Memakai satu aksi', `Kas<br>-${M.BIAYA_MATA}`, n || k < M.BIAYA_MATA)).join('')}
+  ${M.pasanganAdu(G).map(([a, b]) => btn(`adu:${a}:${b}`, `Adu domba ${DESA[a].nama} dan ${DESA[b].nama}`, k < M.BIAYA_ADU ? `${M.NAMA_KAS[j]} butuh ${M.BIAYA_ADU}` : 'Kabar palsu merusak hubungan mereka. Gagal: mata-matamu hilang', `${M.peluangAdu(G)}%<br>Kas -${M.BIAYA_ADU}`, n || k < M.BIAYA_ADU)).join('')}</div>`;
+}
+
+function layarSindikat(judul, n) {
+  const p = pemain(G), g = S.geng(G), k = S.ketuaLembah(G);
+  if (!S.isKetua(G)) {
+    const t = S.tungguKetua(G), cukup = p.buron.nilai >= S.SYARAT_KETUA;
+    return buka(`${judul}<p>Siapa pun yang duduk di kursi ujung meja memegang seluruh lembah: setoran, pembagian kerja, dan siapa yang boleh tidur nyenyak.</p>${k ? kartu(k, `Ketua Sindikat, ${umurBulat(k)} tahun. Kekuatan ${kuasa(k)}, kekuatanmu ${kuasa(p)}`) : ''}
+    <h3>Jadi Ketua Sindikat</h3><dl class="data hitung"><dt class="${cukup ? '' : 'belum'}">Nilai buruan ${S.SYARAT_KETUA}</dt><dd class="${cukup ? '' : 'belum'}">${cukup ? 'Terpenuhi' : `Baru ${angka(p.buron.nilai)}`}</dd></dl>
+    <button class="utama" data-a="tantangketua" ${n || !cukup || t || !k ? 'disabled' : ''}>Tantang ${k ? esc(k.nama) : 'ketua'}</button><p class="redup">${t ? `Kamu baru saja mencoba. Tunggu ${t} musim lagi.` : `<b>Duelnya bisa mematikan.</b> Memakai satu aksi. Kalau gagal atau mundur, tunggu ${S.JEDA_KETUA} musim sebelum mencoba lagi.`}</p>
+    <p class="redup">Ketua mendapat ${S.TUNJANGAN_KETUA} ${ISTILAH.uang} per musim, kas sindikat, dan pemburu bayaran lebih jarang datang. Jabatan ini tidak diwariskan.</p>`);
+  }
+  const bisa = S.bisaMemimpin(G), tombol = (x, d) => { const t = S.kunciGeng(G, x, d); return btn(`pimpin:${x.id}${d ? ':' + d : ''}`, x.nama, t || x.ket, x.cek ? `${x.cek(G, d)}%` : x.kas ? `Kas<br>-${x.kas}` : '', !!t); };
+  buka(`${judul}<p>Kamu memimpin Lembah Tanpa Nama. Tunjangan ${S.TUNJANGAN_KETUA} ${ISTILAH.uang} per musim.</p>
+  <dl class="data hitung"><dt>Kas sindikat</dt><dd>${angka(g.kas)}</dd><dt>Anggota</dt><dd>${S.anggota(G).length}</dd><dt>Kekuatan sindikat</dt><dd>${angka(S.kuatGeng(G))}</dd></dl>
+  <div class="batang terang lebar">${bar('Kesetiaan', g.setia, 100, g.setia < 25 ? 'bahaya' : g.setia < 45 ? 'waspada' : '')}</div><p class="redup">Di bawah 50, anak buah terkuat mulai mengincar kursimu. Kesetiaan turun pelan kalau dibiarkan.</p>
+  <h3>Keputusan musim ini</h3>${bisa ? `<p class="redup">Pilih satu, di dalam lembah atau ke desa lain. Tidak memakai aksimu.</p><div class="daftar">${S.KEPUTUSAN_GENG.map(x => tombol(x)).join('')}</div>${DESA_UTAMA.map(d => { const i = G.intel[d], s = statusDesa(d); return `<h3 class="negeri">${DESA[d].nama} <span class="status ${s}">${NAMA_STATUS[s]}</span></h3>${i ? `<p class="redup">Militer ${teksIntel(i, i.militer)}${asalIntel(i)}.</p>` : ''}<div class="daftar">${S.KEPUTUSAN_DESA.map(x => tombol(x, d)).join('')}</div>`; }).join('')}` : '<p class="redup">Keputusan musim ini sudah diambil. Berikutnya musim depan.</p>'}
+  ${bagianMata(n)}<h3>Turun</h3><div class="daftar">${btn('mundurketua', 'Serahkan kursi ketua', 'Kamu tetap buronan biasa')}</div>`);
+}
+
 // Balai Dewan punya tiga wajah: warga yang mencari suara, Kepala Klan, dan Okashira.
 function layarDewan(judul, n) {
   const p = pemain(G), D = DESA[p.desa].nama, oka = O.okashira(G), aku = P.kepalaKlan(G), d = p.dukungan || 0, pem = orang(G, G.desa[p.desa].pemimpin), kep = p.klan && orang(G, G.klan[p.klan].kepala);
@@ -197,7 +231,7 @@ function layarDewan(judul, n) {
     <dl class="data hitung"><dt>Kas desa</dt><dd>${angka(G.desa[p.desa].kas)}</dd><dt>Pajak misi</dt><dd>${O.pajakDesa(G, p.desa)}%</dd><dt>Kekuatan militer</dt><dd>${angka(militer(G, p.desa))}</dd></dl>
     <div class="batang terang lebar">${meter('Dukungan', d)}${O.klanDesa(p.desa).map(k => meter(`Klan ${KLAN[k].nama}`, G.klan[k].puas, 18)).join('')}</div><p class="redup">Klan yang kepuasannya di bawah 16 bisa melakukan kudeta.</p>
     <h3>Dalam negeri</h3>${bisa ? `<p class="redup">Pilih satu keputusan musim ini, dalam atau luar negeri. Tidak memakai aksimu.</p><div class="daftar">${O.DALAM.map(k => perintah(k)).join('')}</div>` : ambil}
-    ${bisa ? DESA_UTAMA.filter(x => x !== p.desa).map(x => { const s = O.statusHub(G, x), i = G.intel[x]; return `<h3 class="negeri">${DESA[x].nama} <span class="status ${s}">${NAMA_STATUS[s]}</span></h3><p class="redup">${i ? `Militer ${i.akurat ? '' : 'sekitar '}${angka(i.militer)}${G.hitung - i.kapan >= 4 ? ', kabar lama' : ''}. Punyamu ${angka(militer(G, p.desa))}.` : 'Kekuatannya belum diketahui. Cari kabar di Kedai sebelum memutuskan perang.'}</p><div class="daftar">${O.LUAR.map(k => perintah(k, x)).join('')}</div>`; }).join('') : ''}`;
+    ${bisa ? DESA_UTAMA.filter(x => x !== p.desa).map(x => { const s = O.statusHub(G, x), i = G.intel[x]; return `<h3 class="negeri">${DESA[x].nama} <span class="status ${s}">${NAMA_STATUS[s]}</span></h3><p class="redup">${i ? `Militer ${teksIntel(i, i.militer)}${asalIntel(i)}. Punyamu ${angka(militer(G, p.desa))}.` : 'Kekuatannya belum diketahui. Cari kabar di Kedai atau tanam mata-mata sebelum memutuskan perang.'}</p><div class="daftar">${O.LUAR.map(k => perintah(k, x)).join('')}</div>`; }).join('') : ''}`;
   } else if (aku) {
     const puas = G.klan[p.klan].puas;
     isi = `${pem ? kartu(pem, `${ISTILAH.pemimpin} ${D}, ${umurBulat(pem)} tahun, ${namaKlan(pem)}`) : ''}<div class="batang terang">${meter('Dukungan', d)}${meter('Puas', puas)}</div><p class="redup">Dukungan: seberapa klan percaya padamu. Puas: seberapa klan puas pada ${ISTILAH.pemimpin}. Kalau terlalu rendah, mereka menuntutmu bertindak.</p>
@@ -211,7 +245,7 @@ function layarDewan(judul, n) {
     isi += `<h3>Jadi ${ISTILAH.pemimpin}</h3>${ceklis(s)}${p.pangkat >= 3 ? `<p>Suara yang kira-kira kamu dapat kalau pemilihan digelar hari ini:</p><div class="batang terang lebar">${O.blokSuara(G, pem).map(x => bar(x.nama, x.nilai, 100)).join('')}</div>
     <div class="daftar">${O.klanDesa(p.desa).filter(k => k !== p.klan).map(k => btn('temui:' + k, `Bertamu ke Klan ${KLAN[k].nama}`, 'Suara klan itu naik', 'Aksi', n)).join('')}${btn('mosi', 'Ajukan mosi tidak percaya', tunggu ? `Tunggu ${tunggu} musim` : `Kalau berhasil, ${pem ? esc(pem.nama) : 'pemimpin'} jatuh dan pemilihan digelar`, `${O.peluangMosi(G)}%`, n || !pem || !!tunggu || s.some(x => !x.ada))}</div>` : ''}<p class="redup">Pemilihan juga digelar saat ${ISTILAH.pemimpin} wafat. Peluang menang melawan pejabat sementara sekitar ${O.peluangPemilu(G, pem)}%. Jabatan tidak diwariskan.</p>`;
   }
-  buka(judul + isi);
+  buka(judul + isi + bagianMata(n));
 }
 
 const AKIBAT = { intel: k => `Militer ${DESA[k.klien].nama} menguat`, sabotase: () => `Kas ${DESA[pemain(G).desa].nama} -150, Bara Konflik naik`, singkir: () => 'Keluarga target akan mencarimu' };
@@ -244,10 +278,10 @@ function bukaInfo(d) {
   const p = pemain(G), D = DESA[d];
   if (D.netral) {
     const b = hidup(G).filter(o => o.desa === 'lembah' && o.umur >= 16 && o.id !== p.id && o.id !== p.pasangan && !p.anak.includes(o.id)).sort((a, c) => kuasa(c) - kuasa(a)).slice(0, 5);
-    return buka(`<h2>${D.nama}</h2><p>${D.ket} ${D.konflik}</p><dl class="data"><dt>Bara Konflik</dt><dd>${Math.round(G.bara)} dari 100${G.sindikat ? ', sindikat aktif' : ''}</dd></dl><h3>${ISTILAH.buron}</h3>${p.buron ? kartu(p, `Kamu. Nilai buruan ${angka(p.buron.nilai)} ${ISTILAH.uang}. Pemburu yang datang berkekuatan sekitar ${kuatPemburu(p)}`) : ''}${b.map(o => kartu(o, `${umurBulat(o)} tahun, dulu ${namaKlan(o)}. Ancaman ${kuasa(o)}`)).join('')}`);
+    return buka(`<h2>${D.nama}</h2><p>${D.ket} ${D.konflik}</p><dl class="data"><dt>Bara Konflik</dt><dd>${Math.round(G.bara)} dari 100${G.sindikat ? ', sindikat aktif' : ''}</dd><dt>Ketua Sindikat</dt><dd>${S.isKetua(G) ? 'Kamu' : esc(S.ketuaLembah(G)?.nama || 'Belum ada')}</dd></dl><h3>${ISTILAH.buron}</h3>${p.buron ? kartu(p, `Kamu. Nilai buruan ${angka(p.buron.nilai)} ${ISTILAH.uang}. Pemburu yang datang berkekuatan sekitar ${kuatPemburu(p)}`) : ''}${b.map(o => kartu(o, `${umurBulat(o)} tahun, dulu ${namaKlan(o)}. Ancaman ${kuasa(o)}`)).join('')}`);
   }
   const milik = d === p.desa, i = milik ? { militer: militer(G, d), kas: G.desa[d].kas, kapan: G.hitung, akurat: true } : G.intel[d], tua = i && G.hitung - i.kapan, pem = orang(G, G.desa[d].pemimpin);
-  const n = v => (!i ? '?' : `${i.akurat ? '' : 'sekitar '}${angka(v)}${tua >= 4 ? ' (usang)' : ''}`);
+  const n = v => (!i ? '?' : `${teksIntel(i, v)}${i.sumber === 'mata' ? ' (mata-mata)' : ''}${tua >= 4 ? ' (usang)' : ''}`);
   buka(`<h2>${D.nama}</h2><p>${D.arti}. ${D.ket}</p>${pem ? kartu(pem, `${ISTILAH.pemimpin}, ${umurBulat(pem)} tahun, ${namaKlan(pem)}`) : ''}
   <dl class="data"><dt>Ekonomi</dt><dd>${D.ekonomi}</dd><dt>Kekuatan militer</dt><dd>${n(i?.militer)}</dd><dt>Kas desa</dt><dd>${n(i?.kas)}</dd>${DESA_UTAMA.filter(x => x !== d).map(x => `<dt>Dengan ${DESA[x].nama}</dt><dd>${NAMA_STATUS[hub(G, x, d).aliansi ? 'aliansi' : hub(G, x, d).status]}</dd>`).join('')}${milik ? Object.keys(KLAN).filter(k => KLAN[k].desa === d).map(k => { const q = G.klan[k].puas; return `<dt>Klan ${KLAN[k].nama}</dt><dd>${q < 25 ? 'Gelisah, rawan kudeta' : q < 45 ? 'Tidak puas' : 'Tenang'}</dd>`; }).join('') : ''}</dl>${milik || i ? '' : '<p class="redup">Cari kabar di Kedai untuk membuka informasi ini.</p>'}`);
 }
@@ -255,7 +289,7 @@ function bukaPanduan() {
   buka(`<h2>Hari pertama</h2><p>Kamu enam tahun. Setiap tahun di akademi kamu punya <b>3 aksi</b>. Ketuk bangunan di peta untuk memakainya, lalu tekan <b>Tahun berikutnya</b>.</p><p>Di usia 12 kamu mendapat regu, misi, dan jurus sendiri, dan waktu berjalan per musim. Di usia 14 <b>Pasar Gelap</b> terbuka: kerja ilegal dengan bayaran besar, asal tidak ketahuan desa.</p><p>Satu aturan keras: hanya <b>anak kandung</b> yang bisa meneruskan permainan setelah karaktermu wafat.</p><button class="utama" data-a="tutup">Mulai</button>`);
 }
 function bukaMenu() {
-  buka(`<h2>Menu</h2><p>Permainan tersimpan otomatis di browser ini setiap kali kamu bertindak.</p><p class="redup">Versi 0.4, tahap 2: Okashira.</p><div class="daftar">${btn('panduan', 'Cara bermain')}${btn('ekspor', 'Salin simpanan', 'Untuk pindah perangkat atau cadangan')}${btn('impor', 'Muat dari teks simpanan')}${btn('ulangtanya', 'Mulai hidup baru', 'Menghapus permainan yang sekarang')}</div>`);
+  buka(`<h2>Menu</h2><p>Permainan tersimpan otomatis di browser ini setiap kali kamu bertindak.</p><p class="redup">Versi 0.4: Balai Dewan, Okashira, dan Ketua Sindikat.</p><div class="daftar">${btn('panduan', 'Cara bermain')}${btn('ekspor', 'Salin simpanan', 'Untuk pindah perangkat atau cadangan')}${btn('impor', 'Muat dari teks simpanan')}${btn('ulangtanya', 'Mulai hidup baru', 'Menghapus permainan yang sekarang')}</div>`);
 }
 
 // ---------- Alur aksi, event, kematian ----------
@@ -326,10 +360,14 @@ const AKSI = {
   lobi: () => lakukan(P.lobi(G)), bantu: () => lakukan(P.bantuKeluarga(G)), latihmuda: () => lakukan(P.latihMuda(G)), putuskan: k => lakukan(P.putuskan(G, k)), perintah: (k, d) => {
     if (k !== 'perang') return lakukan(O.perintahkan(G, k, d));
     const h = hub(G, pemain(G).desa, d), i = G.intel[d];
-    buka(`<h2>Perang dengan ${DESA[d].nama}?</h2><p>${h.aliansi ? '<b>Kalian bersekutu.</b> Memutus aliansi dengan perang menjatuhkan reputasimu 18 poin. ' : ''}Perang berjalan minimal setahun, menguras kas tiap musim, dan bisa menewaskan keluarga serta regumu.</p><dl class="data hitung"><dt>Militer ${DESA[pemain(G).desa].nama}</dt><dd>${angka(militer(G, pemain(G).desa))}</dd><dt>Militer ${DESA[d].nama}</dt><dd>${i ? `${i.akurat ? '' : 'sekitar '}${angka(i.militer)}` : 'Tidak diketahui'}</dd></dl><div class="tombol2"><button class="kedua" data-a="tempat:dewan">Batal</button><button class="utama" data-a="perang:${d}">Nyatakan perang</button></div>`);
+    buka(`<h2>Perang dengan ${DESA[d].nama}?</h2><p>${h.aliansi ? '<b>Kalian bersekutu.</b> Memutus aliansi dengan perang menjatuhkan reputasimu 18 poin. ' : ''}Perang berjalan minimal setahun, menguras kas tiap musim, dan bisa menewaskan keluarga serta regumu.</p><dl class="data hitung"><dt>Militer ${DESA[pemain(G).desa].nama}</dt><dd>${angka(militer(G, pemain(G).desa))}</dd><dt>Militer ${DESA[d].nama}</dt><dd>${i ? `${teksIntel(i, i.militer)}${asalIntel(i)}` : 'Tidak diketahui'}</dd></dl><div class="tombol2"><button class="kedua" data-a="tempat:dewan">Batal</button><button class="utama" data-a="perang:${d}">Nyatakan perang</button></div>`);
     tempat = 'dewan';
   }, perang: d => lakukan(O.perintahkan(G, 'perang', d)), temui: k => lakukan(O.temuiKlan(G, k)), mosi: () => lakukan(O.ajukanMosi(G)),
   tantang: () => { const h = P.tantang(G); if (h.galat) return lakukan(h); simpan(G); gambar(); lanjut('dewan'); },
+  pimpin: (k, d) => lakukan(S.pimpin(G, k, d)), tanam: d => lakukan(M.tanam(G, d)), uji: d => lakukan(M.uji(G, d)), tarik: d => lakukan(M.tarik(G, d)), adu: (a, b) => lakukan(M.aduDomba(G, a, b)),
+  tantangketua: () => { const h = S.tantangKetua(G); if (h.galat) return lakukan(h); simpan(G); gambar(); lanjut('sindikat'); },
+  mundurketua: () => { buka('<h2>Serahkan kursi ketua?</h2><p>Jaringan mata-matamu ikut bubar, dan kas sindikat tinggal di sini. Kamu bisa menantang lagi setelah dua tahun.</p><div class="tombol2"><button class="kedua" data-a="tempat:sindikat">Batal</button><button class="utama" data-a="lepasketua">Serahkan</button></div>'); tempat = 'sindikat'; },
+  lepasketua: () => lakukan({ judul: 'Kursi yang kosong', teks: 'Kamu meletakkan kuncinya di meja. Sebelum kamu sampai di pintu, kursi itu sudah ada yang menduduki.', ubah: S.turunKetua(G) }),
   kaburtanya: () => buka(`<h2>Tinggalkan ${DESA[pemain(G).desa].nama}?</h2><p>${esc(ringkasIkut(G))}</p><p>Di Lembah Tanpa Nama tidak ada tunjangan dan ujian pangkat, dan tabib dua kali lebih mahal. Kontraknya besar, tanpa potongan, dan pemburu bayaran akan mencarimu. Pasangan ikut kalau Trust-nya ${TRUST_IKUT} ke atas.</p><div class="tombol2"><button class="kedua" data-a="tempat:gang">Batal</button><button class="utama" data-a="kabur">Kabur malam ini</button></div>`),
   kabur: () => { tempat = null; const ubah = kabur(G); G.antre.unshift({ id: 'pelarian', ctx: {} }); lakukan({ judul: 'Tidak ada yang menoleh', teks: 'Kamu keluar lewat pintu belakang dengan satu tas dan tanpa pamit.', ubah }); },
   jawab: (i, id) => { tempat = id || null; langkah(jawabEvent(G, +i)); }, duel: (g, j) => langkah(jawabDuel(G, g, j)),
