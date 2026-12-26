@@ -8,7 +8,7 @@ import { bukaEvent, jawabEvent } from '../js/mesin/event.js';
 import { jalankanGelap, bersihkanJejak, peluangGelap, targetAda, bisaGelap } from '../js/mesin/gelap.js';
 import { kabur, yangIkut, peluangAmpun, tebusan } from '../js/mesin/buron.js';
 import { berangkat, lihatBabak, jawabBabak, bertahap, beratMisi } from '../js/mesin/babak.js';
-import { jawabDuel, jurusDuel, yakin, MAKS_RONDE } from '../js/mesin/duel.js';
+import { mulaiDuel, jawabDuel, jurusDuel, yakin, MAKS_RONDE } from '../js/mesin/duel.js';
 import { GERAK, JENIS } from '../js/data/duel.js';
 import * as P from '../js/mesin/politik.js';
 import * as O from '../js/mesin/okashira.js';
@@ -219,6 +219,14 @@ for (const lamaSimpan of [false, true]) {
 function matikanUji(o) { o.hidup = false; o.mati = { tahun: 1, umur: 44, sebab: 'uji' }; }
 // Simpanan lama yang masih memuat kartu atau duel rival akademi tidak macet
 { const G = duniaBaru({ nama: 'R', jk: 'L', desa: 'kirimori', klan: null, benih: 4 }); G.antre = [{ id: 'rival', ctx: {} }]; G.duel = { sumber: { event: 'rival' } }; const B = dariTeks(keTeks(G)); assert.equal(B.duel, null); assert.equal(bukaEvent(B), null); musimBerikutnya(B); }
+// Jurus terlarang tidak boleh membunuh di duel persahabatan, walau vitalitas maksimalnya hampir habis
+for (const [jenis, maks, ada] of [['latih', 2, 0], ['murid', 4, 0], ['latih', 6, 1], ['dendam', 2, 1]]) {
+  const G = duniaBaru({ nama: 'T', jk: 'L', desa: 'kirimori', klan: null, benih: 8 }), p = pemain(G); p.umur = 60; p.vitMaks = p.vit = maks;
+  G.jurus.x = { id: 'x', nama: 'X', elemen: 'api', fungsi: 'tunggal', terlarang: true, daya: 20, eksposur: {} }; p.jurus = ['x'];
+  mulaiDuel(G, jenis, { event: 'berpasangan', pilihan: 0, ctx: { target: hidup(G).find(o => o.id !== p.id && o.umur > 20).id } });
+  assert.equal(jurusDuel(G).length, ada, `${jenis} ${maks}`);
+  if (ada && !JENIS[jenis].mati) { jawabDuel(G, 'jurus', 'x'); assert(!G.gugur); }
+}
 // Bakar umur selalu memotong vitalitas maksimal secara permanen
 { const G = duniaBaru({ nama: 'B', jk: 'L', desa: 'kirimori', klan: null, benih: 5 }); pemain(G).umur = 15; const v = pemain(G).vitMaks; A.bakarUmur(G); assert.equal(pemain(G).vitMaks, v - 4); assert.equal(A.sisaAksi(G), 4); assert(A.bakarUmur(G).galat); }
 

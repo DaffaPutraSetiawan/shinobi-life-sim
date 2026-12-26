@@ -57,7 +57,8 @@ export function jurusDuel(G) {
   if (d.jurus) return [];
   const daya = id => { const j = G.jurus[id]; return dayaJurus(G, j) * (j.fungsi === 'tunggal' ? 1.25 : 1) * ((j.eksposur[d.lawan.desa] || 0) >= 100 ? 0.5 : 1); };
   const urut = p.jurus.slice().sort((a, b) => daya(b) - daya(a));
-  return [urut.find(i => !G.jurus[i].terlarang), urut.find(i => G.jurus[i].terlarang)].filter(Boolean).map(id => ({ id, persen: Math.round(jepit((p.atr.teknik - d.lawan.atr.teknik) / 80 + 0.25 + daya(id) / 45, 0.15, 0.88) * 100) }));
+  return [urut.find(i => !G.jurus[i].terlarang), // Di duel persahabatan, harga jurus terlarang tidak boleh sampai membunuh pemakainya.
+    JENIS[d.jenis].mati || p.vitMaks > 4 ? urut.find(i => G.jurus[i].terlarang) : null].filter(Boolean).map(id => ({ id, persen: Math.round(jepit((p.atr.teknik - d.lawan.atr.teknik) / 80 + 0.25 + daya(id) / 45, 0.15, 0.88) * 100) }));
 }
 export const peluangKabur = G => Math.round(jepit(0.5 + (pemain(G).atr.intrik - G.duel.lawan.atr.intrik) / 70, 0.15, 0.9) * 100);
 
