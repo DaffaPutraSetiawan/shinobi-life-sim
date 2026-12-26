@@ -8,6 +8,7 @@ import { politikMusiman } from './politik.js';
 import { okashiraMusiman } from './okashira.js';
 import { sindikatMusiman } from './sindikat.js';
 import { mataMusiman } from './mata.js';
+import { krisisPemain, turnamenPemain, kaliBiaya } from './bencana.js';
 import { ringkasHidup } from './kisah.js';
 import { panduanMusiman } from './panduan.js';
 import { cekTarget, tutupTarget, warisTarget } from './target.js';
@@ -16,7 +17,8 @@ import { pusakaMusiman, bonusPusaka, wafatPusaka, warisPusaka } from './pusaka.j
 import { segarkanGelap, curigaMusiman } from './gelap.js';
 import { buronMusiman, pulangkanPewaris } from './buron.js';
 
-export const biayaHidup = p => (p.umur < 12 ? 0 : 10 + (p.buron ? 8 : Math.max(0, p.pangkat - 1) * 18) + (p.pasangan ? 12 : 0) + p.anak.length * 10 + Math.round(Math.max(0, p.ryo - 500) * 0.04)); // makin kaya, makin besar rumah tangganya
+export const biayaHidup = (G, p = pemain(G)) => (p.umur < 12 ? 0 : Math.round(biayaDasar(p) * kaliBiaya(G)));
+const biayaDasar = p => (10 + (p.buron ? 8 : Math.max(0, p.pangkat - 1) * 18) + (p.pasangan ? 12 : 0) + p.anak.length * 10 + Math.round(Math.max(0, p.ryo - 500) * 0.04)); // makin kaya, makin besar rumah tangganya
 
 function tubuhPemain(G) {
   const p = pemain(G);
@@ -25,7 +27,7 @@ function tubuhPemain(G) {
   p.stress = jepit(p.stress - 3 - bonusPusaka(G, 'tenang'), 0, 100);
   if (p.umur % 1 === 0 && p.umur > 40) { p.atr.tempur = Math.max(1, p.atr.tempur - (p.umur > 50 ? 1.5 : 1)); p.vitMaks -= 1; p.vit = Math.min(p.vit, p.vitMaks); }
   if (p.umur === 12 && p.pangkat === 0) { p.pangkat = 1; catat(G, 'Kamu lulus akademi dan menjadi Genin.', 'pribadi'); }
-  const b = biayaHidup(p);
+  const b = biayaHidup(G);
   if (p.umur >= 12) {
     if (!p.buron) p.ryo += p.pangkat * 10; // tunjangan pangkat
     if (p.ryo < b) { p.ryo = 0; p.stress = jepit(p.stress + 8, 0, 100); if (!G.bokek) catat(G, 'Uangmu tidak cukup untuk biaya hidup. Stress naik tiap musim sampai kamu punya penghasilan lagi.', 'pribadi'); G.bokek = true; } else { p.ryo -= b; G.bokek = false; }
@@ -62,6 +64,8 @@ export function musimBerikutnya(G) {
   pusakaMusiman(G);
   muridMusiman(G);
   panduanMusiman(G);
+  krisisPemain(G);
+  turnamenPemain(G);
   cekTarget(G);
   curigaMusiman(G);
   buronMusiman(G);

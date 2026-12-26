@@ -72,8 +72,33 @@ function ciriDesa(desa, m, musim) {
 // Balai Dewan: pilar merah, tangga batu, dan lambang besar di bawah atap. Menggantikan akademi di peta orang dewasa.
 const dewan = (x, y, warna, R) => `${R}<g fill="#b3263a">${[-58, -34, 26, 50].map(d => `<rect x="${x + d}" y="${y - 45}" width="9" height="45"/>`).join('')}</g><circle cx="${x}" cy="${y - 62}" r="15" fill="#fff"/><circle cx="${x}" cy="${y - 62}" r="9" fill="${warna}"/><path d="M${x - 36} ${y}h72l8 8h-88ZM${x - 46} ${y + 8}h92l8 8h-108Z" fill="#b9b4ac"/><path d="M${x - 46} ${y + 8}h92v3h-92Z" fill="#8f8a83"/>`;
 
-export function pemandangan(desa, musim, dewasa = false) {
-  const liar = desa === 'lembah', m = liar ? { ...PALET[musim], tanah: LEMBAH[musim][0], tanah2: LEMBAH[musim][1] } : PALET[musim], g = desa + musim, atap = { kirimori: '#34566b', tetsugake: '#7a2f2c', kuroshio: '#2b3a63', lembah: '#4d4358' }[desa];
+// ---------- Kejadian besar ----------
+// Kain merah di pintu, tenda tabib, dan asap dupa.
+function wabah() {
+  const kain = (id, w, dy = 0) => { const [x, y] = TITIK[id], h = w * 0.27, a = w * 0.13; return `<path d="M${x - a} ${y - h + dy}h${a * 2}v8h-${a * 2}Z" fill="#d11f3a"/><path d="M${x + a - 9} ${y - h + dy}h9l4 ${h * 0.72}l-7-6l-7 5Z" fill="#a8142c"/>`; };
+  const tenda = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="2" cy="2" rx="38" ry="6" fill="#14243a" opacity=".2"/><path d="M-34 0L-24-28H24L34 0Z" fill="#f6f2e8"/><path d="M0-28H24L34 0H8Z" fill="#cfc7b4"/><path d="M-8 0L0-24L8 0Z" fill="#4a3a35"/><circle cx="-17" cy="-13" r="5" fill="#3d8f5e"/></g>`;
+  const asap = (x, y) => `<path d="M${x} ${y}q-16-26 0-50t-2-54q-6-22 8-40" stroke="#eef0ea" stroke-width="13" fill="none" stroke-linecap="round" opacity=".5"/>`;
+  return `${kain('rumah', 104)}${kain('kedai', 100, 6)}${kain('klinik', 96)}${kain('balai', 84)}${tenda(318, 462, 1)}${tenda(150, 500, 0.9)}${tenda(334, 498, 0.8)}${asap(292, 380)}${asap(742, 372)}${asap(424, 520)}`;
+}
+// Tanah retak dan gerobak kosong.
+const paceklik = () => `<g stroke="#8a6a3c" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"><path d="M60 372l34 14l-8 26l30 16M94 386l30-12M116 428l-26 20"/><path d="M742 330l28 20l34-8l18 24M770 350l-10 26"/><path d="M596 480l30 12l28-10l24 18M626 492l-6 22l22 12"/><path d="M118 562l34-8l22 20l36-6M174 574l-8 26"/><path d="M764 552l28 14l36-12l30 18M792 566l-8 22M828 554l8-16"/><path d="M330 356l24 14l28-6M354 370l-6 18"/></g><g transform="translate(560 398)"><path d="M-30-18H26l-6 16H-24Z" fill="#8a5f3c"/><path d="M26-16l26-8" stroke="#5a3b2e" stroke-width="5"/><circle cx="-4" cy="0" r="11" fill="none" stroke="#4a3027" stroke-width="5"/></g>`;
+// Untaian bendera, dan arena di desa tuan rumah.
+function pesta(tuan) {
+  const W = ['#c8243f', '#f2b632', '#2f6b57', '#fff', '#2d4d86'];
+  const tali = (a, b, c) => { let g = `<path d="M${a}Q${b} ${c}" stroke="#4a3530" stroke-width="2.5" fill="none"/>`; for (let i = 1; i < 9; i++) { const t = i / 9, [x, y] = [0, 1].map(k => (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * b[k] + t * t * c[k]); g += `<path d="M${x - 9} ${y}h18l-9 20Z" fill="${W[i % 5]}"/>`; } return g; };
+  const [x, y] = TITIK.lapangan, kerumunan = Array.from({ length: 26 }, (_, i) => { const s = Math.PI * (0.94 + i / 25 * 1.12); return `<circle cx="${x + Math.cos(s) * 122}" cy="${y - 18 + Math.sin(s) * 46}" r="9" fill="${['#e9c39b', '#3a2a2a', '#f0d3b0', '#5a3b2e'][i % 4]}"/><path d="M${x + Math.cos(s) * 122 - 11} ${y + 4 + Math.sin(s) * 46}q11-22 22 0Z" fill="${W[(i * 3) % 5]}"/>`; }).join('');
+  const arena = `${kerumunan}<ellipse cx="${x}" cy="${y + 12}" rx="112" ry="34" fill="#8a5f3c"/><ellipse cx="${x}" cy="${y}" rx="112" ry="34" fill="#e8cf9c"/><ellipse cx="${x}" cy="${y}" rx="88" ry="25" fill="none" stroke="#fff" stroke-width="5"/>${DESA_UTAMA.map((d, i) => { const bx = x - 74 + i * 74; return `<path d="M${bx} ${y - 58}v-74" stroke="#3a2a2a" stroke-width="5"/><path d="M${bx + 2} ${y - 130}q18 8 34 0v40q-16 8-34 0Z" fill="${DESA[d].warna}"/><circle cx="${bx + 19}" cy="${y - 108}" r="7" fill="#fff"/>`; }).join('')}`;
+  return `${tali([359, 104], [300, 200], [214, 216])}${tali([551, 104], [610, 200], [700, 222])}${tali([232, 384], [420, 470], [660, 392])}${tuan ? arena : ''}`;
+}
+
+// kini: 'wabah', 'paceklik', 'turnamen', atau 'arena' (tuan rumah turnamen)
+export function pemandangan(desa, musim, dewasa = false, kini = null) {
+  const liar = desa === 'lembah', kering = kini === 'paceklik' && (musim === 3 ? { tanah: '#e6dcc4', tanah2: '#d3c4a0' } : { tanah: '#d9bf7c', tanah2: '#c5a45f', daun: ['#b08a4a', '#8f6c38'], tengah: '#b09a5e', gugur: '#a8803f' }), m = { ...warnaDasar(liar, musim), ...kering };
+  return lukis(desa, musim, dewasa, kini, liar, m);
+}
+const warnaDasar = (liar, musim) => (liar ? { ...PALET[musim], tanah: LEMBAH[musim][0], tanah2: LEMBAH[musim][1] } : PALET[musim]);
+function lukis(desa, musim, dewasa, kini, liar, m) {
+  const g = desa + musim, atap = { kirimori: '#34566b', tetsugake: '#7a2f2c', kuroshio: '#2b3a63', lembah: '#4d4358' }[desa];
   const R = (id, w, n, hias) => rumah(TITIK[id][0], TITIK[id][1], w, n, atap, m, musim, hias);
   const awan = (x, y, w) => `<path d="M${x} ${y}h${w}a9 9 0 0 1 0 18h-${w * 0.3}a9 9 0 0 0 0 18h-${w * 0.45}a9 9 0 0 1 0-18h-${w * 0.25}a9 9 0 0 1 0-18Z" fill="#fff" opacity=".78"/>`;
   const [lx, ly] = TITIK.lapangan, [kx, ky] = TITIK.kedai, [cx, cy] = TITIK.klinik, [mx] = TITIK.markas;
@@ -84,7 +109,7 @@ export function pemandangan(desa, musim, dewasa = false) {
   ${ciriDesa(desa, m, musim)}${awan(60, 150, 190)}${awan(680, 196, 170)}
   <path d="M-10 292Q200 250 420 276Q660 300 910 262V650H-10Z" fill="${m.tanah}"/><path d="M-10 420Q220 380 470 430Q700 470 910 410V650H-10Z" fill="${m.tanah2}"/>
   <path d="M440 200Q470 260 430 320Q392 380 450 440Q500 500 440 650H536Q570 500 506 430Q456 380 492 320Q520 250 474 200Z" fill="${m.jalan}"/><path d="M262 264Q360 300 440 310L430 330Q340 320 250 280ZM652 270Q570 310 486 318L492 336Q600 326 668 284ZM226 422Q330 440 450 434L456 452Q320 462 222 436ZM668 430Q600 450 506 444L514 460Q610 470 676 444Z" fill="${m.jalan}"/>
-  ${musim === 3 || liar ? '' : `<ellipse cx="820" cy="560" rx="120" ry="38" fill="#5d9cc0"/><path d="M770 556h40M820 570h50" stroke="#fff" stroke-width="3" opacity=".6"/>`}
+  ${kini === 'paceklik' ? paceklik() : musim === 3 || liar ? '' : `<ellipse cx="820" cy="560" rx="120" ry="38" fill="#5d9cc0"/><path d="M770 556h40M820 570h50" stroke="#fff" stroke-width="3" opacity=".6"/>`}
   ${bulatan(150, 330, 1.1, m)}${bulatan(770, 330, 1.2, m)}${bulatan(356, 300, 0.7, m)}${bulatan(556, 292, 0.7, m)}
   ${R('markas', 130, liar ? 1 : 2, `<path d="M${mx - 96} 200V96M${mx + 96} 200V96" stroke="#3a2a2a" stroke-width="5"/><path d="M${mx - 94} 98q16 8 30 0v52q-14 8-30 0ZM${mx + 98} 98q16 8 30 0v52q-14 8-30 0Z" fill="${DESA[desa].warna}"/><circle cx="${mx - 79}" cy="126" r="8" fill="#fff"/><circle cx="${mx + 113}" cy="126" r="8" fill="#fff"/>`)}
   ${R('balai', 84, liar ? 2 : 3)}${liar ? gerbang(...TITIK.gerbang) : dewasa ? dewan(...TITIK.dewan, DESA[desa].warna, R('dewan', 124, 2)) : R('akademi', 124, 2)}
@@ -93,8 +118,10 @@ export function pemandangan(desa, musim, dewasa = false) {
   ${liar ? sindikat(...TITIK.sindikat, rumah(...TITIK.sindikat, 84, 2, '#33283f', m, musim)) : gang(...TITIK.gang, musim)}
   ${bulatan(806, 470, 1.2, m)}${R('rumah', 104, 1)}${bulatan(236, 590, 1.2, m)}
   <ellipse cx="${lx}" cy="${ly}" rx="84" ry="26" fill="${m.jalan}"/><g stroke="#5a3b2e" stroke-width="9" stroke-linecap="round"><path d="M${lx - 36} ${ly}v-52M${lx - 54} ${ly - 36}h36M${lx + 34} ${ly + 4}v-52M${lx + 16} ${ly - 32}h36"/></g><circle cx="${lx - 36}" cy="${ly - 58}" r="11" fill="#e8d2a2"/><circle cx="${lx + 34}" cy="${ly - 54}" r="11" fill="#e8d2a2"/>
+  ${kini === 'wabah' ? wabah() : kini === 'turnamen' || kini === 'arena' ? pesta(kini === 'arena') : ''}
   ${desa === 'kirimori' ? cemara(30, 650, 2, '#1f5344', musim === 3) + cemara(880, 660, 2.2, '#1f5344', musim === 3) : bulatan(26, 650, 2.1, m) + bulatan(884, 660, 2.2, m)}
-  <g class="jatuh" fill="${m.gugur}">${Array.from({ length: 12 }, (_, i) => `<ellipse cx="${(i * 83 + 40) % 900}" cy="${(i * 149) % 600}" rx="${musim === 3 ? 4 : 6}" ry="${musim === 3 ? 4 : 3}" style="animation-delay:-${i * 1.3}s"/>`).join('')}</g></svg>`;
+  ${kini === 'wabah' ? '<rect width="900" height="650" fill="#4c5a4a" opacity=".2"/>' : ''}
+  <g class="jatuh" fill="${m.gugur}">${Array.from({ length: 12 }, (_, i) => `<ellipse ${kini === 'turnamen' || kini === 'arena' ? `fill="${['#c8243f', '#f2b632', '#2f6b57', '#fff'][i % 4]}" ` : ''}cx="${(i * 83 + 40) % 900}" cy="${(i * 149) % 600}" rx="${musim === 3 ? 4 : 6}" ry="${musim === 3 ? 4 : 3}" style="animation-delay:-${i * 1.3}s"/>`).join('')}</g></svg>`;
 }
 
 // ---------- Mode Dunia ----------

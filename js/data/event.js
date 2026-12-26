@@ -587,6 +587,100 @@ export const EVENT = [
       { teks: 'Balik kertasnya dan mulai menulis lagi', dampak: { wawasan: 2, stress: -5 }, hasil: 'Tulisanmu kali ini lebih rapi. Cita-citanya tidak.' },
     ] },
 
+  // ---------- Wabah ----------
+  { id: 'wabah_mulai', kat: 'Wabah', judul: 'Kain merah di pintu', syarat: { pemicu: 'krisis' },
+    narasi: 'Tiga rumah di ujung jalan mengikat kain merah di pintunya pagi ini. Sore harinya, tujuh. Tabib {desa} meminta relawan, lalu meminta masker, lalu berhenti meminta.',
+    pilihan: [
+      { teks: 'Jadi relawan di rumah tabib', dampak: { wabahLawan: 1, rep: 9, jasa: 3, vit: -10, stress: 6 }, hasil: 'Kamu belajar mengganti perban dalam gelap, dan mengingat nama orang dari suara batuknya.' },
+      { teks: 'Kurung keluarga di rumah sampai reda', dampak: { lindungi: true, ryo: -90, stress: 5 }, hasil: 'Kamu memaku jendela dari dalam dan menyebutnya permainan. Tidak ada yang tertipu, tetapi semua ikut bermain.' },
+      { teks: 'Jual obat ke rumah yang mampu', dampak: { ryo: 170, rep: -9 }, hasil: 'Sekantong uang untuk sekantong akar kering. Pembelinya tidak menawar. Itu yang mengganggumu.' },
+    ] },
+  { id: 'wabah_sakit', kat: 'Wabah', judul: 'Dahi yang terlalu panas', syarat: { pemicu: 'krisis' },
+    narasi: 'Dahi {target} panas sekali. Ia bilang hanya masuk angin, dengan suara yang tidak mirip suaranya.',
+    pilihan: [
+      { teks: 'Beli obat terbaik', dampak: { ryo: -130, trust: 8, lindungi: true }, hasil: 'Obatnya sangat pahit sehingga {target} marah. Kamu belum pernah sesenang itu melihat orang marah.' },
+      { teks: 'Rawat sendiri siang dan malam', ket: 'Kalau gagal, ia bisa meninggal', cek: { atribut: 'wawasan', sulit: 44 }, sukses: { trust: 16, stress: 6, lindungi: true }, gagal: { keluargaWafat: true }, hasil: 'Di malam keenam, demamnya turun. Kamu tertidur di lantai dengan tangan masih memegang kompres.', hasilGagal: 'Di malam keenam, rumah itu menjadi sangat tenang.' },
+      { teks: 'Bawa ke kuil pegunungan, jauh dari desa', dampak: { trust: 6, stress: 12, vit: -8, lindungi: true }, hasil: 'Kamu menggendongnya dua hari mendaki. Udara di atas sana dingin, bersih, dan cukup.' },
+    ] },
+  { id: 'wabah_sumur', kat: 'Wabah', judul: 'Titik-titik di peta', syarat: { pemicu: 'krisis' },
+    narasi: 'Kamu menandai setiap rumah yang sakit di peta {desa}. Titik-titiknya membentuk lingkaran, dan di tengahnya ada satu sumur.',
+    pilihan: [
+      { teks: 'Tutup sumurnya malam ini juga', cek: { atribut: 'wawasan', sulit: 56 }, sukses: { wabahLawan: 9, rep: 16, wawasan: 2 }, gagal: { rep: -3, stress: 6 }, hasil: 'Orang-orang marah selama tiga hari. Di hari keempat, tidak ada kain merah baru.', hasilGagal: 'Ternyata bukan sumur itu. Kamu menutup satu-satunya air bersih di jalan itu.' },
+      { teks: 'Serahkan petanya kepada tabib', dampak: { wabahLawan: 1, rep: 5, jasa: 2 }, hasil: 'Tabib memandangi peta itu lama sekali, lalu memutar kursinya supaya kamu bisa duduk.' },
+      { teks: 'Simpan dulu. Kamu belum yakin', dampak: { stress: 7 }, hasil: 'Minggu berikutnya kamu menambahkan sembilan titik. Lingkarannya makin rapi.' },
+    ] },
+  { id: 'wabah_gerbang', kat: 'Wabah', judul: 'Belum sakit', syarat: { pemicu: 'krisis' },
+    narasi: 'Sebuah keluarga ingin keluar dari {desa} malam ini. Perintahnya jelas: tidak ada yang keluar. Anak bungsu mereka belum sakit.',
+    pilihan: [
+      { teks: 'Suruh mereka kembali', dampak: { rep: 2, stress: 9 }, hasil: 'Mereka berbalik tanpa membantah. Anak itu melambai kepadamu, karena tidak ada yang menjelaskan apa-apa kepadanya.' },
+      { teks: 'Buka gerbang sebentar', ket: 'Wabah bisa sampai ke desa lain', dampak: { wabahSebar: true, stress: 4 }, hasil: 'Engselnya berbunyi sangat pelan. Kamu yang meminyakinya sore tadi.' },
+      { teks: 'Antar anaknya saja ke rumah bibinya di gunung', dampak: { vit: -7, stress: -4, rep: 3 }, hasil: 'Ia bertanya tentang setiap burung sepanjang jalan. Kamu mengarang nama untuk separuhnya.' },
+    ] },
+
+  // ---------- Paceklik ----------
+  { id: 'paceklik_mulai', kat: 'Paceklik', judul: 'Harga sebelum makan siang', syarat: { pemicu: 'krisis' },
+    narasi: 'Hujan tidak datang, lalu datang terlalu banyak, lalu berhenti sama sekali. Harga beras di {desa} naik dua kali sebelum makan siang.',
+    pilihan: [
+      { teks: 'Sumbangkan isi lumbungmu', dampak: { ryo: -140, rep: 11, dukungan: 8, stress: -4 }, hasil: 'Kamu makan ubi selama sebulan. Tetanggamu juga, dan itu membuat ubinya lebih enak.' },
+      { teks: 'Timbun beras sebelum harganya naik lagi', dampak: { ryo: -110, timbun: true }, hasil: 'Gudangmu penuh. Kamu menambah satu gembok, lalu satu lagi.' },
+      { teks: 'Hemat dan bertahan', dampak: { stress: 6 }, hasil: 'Kamu menemukan tujuh cara memasak lobak. Tidak satu pun berhasil.' },
+    ] },
+  { id: 'paceklik_jual', kat: 'Paceklik', judul: 'Antrean tanpa suara', syarat: { pemicu: 'krisis' },
+    narasi: 'Karung berasmu masih utuh, dan harganya sudah empat kali lipat. Di depan gudang, orang mengantre tanpa bersuara.',
+    pilihan: [
+      { teks: 'Jual dengan harga pasar', dampak: { ryo: 420, rep: -10, timbun: false }, hasil: 'Semua karung habis dalam satu jam. Tidak ada yang berterima kasih, dan tidak ada yang lupa.' },
+      { teks: 'Jual dengan harga lama', dampak: { ryo: 120, rep: 8, timbun: false }, hasil: 'Orang pertama di antrean menghitung uangnya tiga kali, mengira ia yang salah.' },
+      { teks: 'Buka pintunya. Gratis', dampak: { rep: 17, dukungan: 10, stress: -10, timbun: false }, hasil: 'Malam itu ada asap dapur dari setiap rumah. Kamu menghitungnya dari atap.' },
+    ] },
+  { id: 'paceklik_karavan', kat: 'Paceklik', judul: 'Perampok yang kurus', syarat: { pemicu: 'krisis' },
+    narasi: 'Karavan beras terakhir dari selatan dihentikan perampok di tanjakan. Perampoknya kurus sekali, dan pedangnya terlihat terlalu berat untuk mereka.',
+    pilihan: [
+      { teks: 'Rebut kembali berasnya', cek: { atribut: 'tempur', sulit: 50 }, sukses: { rep: 7, jasa: 3, paceklikLawan: 1 }, gagal: { vit: -16, stress: 4 }, hasil: 'Pertarungannya singkat. Kamu meninggalkan satu karung di tepi jalan dan tidak menuliskannya di laporan.', hasilGagal: 'Orang lapar bertarung tanpa aturan. Kamu yang tidak siap.' },
+      { teks: 'Tawarkan bagi dua', cek: { atribut: 'karisma', sulit: 48 }, sukses: { rep: 9, paceklikLawan: 1, stress: -4 }, gagal: { vit: -10, stress: 5 }, hasil: 'Mereka bahkan membantu mendorong gerobaknya sampai puncak.', hasilGagal: 'Mereka pernah mendengar janji seperti itu. Orang yang mengatakannya juga berpakaian bagus.' },
+      { teks: 'Pura-pura tidak melihat', dampak: { stress: 7, rep: -2 }, hasil: 'Kamu mengambil jalan memutar. Perutmu berbunyi sepanjang jalan.' },
+    ] },
+  { id: 'paceklik_pintu', kat: 'Paceklik', judul: 'Ketukan yang sangat sopan', syarat: { pemicu: 'krisis' },
+    narasi: 'Dua anak mengetuk pintu dapurmu dan bertanya, dengan sangat sopan, apakah ada kulit ubi yang mau dibuang.',
+    pilihan: [
+      { teks: 'Beri mereka makan sampai musim panen', dampak: { ryo: -60, stress: -9, rep: 4 }, hasil: 'Mereka mencuci piring tanpa diminta dan menyusunnya dari yang paling kecil.' },
+      { teks: 'Ajari mereka mencari umbi liar', dampak: { wawasan: 1, stress: -4, rep: 2 }, hasil: 'Seminggu kemudian mereka mengajarimu tempat yang lebih bagus.' },
+      { teks: 'Tutup pintunya pelan-pelan', dampak: { stress: 12 }, hasil: 'Mereka mengucapkan terima kasih kepada pintu yang tertutup.' },
+    ] },
+
+  // ---------- Turnamen Lima Tahunan ----------
+  { id: 'turnamen_undangan', kat: 'Turnamen', judul: 'Turnamen Lima Tahunan', syarat: { pemicu: 'turnamen' },
+    narasi: ['Lima tahun sekali, tiga desa menurunkan senjata dan menaikkan bendera. Tahun ini arenanya di {tuan}. Namamu ada di undangan, dieja hampir benar.', 'Jalan ke {tuan} penuh gerobak, bendera, dan orang yang mengaku kenal juara lima tahun lalu. Panitia menyimpan satu tempat kosong untukmu.', 'Bahkan perang berhenti untuk turnamen. Di {tuan}, orang yang bulan lalu saling mengejar kini mengantre mi di gerobak yang sama.'],
+    pilihan: [
+      { teks: 'Ikut bertanding', ket: 'Tiga babak duel, tidak mematikan. Hadiah juara 420 Ryo', dampak: { turnamenBabak: 1 }, hasil: 'Kamu menggantungkan papan namamu di dinding undian. Tanganmu tidak gemetar. Papannya yang gemetar.' },
+      { teks: 'Menonton bersama keluarga dan regu', dampak: { stress: -16, trustRegu: 5, turnamenSelesai: true }, hasil: 'Kalian berteriak sampai serak untuk orang yang tidak kalian kenal.' },
+      { teks: 'Pasang taruhan pada kuda hitam', cek: { atribut: 'wawasan', sulit: 54 }, sukses: { ryo: 190, turnamenSelesai: true }, gagal: { ryo: -70, stress: 4, turnamenSelesai: true }, hasil: 'Bandarnya membayar sambil menatapmu, berusaha mengingat wajahmu.', hasilGagal: 'Kuda hitammu tersandung tali sandalnya sendiri di detik keempat.' },
+    ] },
+  { id: 'turnamen_topeng', kat: 'Turnamen', judul: 'Peserta tanpa nama', syarat: { pemicu: 'turnamen' },
+    narasi: 'Arena di {tuan} menerima peserta bertopeng. Itu tradisi lama, dan juga undangan yang sangat bodoh bagi seorang buronan. Pedagang di lembah sudah menjual topengnya.',
+    pilihan: [
+      { teks: 'Daftar dengan nama palsu', ket: 'Tiga babak duel. Kalau juara, topengmu harus dibuka', dampak: { turnamenBabak: 1 }, hasil: 'Petugas menulis nama palsumu tanpa mengangkat kepala. "Yang ketujuh hari ini," gumamnya.' },
+      { teks: 'Copet penonton yang bersorak', cek: { atribut: 'intrik', sulit: 54 }, sukses: { ryo: 170, turnamenSelesai: true }, gagal: { buruan: 40, vit: -8, turnamenSelesai: true }, hasil: 'Orang tidak menjaga kantongnya saat sedang bahagia.', hasilGagal: 'Yang kamu copet ternyata copet juga.' },
+      { teks: 'Tunggu kabarnya di api unggun', dampak: { stress: -7, turnamenSelesai: true }, hasil: 'Seorang kurir memeragakan seluruh final sendirian, termasuk suara penontonnya.' },
+    ] },
+  { id: 'turnamen_1', kat: 'Turnamen', judul: 'Babak pertama', syarat: { pemicu: 'turnamen' },
+    narasi: '{target} dari {musuh} menyapamu dengan anggukan kecil. Di tribun, penjual kacang sudah menyebut namamu bersama angka taruhan tujuh banding satu.',
+    pilihan: [
+      { teks: 'Masuk arena', duel: 'turnamen', sukses: { turnamenBabak: 2, rep: 3 }, gagal: { turnamenSelesai: true, vit: -10, rep: 1 }, seri: { turnamenSelesai: true, vit: -5, rep: 2 }, hasil: 'Penjual kacang mengubah papannya jadi tiga banding satu.', hasilGagal: 'Lawanmu membantumu berdiri dan berbisik, "Lututmu bicara terlalu keras."' },
+      { teks: 'Undur diri dengan hormat', dampak: { turnamenSelesai: true, rep: -2 }, hasil: 'Kamu membungkuk dan keluar lewat pintu samping. Di luar, minya enak sekali.' },
+    ] },
+  { id: 'turnamen_2', kat: 'Turnamen', judul: 'Semifinal', syarat: { pemicu: 'turnamen' },
+    narasi: 'Tinggal empat nama di dinding undian. {target} dari {musuh} duduk bersila di tengah arena, seolah kamu yang datang terlambat ke rumahnya.',
+    pilihan: [
+      { teks: 'Masuk arena', duel: 'turnamen', sukses: { turnamenBabak: 3, rep: 5, ryo: 90 }, gagal: { turnamenSelesai: true, vit: -12, rep: 3, ryo: 60 }, seri: { turnamenSelesai: true, vit: -6, rep: 4, ryo: 60 }, hasil: 'Untuk sesaat arena itu sunyi. Lalu suaranya datang sekaligus, seperti hujan di atap seng.', hasilGagal: 'Kamu kalah, tetapi anak-anak di luar arena sudah menirukan gerakanmu.' },
+      { teks: 'Undur diri sebelum cedera', dampak: { turnamenSelesai: true, ryo: 60, rep: -1 }, hasil: 'Tabib arena memujimu. Ia satu-satunya.' },
+    ] },
+  { id: 'turnamen_3', kat: 'Turnamen', judul: 'Final', syarat: { pemicu: 'turnamen' },
+    narasi: 'Tiga pemimpin desa duduk di satu bangku panjang, dan tidak ada yang mau duduk di tengah. {target} dari {musuh} sudah berdiri di arena sejak pagi.',
+    pilihan: [
+      { teks: 'Masuk arena untuk terakhir kali', duel: 'turnamen', sukses: { turnamenJuara: true, ryo: 420, rep: 16, stress: -12 }, gagal: { turnamenSelesai: 'lawan', vit: -14, rep: 8, ryo: 150 }, seri: { turnamenSelesai: 'lawan', vit: -7, rep: 8, ryo: 180 }, hasil: 'Bendera ketiga desa turun bersamaan, lalu namamu yang naik.', hasilGagal: 'Kamu berlutut, dan seluruh tribun berdiri. Butuh sesaat untuk sadar mereka juga berdiri untukmu.' },
+      { teks: 'Usulkan juara bersama', cek: { atribut: 'karisma', sulit: 60 }, sukses: { turnamenJuara: true, hubSemua: 8, ryo: 210, rep: 13 }, gagal: { turnamenSelesai: 'lawan', rep: -4, ryo: 150 }, hasil: 'Kalian mengangkat piala itu berdua. Pegangannya memang dua, dan baru hari itu ada yang tahu kenapa.', hasilGagal: 'Tribun bersorak marah. {target} mengangkat bahu dan mengambil pialanya.' },
+    ] },
+
   // ---------- Kejadian kecil ----------
   { id: 'festival', kat: 'Desa', judul: 'Malam lampion', jeda: 20, syarat: { tempat: 'desa', fase: 'aktif', musim: 1 },
     narasi: 'Seluruh {desa} turun ke jalan. Untuk satu malam, tidak ada yang bertanya pangkat.',
@@ -637,8 +731,8 @@ export const EVENT = [
       { teks: 'Jual ke pedagang lewat', cek: { atribut: 'karisma', sulit: 42 }, sukses: { ryo: 90, rep: 1 }, gagal: { ryo: 20 }, hasil: 'Kamu dapat bagian yang adil, dan sedikit lebih.', hasilGagal: 'Pedagang itu lebih pandai menawar dari kelihatannya.' },
       { teks: 'Simpan untuk musim paceklik', dampak: { wawasan: 2, jasa: 1 }, hasil: 'Tidak ada yang berterima kasih sekarang. Mereka akan melakukannya nanti.' },
     ] },
-  { id: 'turnamen', kat: 'Desa', judul: 'Pertandingan antar-desa', target: 'pesaing', jeda: 32, syarat: { tempat: 'desa', fase: 'aktif', umurMin: 15, umurMax: 45 },
-    narasi: 'Sekali dalam beberapa tahun, tiga desa berkelahi dengan aturan dan penonton. Lawanmu, {target} dari {musuh}, membungkuk lebih rendah dari yang diperlukan.',
+  { id: 'turnamen', kat: 'Desa', judul: 'Pertandingan persahabatan', target: 'pesaing', jeda: 40, syarat: { tempat: 'desa', fase: 'aktif', umurMin: 15, umurMax: 45 },
+    narasi: 'Regu dari {musuh} singgah, dan dalam satu jam sudah ada lingkaran di tanah, penonton, dan taruhan kecil. {target} membungkuk lebih rendah dari yang diperlukan.',
     pilihan: [
       { teks: 'Bertarung untuk menang', duel: 'turnamen', sukses: { ryo: 140, rep: 10, stress: -5 }, gagal: { vit: -12, rep: 1 }, hasil: 'Penonton berdiri. Bahkan orang {musuh} bertepuk tangan, pelan.', hasilGagal: 'Kamu kalah, dan lawanmu yang membantumu berdiri.' },
       { teks: 'Pamerkan teknik, bukan tenaga', cek: { atribut: 'teknik', sulit: 58 }, sukses: { rep: 12, teknik: 1 }, gagal: { rep: -3, stress: 6 }, hasil: 'Tidak ada yang ingat siapa pemenangnya. Semua ingat apa yang kamu lakukan.', hasilGagal: 'Segel kelimamu salah. Penonton mengira itu bagian dari pertunjukan.' },

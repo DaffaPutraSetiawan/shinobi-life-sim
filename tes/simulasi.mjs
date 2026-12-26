@@ -18,6 +18,7 @@ import * as K from '../js/mesin/pusaka.js';
 import * as D from '../js/mesin/murid.js';
 import * as H from '../js/mesin/kisah.js';
 import * as T from '../js/mesin/target.js';
+import * as B from '../js/mesin/bencana.js';
 import { TARGET } from '../js/data/target.js';
 import * as U from '../js/mesin/panduan.js';
 import { DIDIK } from '../js/data/murid.js';
@@ -98,7 +99,7 @@ function satuAksi(G) {
     assert(!h.galat, h.galat); stat.murid.latih++;
   }
   else if (p.umur >= 18 && !p.tempa && !K.penuh(G) && p.ryo > BIAYA_TEMPA + 150 && Math.random() < 0.1) { h = K.tempa(G, Object.keys(PUSAKA)[acakJs(8)], ''); stat.pusaka.tempa++; }
-  else if (p.vit < 45 && p.ryo >= A.biayaKlinik(p)) h = A.berobat(G);
+  else if (p.vit < 45 && p.ryo >= A.biayaKlinik(G)) h = A.berobat(G);
   else if (p.vit < 35 || p.stress > 68) h = A.istirahat(G);
   else if (G.ganda && bisaGelap(p) && Math.random() < 0.45) {
     // Bot kehidupan ganda: bersihkan jejak saat panas, selain itu ambil kontrak terbaik. Versi ceroboh tidak pernah bersih-bersih.
@@ -145,6 +146,9 @@ for (let i = 0; i < N; i++) {
       if (!jagaJ && p.pangkat === 3) { jagaJ = true; stat.umurJonin.push(p.umur); }
     }
     stat.musim++;
+    { const k = G.krisis, s = (stat.krisis ??= { wabah: 0, paceklik: 0, musim: 0, korban: [], juara: 0, turnamen: 0 }); if (k) { s.musim++; assert(k.jenis === 'paceklik' ? k.sisa > 0 : Object.values(k.kena).every(n => n > 0) && Object.keys(k.kena).length); if (k.sejak !== G.catatKrisis) { G.catatKrisis = k.sejak; s[k.jenis]++; G.korbanKini = k; } }
+      if (!k && G.korbanKini) { if (G.korbanKini.jenis === 'wabah') s.korban.push(G.korbanKini.korban); G.korbanKini = null; }
+      if (G.turnamen && G.musim === 2) assert(G.turnamen.juara || !hidup(G).length, 'turnamen tanpa juara'); if (B.sedangTurnamen(G)) s.turnamen++; if (G.gugur) s.juara += pemain(G).juara || 0; }
     { const p = pemain(G); if (T.perluTarget(G)) { const a = T.tawaran(G); assert(a.length <= 3 && new Set(a).size === a.length); assert.deepEqual(T.tawaran(G), a, 'tawaran harus tetap'); if (a.length) { const t = a[acakJs(a.length)]; assert(T.pilihTarget(G, t.id).ok); ((stat.target ??= {})[t.id] ??= { ambil: 0, dapat: 0 }).ambil++; } else T.tanpaTarget(G); }
       if (p.target) { const k = T.kemajuan(G); assert(k.nilai >= 0 && k.nilai <= k.maks); }
       const l = U.pelajaran(G); if (l) { assert(!/[{}]|undefined/.test(l.teks)); stat.pelajaran = (stat.pelajaran || 0) + 1; if (l.umur === 9 && !l.sudah && !G.antre.length) { assert(U.mulaiLatihanDuel(G).mulai); layaniEvent(G); assert(G.kali.berpasangan, 'duel pelajaran tidak muncul'); assert(U.kerjakan(G, 'jawab')); } else if (l.aksi[0]) U.kerjakan(G, l.aksi[0]); if (!G.gugur) assert(U.pelajaran(G).sudah || l.umur === 9); } if (G.generasi > 1) assert(!U.pelajaran(G)); }
@@ -248,6 +252,7 @@ console.log('Jenis duel', JSON.stringify(stat.jenisDuel));
 { const { umur, ...x } = stat.oka; console.log(`Okashira: naik rata-rata umur ${umur.length ? rata(umur) : '-'}`, JSON.stringify(x)); }
 console.log('Sindikat:', JSON.stringify(stat.geng)); console.log('Mata-mata:', JSON.stringify(stat.mata));
 for (const [k, e] of Object.entries(stat.era)) console.log(`Era ${k.padEnd(8)} umur wafat ${rata(e.umur)}, generasi ${rata(e.gen)}, Jonin umur ${rata(e.jonin)} (median ${e.jonin.sort((a, b) => a - b)[e.jonin.length >> 1]}, ${e.jonin.length} orang), perang ${(e.perang / e.musim * 100).toFixed(0)}%, sindikat ${(e.sindikat / e.musim * 100).toFixed(0)}%, penduduk ${(e.pop / e.musim).toFixed(0)}`);
+{ const { korban, ...x } = stat.krisis; console.log('Kejadian besar:', JSON.stringify(x), 'korban wabah rata-rata', rata(korban), 'maks', Math.max(...korban)); }
 console.log('Target:', Object.entries(stat.target).map(([k, v]) => `${k} ${v.dapat}/${v.ambil}`).join(', '), '| tidak pernah ditawarkan:', TARGET.filter(t => !stat.target[t.id]).map(t => t.id).join() || '-', '| pelajaran', stat.pelajaran);
 console.log('Julukan:', JSON.stringify(stat.julukan), 'momen per generasi', (stat.kisah / stat.baris).toFixed(1));
 { const { kuat, setia, ...x } = stat.murid; console.log('Murid:', JSON.stringify(x), 'atribut puncak saat lulus', rata(kuat), 'setia', rata(setia)); }

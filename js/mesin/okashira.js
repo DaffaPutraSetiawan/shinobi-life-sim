@@ -1,5 +1,6 @@
 // Jabatan Okashira: pemilihan, mosi, keputusan dalam dan luar negeri, dan cara kehilangannya.
 import { DESA, DESA_UTAMA, KLAN, ISTILAH } from '../data/dunia.js';
+import { krisisDi, lawanWabah } from './bencana.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
 import { orang, pemain, hidup, catat, hub, musuhPerang, terkuat, kuasa, kenang } from './keadaan.js';
 import { militer } from './dunia.js';
@@ -100,6 +101,10 @@ export const DALAM = [
   { id: 'militer', nama: 'Tambah anggaran militer', ket: 'Kekuatan desa +25, memudar perlahan', kas: 200, lakukan: G => { const d = G.desa[pemain(G).desa]; d.bonus = (d.bonus || 0) + 25; return ['Kekuatan militer +25']; }, teks: 'Bengkel senjata menyala sampai pagi selama sebulan.' },
   { id: 'klan', nama: 'Redakan klan yang paling kesal', ket: G => `Klan ${KLAN[palingKesal(G)].nama}: kepuasan +22`, kas: 160, lakukan: G => { const k = palingKesal(G); G.klan[k].puas = jepit(G.klan[k].puas + 22, 0, 100); return [`Kepuasan Klan ${KLAN[k].nama} +22`]; }, teks: 'Peti itu diterima tanpa ucapan terima kasih, yang di antara klan sudah berarti banyak.' },
   { id: 'rakyat', nama: 'Bantu rakyat', ket: 'Dukungan dan reputasi naik', kas: 140, lakukan: G => { const p = pemain(G); p.rep = jepit(p.rep + 3, -100, 100); return [...tambahDukungan(G, 13), 'Reputasi +3']; }, teks: 'Atap sekolah diperbaiki, dua jembatan diganti, dan satu patungmu ditolak dengan halus.' },
+  // Hanya muncul saat ada kejadian besar
+  { id: 'tabib', nama: 'Kerahkan semua tabib', ket: 'Wabah di desa lebih cepat reda, dukungan naik', kas: 150, tampil: G => krisisDi(G) === 'wabah', lakukan: G => { lawanWabah(G, pemain(G).desa, 2); return ['Wabah lebih cepat reda', ...tambahDukungan(G, 8)]; }, teks: 'Balai Dewan berubah jadi bangsal. Mejamu dipakai menjemur perban.' },
+  { id: 'gerbang', nama: 'Tutup gerbang desa', ket: 'Wabah tidak bisa masuk atau keluar. Bayaran misi -10% sampai reda', tampil: G => G.krisis?.jenis === 'wabah' && !G.krisis.tutup.includes(pemain(G).desa), lakukan: G => { G.krisis.tutup.push(pemain(G).desa); return ['Gerbang desa ditutup', ...tambahDukungan(G, -4)]; }, teks: 'Palang diturunkan saat matahari terbenam. Di kedua sisinya ada orang yang tidak sempat.' },
+  { id: 'lumbung', nama: 'Buka lumbung desa', ket: 'Semua klan lebih puas, dukungan naik banyak', kas: 170, tampil: G => krisisDi(G) === 'paceklik', lakukan: G => [...semuaPuas(G, 9), ...tambahDukungan(G, 12)], teks: 'Antreannya mengular sampai jembatan, dan tidak ada satu pun yang mendorong.' },
 ];
 export const statusHub = (G, d) => { const h = hub(G, pemain(G).desa, d); return h.status === 'damai' && h.aliansi ? 'aliansi' : h.status; };
 const lawanDamai = (G, d) => { const h = hub(G, pemain(G).desa, d), o = orang(G, G.desa[d].pemimpin); return Math.round(jepit(0.5 + (pemain(G).atr.karisma - (o?.atr.karisma ?? 40)) / 80 + h.nilai / 250 + (h.status === 'perang' ? Math.min(0.2, (G.hitung - h.sejak) * 0.03) : 0.12), 0.08, 0.92) * 100); };
@@ -114,7 +119,7 @@ export const LUAR = [
 const nilaiKet = (x, ...a) => (typeof x === 'function' ? x(...a) : x);
 export const ketKeputusan = (G, k, d) => nilaiKet(k.ket, G, d);
 export const bisaMemerintah = G => okashira(G) && pemain(G).keputusan !== G.hitung;
-export const kunciPerintah = (G, k, d) => (k.kas && G.desa[pemain(G).desa].kas < k.kas ? `Kas desa butuh ${k.kas}` : k.bisa && !k.bisa(G, d) ? nilaiKet(k.tolak, G, d) : null);
+export const kunciPerintah = (G, k, d) => (k.tampil && !k.tampil(G) ? 'Tidak diperlukan sekarang' : k.kas && G.desa[pemain(G).desa].kas < k.kas ? `Kas desa butuh ${k.kas}` : k.bisa && !k.bisa(G, d) ? nilaiKet(k.tolak, G, d) : null);
 export function perintahkan(G, id, d) {
   const p = pemain(G), k = [...DALAM, ...LUAR].find(x => x.id === id);
   if (!bisaMemerintah(G)) return { galat: 'Keputusan musim ini sudah diambil.' };

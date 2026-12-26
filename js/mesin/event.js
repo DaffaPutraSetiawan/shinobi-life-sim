@@ -9,6 +9,7 @@ import { mulaiDuel, pesaing, beratDuel, LUKA_MATI } from './duel.js';
 import { JENIS } from '../data/duel.js';
 import { terapkanSindikat, isKetua, ketuaLembah, penantangKetua } from './sindikat.js';
 import { terapkanMata, jabatan } from './mata.js';
+import { terapkanBencana, krisisDi } from './bencana.js';
 import { terapkanMurid, PEMILIH_MURID, pernahMurid } from './murid.js';
 import { terapkanPusaka, pilihPusaka, adaPusaka, sita as sitaPusaka } from './pusaka.js';
 import { terapkanOkashira, peluangPemilu, okashira, turunOkashira } from './okashira.js';
@@ -95,6 +96,8 @@ export function undiEventMisi(G) {
 // Kartu yang sudah tidak masuk akal karena kejadian sebelumnya di musim yang sama, misalnya jabatan lepas atau pusaka sudah hilang.
 function basi(G, a) {
   const x = G.pusaka[a.ctx.pusaka];
+  if (a.id.startsWith('wabah_')) return krisisDi(G) !== 'wabah' || (a.id === 'wabah_sakit' && (!orang(G, a.ctx.target)?.hidup || orang(G, a.ctx.target).desa !== pemain(G).desa));
+  if (a.id.startsWith('paceklik_') && a.id !== 'paceklik_jual') return krisisDi(G) !== 'paceklik';
   if (a.id === 'laporan_genting') return !okashira(G);
   if (a.id === 'mata_tertangkap') return !G.mata?.[a.ctx.musuh];
   if (a.id === 'pusaka_dicuri') return !x || !!x.hilang;
@@ -126,13 +129,13 @@ export function bukaEvent(G) {
       if (Array.isArray(e.narasi)) c.v = (G.kali[a.id] - 1) % e.narasi.length;
       a.siap = true;
     }
-    return { kartu: e, ctx: c, narasi: isi(G, Array.isArray(e.narasi) ? e.narasi[c.v || 0] : e.narasi, c), pilihan: e.pilihan.map((x, i) => ({ i, teks: isi(G, x.teks, c), kunci: kunciPilihan(p, x, c), cek: infoCek(G, x, c), duel: x.duel ? beratDuel(G, x.duel, c.target, c.musuh) : null, ket: x.duel ? ketDuel(G, x.duel) : x.dampak?.kabur ? ringkasIkut(G) : ringkas(x) })) };
+    return { kartu: e, ctx: c, narasi: isi(G, Array.isArray(e.narasi) ? e.narasi[c.v || 0] : e.narasi, c), pilihan: e.pilihan.map((x, i) => ({ i, teks: isi(G, x.teks, c), kunci: kunciPilihan(p, x, c), cek: infoCek(G, x, c), duel: x.duel ? beratDuel(G, x.duel, c.target, c.musuh) : null, ket: x.duel ? ketDuel(G, x.duel) : x.dampak?.kabur ? ringkasIkut(G) : x.ket || ringkas(x) })) };
   }
   return null;
 }
 function isi(G, t, c) {
   const p = pemain(G);
-  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab, pusaka: c.temu?.nama ?? G.pusaka[c.pusaka]?.nama, pemilik: c.temu?.dari, leluhur: G.silsilah.at(-1)?.nama, cita: c.cita };
+  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab, pusaka: c.temu?.nama ?? G.pusaka[c.pusaka]?.nama, pemilik: c.temu?.dari, leluhur: G.silsilah.at(-1)?.nama, cita: c.cita, tuan: DESA[c.tuan]?.nama };
   return t.replace(/\{(\w+)\}/g, (_, k) => m[k] ?? 'seseorang');
 }
 function kunciPilihan(p, x, c) {
@@ -168,6 +171,9 @@ function ringkas(x) {
   if (d.hubMusuh) r.push(`Hubungan ${d.hubMusuh > 0 ? 'membaik' : 'memburuk'}`);
   if (d.genting === 'siaga') r.push('Kas desa -120');
   if (d.lepasKetua) r.push('Jabatanmu lepas');
+  if (d.lindungi) r.push('Keluargamu aman dari wabah ini');
+  if (d.wabahLawan) r.push('Wabah lebih cepat reda');
+  if (d.timbun) r.push('Dijual nanti saat harga memuncak');
   if (d.didik) r.push(`Kesetiaannya ${tanda(d.didik)}`);
   if (d.muridSifat) r.push(`Ia jadi ${SIFAT[d.muridSifat].nama}`);
   if (d.anakLatih) r.push(`${ATRIBUT[d.anakLatih].nama}-nya +4`);
@@ -235,6 +241,7 @@ export function terapkan(G, d, c = {}) {
     else if (terapkanOkashira.kunci.has(k)) u.push(...(terapkanOkashira(G, k, n, t) || []));
     else if (terapkanSindikat.kunci.has(k)) u.push(...(terapkanSindikat(G, k, n) || []));
     else if (terapkanMata.kunci.has(k)) u.push(...(terapkanMata(G, k, n, c) || []));
+    else if (terapkanBencana.kunci.has(k)) u.push(...terapkanBencana(G, k, n, c));
     else if (terapkanMurid.kunci.has(k)) u.push(...terapkanMurid(G, k, n, c));
     else if (terapkanPusaka.kunci.has(k)) u.push(...terapkanPusaka(G, k, n, c));
     else if (k === 'lanjutan') G.antre.unshift({ id: n, ctx: { target: c.target, musuh: c.musuh, sebab: c.sebab } });

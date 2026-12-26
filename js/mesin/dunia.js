@@ -1,5 +1,6 @@
 // World tick: dunia bergerak tiap musim, urutan sesuai GDD 4.1.
 import { DESA, DESA_UTAMA, KLAN, ISTILAH, FUNGSI } from '../data/dunia.js';
+import { krisisDunia, turnamenDunia, musimTurnamen, kaliBayar } from './bencana.js';
 import { era, syaratUjian } from '../data/era.js';
 import { MISI, RANK, UJIAN } from '../data/misi.js';
 import { BURON } from '../data/buron.js';
@@ -65,7 +66,7 @@ function siklusHidup(G) {
     }
     if (o.hidup && peluang(G, bahayaTua(o))) { matikan(G, o, 'meninggal karena usia'); continue; }
     if (o.pangkat && o.umur < 62) {
-      const perang = musuhPerang(G, o.desa);
+      const perang = musimTurnamen(G) ? [] : musuhPerang(G, o.desa); // senjata diturunkan selama turnamen
       if (peluang(G, (perang.length ? 0.011 : 0.0016) * (G.sindikat ? 1.4 : 1))) {
         const lawan = perang.length ? pilih(G, perang) : 'lembah';
         const pelaku = pilih(G, hidup(G).filter(x => x.desa === lawan && (x.pangkat >= 2 || (lawan === 'lembah' && x.umur >= 18)) && x.id !== p.id && x.id !== p.pasangan && !p.anak.includes(x.id)));
@@ -115,7 +116,7 @@ function diplomasi(G) {
     if (h.status === 'damai' && h.nilai < -28) { ganti('siaga'); catat(G, `${nama} saling menutup perbatasan. Status: siaga.`, 'politik'); }
     else if (h.status === 'siaga') {
       if (h.nilai > -5) { ganti('damai'); catat(G, `${nama} membuka kembali jalur dagang. Status: damai.`, 'politik'); }
-      else if (h.nilai < -50 && peluang(G, 0.3) && !musuhPerang(G, a).length && !musuhPerang(G, b).length) { ganti('perang'); catat(G, `Perang terbuka antara ${nama}.`, 'perang'); if (ikut) G.antre.push({ id: 'wajib', ctx: { musuh: a === desaPemain ? b : a } }); }
+      else if (h.nilai < -50 && !musimTurnamen(G) && peluang(G, 0.3) && !musuhPerang(G, a).length && !musuhPerang(G, b).length) { ganti('perang'); catat(G, `Perang terbuka antara ${nama}.`, 'perang'); if (ikut) G.antre.push({ id: 'wajib', ctx: { musuh: a === desaPemain ? b : a } }); }
     } else if (h.status === 'perang') {
       G.bara = jepit(G.bara + 2.5 * era(G).bara, 0, 100);
       G.desa[a].kas -= 90; G.desa[b].kas -= 90;
@@ -196,7 +197,7 @@ export function segarkanPapan(G) {
   const perang = musuhPerang(G, p.desa);
   for (const m of isi) {
     const lawan = DESA_UTAMA.filter(d => d !== p.desa);
-    G.papan.push({ id: m.id, pajak: G.desa[p.desa].pajak ?? 40, musuh: m.musuh ? (perang.length ? pilih(G, perang) : pilih(G, lawan)) : null, kali: (perang.length && m.musuh ? 1.4 : 1) * era(G).bayar });
+    G.papan.push({ id: m.id, pajak: G.desa[p.desa].pajak ?? 40, musuh: m.musuh ? (perang.length ? pilih(G, perang) : pilih(G, lawan)) : null, kali: (perang.length && m.musuh ? 1.4 : 1) * era(G).bayar * kaliBayar(G, p.desa) });
   }
   const u = UJIAN[p.pangkat + 1], sy = syaratUjian(G, p.pangkat + 1);
   if (u && p.umur >= sy.umur && p.jasa >= sy.jasa) G.papan.unshift({ id: u.id, ujian: p.pangkat + 1, musuh: null, kali: 1, geser: -era(G).ujian });
@@ -236,6 +237,8 @@ export function tickDunia(G) {
   siklusHidup(G);
   diplomasi(G);
   intrikDesa(G);
+  krisisDunia(G);
+  turnamenDunia(G);
   if (G.musim === 0) bersihkan(G);
 }
 export { bahayaTua };

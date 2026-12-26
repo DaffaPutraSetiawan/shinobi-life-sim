@@ -41,6 +41,7 @@ button:disabled { cursor: not-allowed; }
 .lebar .bar { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 58px; }
 .mode { position: absolute; top: 12px; left: 12px; display: flex; background: var(--kertas); border-radius: 4px; padding: 3px; box-shadow: 0 2px 8px #15284a4d; }
 .mode button { min-height: 40px; padding: 6px 14px; border-radius: 3px; font-weight: 700; white-space: nowrap; }
+.kejadian { position: absolute; top: 12px; right: 12px; min-height: 46px; padding: 6px 14px; border-radius: 4px; font-weight: 900; background: var(--beni); color: #fff; box-shadow: 0 2px 8px #15284a4d; } .kejadian.ramai { background: #ffd97a; color: var(--tinta); }
 .mode [aria-pressed=true] { background: var(--nila); color: #fff; }
 
 /* ---------- Layar main ---------- */

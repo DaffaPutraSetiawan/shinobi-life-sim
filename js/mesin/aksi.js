@@ -6,6 +6,7 @@ import { tambahBuruan, kuatSembunyi, peluangAmpun, tebusan, pulang, JEDA_AMPUN }
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
 import { orang, pemain, hidup, punya, fase, rel, ubahRel, nikahkan, catat, PANGKAT_NAMA, kenang } from './bantu.js';
 import { matikan, segarkanPapan } from './dunia.js';
+import { kaliTabib } from './bencana.js';
 import { muridPenolong, pembimbing } from './murid.js';
 import { bonusPusaka, catatPusaka, mungkinTemuan } from './pusaka.js';
 import { terapkan, tambahEksposur, catatIntel, undiEventMisi, bolehNikah } from './event.js';
@@ -315,11 +316,11 @@ export function lamar(G, id) {
 }
 
 // ---------- Pemulihan ----------
-export const biayaKlinik = p => (p.buron ? 60 : 30);
+export const biayaKlinik = (G, p = pemain(G)) => (p.buron ? 60 : 30) * kaliTabib(G);
 export function berobat(G) {
   const p = pemain(G);
   if (sisaAksi(G) < 1) return habis;
-  const biaya = biayaKlinik(p);
+  const biaya = biayaKlinik(G);
   if (p.ryo < biaya) return { galat: `Tabib minta ${biaya} ${ISTILAH.uang}.` };
   if (p.vit >= p.vitMaks) return { galat: 'Vitalitasmu sudah penuh.' };
   pakai(G); p.ryo -= biaya;

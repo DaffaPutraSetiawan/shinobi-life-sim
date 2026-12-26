@@ -80,7 +80,10 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.6 tahap 3:** bisa dipasang di layar utama HP dan dimainkan tanpa internet (`manifest.webmanifest`, `sw.js`, `js/ui/pasang.js`). `sw.js` menelusuri semua berkas mulai dari `index.html`, jadi tidak ada daftar berkas atau nomor versi yang perlu dirawat: ubah berkas apa saja, dan pemain mendapat kabar versi baru saat membuka game. Di `localhost` fitur ini mati, tambahkan `?luring` di alamat untuk mencobanya. Ada juga tiga ukuran teks, simpanan dalam bentuk berkas, dan pengingat membuat cadangan.
 
+**Baru di v0.7 tahap 1:** kejadian besar dunia (`js/mesin/bencana.js`). Wabah menyebar antardesa, paceklik terjadi di semua desa, dan Turnamen Lima Tahunan digelar tiap musim panas pada tahun kelipatan lima, bergiliran di tiga desa. Peta, musik, harga, dan pilihan Okashira ikut berubah selama kejadian berlangsung. Jumlah kartu event sekarang 103.
+
 **Berikutnya:**
 
-1. v0.7: 100+ event, kejadian besar dunia, cerita tiap klan
-2. v1.0: simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.7 tahap 2: cerita bersambung untuk tiap klan dan warga biasa
+2. v0.7 tahap 3: cerita panjang yang baru selesai beberapa tahun kemudian
+3. v1.0: simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

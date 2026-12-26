@@ -17,6 +17,12 @@ export const LAGU = {
     A: '5 . 5 6 5 . 3 . 4 . 3 . 2 . . .', B: '2 . 3 . 5 . 3 2 1 . . . 0 . . .', C: '7 . 5 . 6 5 . 3 5 . . . . . . .', D: '0 . 1 . 2 . 3 . 5 . 6 . 5 . . .' } },
   lembah: { v: 0.76, tempo: 60, nada: [64, 65, 69, 71, 74], akor: [[0, 3, 5, 3], [-3, 0, 2, 0]], utama: 'suling', jawab: 'koto', dengung: true, beduk: 'x...............', urut: 'ABACBCAD', frasa: {
     A: '5 . . . 6 5 . . 4 . . . 3 . . .', B: '2 . . 3 4 . . . 3 . . . . . . .', C: '7 . . 6 5 . . . 6 . . 5 4 . . .', D: '1 . . 2 0 . . . 0 . . . . . . .' } },
+  // Wabah dan paceklik
+  susah: { v: 0.9, tempo: 52, nada: [62, 64, 65, 69, 70], akor: [[0, 3, 0, 3], [-3, 0, -3, 0]], utama: 'suling', jawab: 'genta', dengung: true, urut: 'ABACBDAD', frasa: {
+    A: '5 . . . 4 . 3 . . . . . 2 . . .', B: '3 . . . 2 . 1 . 0 . . . . . . .', C: '7 . . 6 5 . . . 4 . . . 3 . . .', D: '1 . . . 2 . . . 0 . . . . . . .' } },
+  // Turnamen Lima Tahunan
+  pesta: { v: 0.6, tempo: 116, nada: [62, 64, 67, 69, 71], akor: [[0, 3, 5, 3], [-1, 2, 4, 2]], utama: 'koto', jawab: 'suling', desir: true, beduk: 'X..xX.x.X..xX.xx', urut: 'ABACABDC', frasa: {
+    A: '5 . 5 6 7 . 6 5 3 . 5 . 3 2 0 .', B: '3 . 3 5 3 2 0 . 2 . 3 . 5 . . .', C: '7 . 8 7 6 . 5 . 6 5 3 . 5 . . .', D: '5 . 3 . 2 . 3 5 3 2 . . 0 . . .' } },
 };
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 const midi = (nada, i) => nada[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5);
