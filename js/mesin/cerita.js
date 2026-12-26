@@ -76,6 +76,7 @@ export function warisCerita(G) {
 // ---------- Ringkasan ----------
 const KATA = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
 const angka = n => (n < 12 ? KATA[n] : n < 20 ? `${KATA[n - 10]} belas` : n < 100 ? `${KATA[Math.floor(n / 10)]} puluh${n % 10 ? ` ${KATA[n % 10]}` : ''}` : String(n));
+export const waktuLalu = (G, tahun) => (G.tahun > tahun ? `${besar(angka(G.tahun - tahun))} tahun lalu` : 'Tahun ini');
 // Sebutan pelaku dari mata pemain sekarang: kamu, ayahmu, nenekmu, atau leluhurmu.
 export function sebutPelaku(G, { id, jk }) {
   const p = pemain(G);
@@ -87,7 +88,7 @@ export function sebutPelaku(G, { id, jk }) {
 export function ringkasCerita(G) {
   const c = G.cerita;
   return !c ? [] : c.jejak.map((j, i) => {
-    const o = c.oleh[i], x = CERITA[c.kunci].bab[i].pilihan.find(y => y.jejak === j), lalu = G.tahun - o.tahun;
-    return { bab: i + 1, nama: o.nama, judul: CERITA[c.kunci].bab[i].judul, teks: `${lalu ? `${besar(angka(lalu))} tahun lalu` : 'Tahun ini'}, ${sebutPelaku(G, o)} ${x.ingat}.` };
+    const o = c.oleh[i], x = CERITA[c.kunci].bab[i].pilihan.find(y => y.jejak === j);
+    return { bab: i + 1, nama: o.nama, judul: CERITA[c.kunci].bab[i].judul, teks: `${waktuLalu(G, o.tahun)}, ${sebutPelaku(G, o)} ${x.ingat}.` };
   });
 }

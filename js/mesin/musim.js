@@ -8,6 +8,7 @@ import { politikMusiman } from './politik.js';
 import { okashiraMusiman } from './okashira.js';
 import { sindikatMusiman } from './sindikat.js';
 import { mataMusiman } from './mata.js';
+import { gemaMusiman } from './gema.js';
 import { ceritaMusiman, warisCerita } from './cerita.js';
 import { krisisPemain, turnamenPemain, kaliBiaya } from './bencana.js';
 import { ringkasHidup } from './kisah.js';
@@ -72,6 +73,7 @@ export function musimBerikutnya(G) {
   buronMusiman(G);
   segarkanGelap(G);
   ceritaMusiman(G);
+  gemaMusiman(G);
   if (p.stress >= 100) G.antre.push({ id: 'runtuh', ctx: {} });
   else if (!G.antre.length && peluang(G, fase(p) === 'akademi' ? 1 : 0.5)) undiEvent(G);
 }

@@ -10,6 +10,7 @@ import { JENIS } from '../data/duel.js';
 import { terapkanSindikat, isKetua, ketuaLembah, penantangKetua } from './sindikat.js';
 import { terapkanMata, jabatan } from './mata.js';
 import { terapkanBencana, krisisDi } from './bencana.js';
+import { kartuGema, catatGema, basiGema, bolehTanam, tokohBaru, AWAL } from './gema.js';
 import { kartuCerita, catatBab, kunciCerita, babSelesai } from './cerita.js';
 import { terapkanMurid, PEMILIH_MURID, pernahMurid } from './murid.js';
 import { terapkanPusaka, pilihPusaka, adaPusaka, sita as sitaPusaka } from './pusaka.js';
@@ -17,7 +18,7 @@ import { terapkanOkashira, peluangPemilu, okashira, turunOkashira } from './okas
 import { terapkanPolitik, peluangSuara, kepalaKlan, turunKepala } from './politik.js';
 import { kabur, ringkasIkut, tambahBuruan, kuatPemburu } from './buron.js';
 
-const kartu = id => EVENT.find(e => e.id === id) || kartuCerita(id);
+const kartu = id => EVENT.find(e => e.id === id) || kartuCerita(id) || kartuGema(id);
 export const bolehNikah = (G, p, o) =>
   o.hidup && o.id !== p.id && !pernahMurid(p, o.id) && o.jk !== p.jk && !o.pasangan && o.umur >= 18 && p.umur >= 18 && o.desa === p.desa &&
   Math.abs(o.umur - p.umur) <= 10 && !p.ortu.includes(o.id) && !p.anak.includes(o.id) && !o.ortu.some(i => p.ortu.includes(i));
@@ -49,6 +50,7 @@ const PEMILIH = {
 function cekSyarat(G, e) {
   const p = pemain(G), s = e.syarat || {};
   if (s.pemicu) return false; // hanya lewat pemicu
+  if (e.gema && !bolehTanam(G, e.gema.id)) return false;
   if (e.id === 'berpasangan' && G.tutor?.akademi) return false; // disimpan untuk pelajaran duel
   if (s.tempat && (s.tempat === 'lembah') !== !!p.buron) return false;
   const f = fase(p);
@@ -81,7 +83,7 @@ function cekSyarat(G, e) {
 const bebasJeda = (G, e) => { const t = G.terakhir[e.id]; return t == null || (!e.sekali && G.hitung - t >= (e.jeda || 0)); };
 
 export function undiEvent(G) {
-  const c = EVENT.filter(e => cekSyarat(G, e));
+  const c = [...EVENT, ...AWAL].filter(e => cekSyarat(G, e));
   if (!c.length) return;
   // Kartu yang belum atau jarang muncul lebih diutamakan, supaya cerita tidak cepat berulang.
   const bobot = c.map(e => 1 / (1 + (G.kali?.[e.id] || 0)) ** 2);
@@ -99,6 +101,7 @@ function basi(G, a) {
   const x = G.pusaka[a.ctx.pusaka];
   if (a.id.startsWith('wabah_')) return krisisDi(G) !== 'wabah' || (a.id === 'wabah_sakit' && (!orang(G, a.ctx.target)?.hidup || orang(G, a.ctx.target).desa !== pemain(G).desa));
   if (a.id.startsWith('paceklik_') && a.id !== 'paceklik_jual') return krisisDi(G) !== 'paceklik';
+  if (a.id.startsWith('gema_')) return basiGema(G, a);
   if (a.id.startsWith('cerita_')) return !!pemain(G).buron || a.id !== `cerita_${kunciCerita(pemain(G))}_${babSelesai(G) + 1}`;
   if (a.id === 'laporan_genting') return !okashira(G);
   if (a.id === 'mata_tertangkap') return !G.mata?.[a.ctx.musuh];
@@ -124,6 +127,7 @@ export function bukaEvent(G) {
       }
       c.musuh ??= pilih(G, musuhPerang(G, p.desa).length ? musuhPerang(G, p.desa) : DESA_UTAMA.filter(d => d !== p.desa));
       if (e.syarat?.pusaka && !(c.pusaka = pilihPusaka(G, e.syarat.pusaka))) { G.antre.shift(); continue; }
+      if (e.gema) c.tokoh ??= tokohBaru(G);
       if (a.id === 'bayangan') c.sebab = p.dendam.find(d => d.id === c.target)?.sebab;
       G.terakhir[a.id] = G.hitung;
       (G.kali ??= {})[a.id] = (G.kali[a.id] || 0) + 1;
@@ -131,13 +135,13 @@ export function bukaEvent(G) {
       if (Array.isArray(e.narasi)) c.v = (G.kali[a.id] - 1) % e.narasi.length;
       a.siap = true;
     }
-    return { kartu: e, ctx: c, narasi: isi(G, typeof e.narasi === 'function' ? e.narasi(G) : Array.isArray(e.narasi) ? e.narasi[c.v || 0] : e.narasi, c), pilihan: e.pilihan.map((x, i) => ({ i, teks: isi(G, x.teks, c), kunci: x.tutup?.(G) || kunciPilihan(p, x, c), cek: infoCek(G, x, c), duel: x.duel ? beratDuel(G, x.duel, c.target, c.musuh) : null, ket: x.duel ? ketDuel(G, x.duel) : x.dampak?.kabur ? ringkasIkut(G) : x.ket || ringkas(x) })) };
+    return { kartu: e, ctx: c, narasi: isi(G, typeof e.narasi === 'function' ? e.narasi(G) : Array.isArray(e.narasi) ? e.narasi[c.v || 0] : e.narasi, c), pilihan: e.pilihan.map((x, i) => ({ i, teks: isi(G, x.teks, c), kunci: x.tutup?.(G) || kunciPilihan(p, x, c), cek: infoCek(G, x, c), duel: x.duel ? beratDuel(G, x.duel, c.target, c.musuh) : null, ket: x.duel ? ketDuel(G, x.duel) : x.dampak?.kabur ? ringkasIkut(G) : (typeof x.ket === 'function' ? x.ket(G) : x.ket) || ringkas(x) })) };
   }
   return null;
 }
 function isi(G, t, c) {
   const p = pemain(G);
-  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab, pusaka: c.temu?.nama ?? G.pusaka[c.pusaka]?.nama, pemilik: c.temu?.dari, leluhur: G.silsilah.at(-1)?.nama, cita: c.cita, tuan: DESA[c.tuan]?.nama, penerus: c.penerus, Penerus: c.penerus && c.penerus[0].toUpperCase() + c.penerus.slice(1) };
+  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab, pusaka: c.temu?.nama ?? G.pusaka[c.pusaka]?.nama, pemilik: c.temu?.dari, leluhur: G.silsilah.at(-1)?.nama, cita: c.cita, tuan: DESA[c.tuan]?.nama, tokoh: c.tokoh, penerus: c.penerus, Penerus: c.penerus && c.penerus[0].toUpperCase() + c.penerus.slice(1) };
   return t.replace(/\{(\w+)\}/g, (_, k) => m[k] ?? 'seseorang');
 }
 function kunciPilihan(p, x, c) {
@@ -209,6 +213,7 @@ export function jawabEvent(G, i) {
   } else { hasil = jadi(hasil); ubah = terapkan(G, x.dampak || {}, c); }
   for (const [s, d] of Object.entries(x.sifat || {})) if (punya(p, s)) ubah.push(...terapkan(G, d, c).map(t => `${t} (${SIFAT[s].nama})`));
   if (e.cerita) ubah.push(...catatBab(G, e, i));
+  if (e.gema) ubah.push(...catatGema(G, e, i, c));
   return { judul: e.judul, teks: hasil, ubah };
 }
 

@@ -84,7 +84,9 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.7 tahap 2:** cerita klan (`js/data/cerita.js`, `js/mesin/cerita.js`). Sembilan klan dan warga biasa masing-masing punya satu kisah tiga bab. Pilihan di tiap bab dibalas di bab berikutnya, bab yang belum selesai diteruskan anak, dan akhirnya jadi warisan untuk setiap pewaris. Tes menjalankan semua gabungan pilihan.
 
+**Baru di v0.7 tahap 3:** pilihan yang berbuntut panjang (`js/data/gema.js`, `js/mesin/gema.js`). Sebelas kejadian dengan 33 akibat yang baru datang 7 sampai 24 tahun kemudian, dan diteruskan ke pewaris kalau pemain wafat lebih dulu. Pilihannya diberi tanda "Ini akan diingat", dan daftarnya ada di Profil. Total kartu event sekarang 177.
+
 **Berikutnya:**
 
-1. v0.7 tahap 3: cerita panjang yang baru selesai beberapa tahun kemudian
+1. v0.8: uji ke 5 sampai 10 orang, lalu benahi dari masukan mereka
 2. v1.0: simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

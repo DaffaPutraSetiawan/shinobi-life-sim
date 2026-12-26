@@ -21,6 +21,7 @@ export const KAMUS = {
   'Benang Dendam': 'Orang yang membunuh atau mengkhianati keluargamu. Latihan Tempur dan Teknik lebih cepat selama masih ada, tetapi dendam juga diwariskan ke anakmu.',
   'Bara Konflik': 'Panasnya dunia. Naik karena perang dan kekacauan. Kalau terlalu tinggi, para buronan bersatu jadi sindikat.',
   Okashira: 'Pemimpin desa. Menentukan pajak, anggaran, aliansi, dan perang.',
+  'Ini akan diingat': 'Pilihan ini punya akibat yang baru datang bertahun-tahun lagi, kadang baru sampai ke anakmu. Daftarnya ada di Profil dan keluarga.',
   Wabah: 'Penyakit yang menyebar antardesa. Selama ada di desamu, Klinik dua kali lebih mahal, kamu dan keluargamu bisa tertular, dan orang tua paling berisiko.',
   Paceklik: 'Panen gagal di semua desa. Biaya hidup hampir dua kali lipat, bayaran misi turun, dan klan makin gelisah sampai panen berikutnya.',
   'Kitab Buron': 'Daftar orang yang diburu semua desa.',
