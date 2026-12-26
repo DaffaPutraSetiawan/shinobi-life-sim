@@ -3,6 +3,7 @@ import { ERA } from '../data/era.js';
 import { potret } from './potret.js';
 import { gambarPusaka } from './pusaka.js';
 import { pemandangan, WARNA_LANGIT } from './peta.js';
+import { ketWarisan } from '../mesin/cerita.js';
 import { barisKisah, julukanKeluarga, angkaKisah, akhirHidup, namaDesa } from '../mesin/kisah.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -11,7 +12,7 @@ const keluarga = s => [s.pasangan && `Menikah dengan ${s.pasangan}`, s.anak?.len
 
 export function htmlKisah(G) {
   const a = barisKisah(G);
-  return `<div class="buku"><p class="julukan">${julukanKeluarga(G, a)}</p><p>Keluarga ${esc(a[0].nama)} dari ${namaDesa(a[0])}, ${ERA[G.era].nama}.</p><dl class="angka">${angkaKisah(G, a).map(([n, t]) => `<div><dt>${t}</dt><dd>${n.toLocaleString('id')}</dd></div>`).join('')}</dl></div>
+  return `<div class="buku"><p class="julukan">${julukanKeluarga(G, a)}</p><p>Keluarga ${esc(a[0].nama)} dari ${namaDesa(a[0])}, ${ERA[G.era].nama}.</p><dl class="angka">${angkaKisah(G, a).map(([n, t]) => `<div><dt>${t}</dt><dd>${n.toLocaleString('id')}</dd></div>`).join('')}</dl>${G.cerita?.warisan ? `<p class="capaian">Warisan keluarga: ${esc(G.cerita.warisan.nama)}. ${ketWarisan(G.cerita.warisan)}.</p>` : ''}</div>
   <ol class="pohon">${a.map(s => `<li class="${s.kini ? 'kini' : ''}"><div class="muka">${wajah(s)}</div><div><h3>${esc(s.nama)}</h3><p><b>${esc(s.sebutan)}</b>${s.lahir != null ? `, lahir tahun ${s.lahir}` : ''}</p><p class="redup">${esc(akhirHidup(s))}.${keluarga(s) ? ` ${esc(keluarga(s))}.` : ''}</p>
     ${s.capaian?.length ? `<p class="capaian">Target tercapai: ${s.capaian.map(t => esc(t)).join(', ')}</p>` : ''}
     ${s.kisah.length ? `<ul>${s.kisah.map(k => `<li><small>${k.u} tahun</small>${esc(k.teks)}</li>`).join('')}</ul>` : '<p class="redup">Kisah hidupnya belum tercatat. Catatan dimulai sejak versi 0.5.</p>'}

@@ -12,7 +12,7 @@ function periksa(s) {
   const G = JSON.parse(s);
   if (!G || G.versi !== VERSI || !G.orang?.[G.pemain]) return null;
   // Simpanan v0.1 belum punya kehidupan ganda. Kontraknya muncul mulai musim berikutnya.
-  G.gelap ??= []; G.pusaka ??= {}; G.era ??= 'damai'; G.tutor ??= { akademi: false, petunjuk: false, lihat: {}, beres: {} }; G.krisis ??= null; G.turnamen ??= null; G.orang[G.pemain].curiga ??= 0;
+  G.gelap ??= []; G.pusaka ??= {}; G.era ??= 'damai'; G.tutor ??= { akademi: false, petunjuk: false, lihat: {}, beres: {} }; G.krisis ??= null; G.turnamen ??= null; G.cerita ??= null; G.orang[G.pemain].curiga ??= 0;
   // Kartu rival akademi sudah dihapus; tutup duelnya kalau kebetulan sedang berjalan.
   if (G.duel?.sumber.event === 'rival') G.duel = null;
   // Di v0.2 tahap 2 pewaris sempat mewarisi status buronan. Sekarang tidak, jadi pulangkan.

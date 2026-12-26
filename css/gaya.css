@@ -111,6 +111,8 @@ button:disabled { cursor: not-allowed; }
 .petunjuk { background: #fff3d6; border-left: 6px solid #e0a52e; border-radius: 0 4px 4px 0; padding: 10px 14px; font-size: 15px; }
 .kamus { margin: 0; } .kamus dt { font-weight: 900; margin-top: 12px; } .kamus dd { margin: 2px 0 0; font-size: 15px; color: var(--redup); }
 .saklar { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 48px; cursor: pointer; } .saklar input { width: 26px; height: 26px; margin: 0; accent-color: var(--nila); } .saklar b, .saklar small { display: block; } .saklar small { color: var(--redup); font-size: 14px; }
+.bab { color: var(--redup); } .bab b { color: var(--tinta); white-space: nowrap; }
+.babak-lalu { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 4px solid var(--musim); display: grid; gap: 6px; font-size: 15px; color: var(--redup); }
 .capaian { color: var(--hijau); font-weight: 700; margin-top: 4px; }
 #arti { width: min(420px, calc(100vw - 40px)); }
 @media (min-width: 1000px) {

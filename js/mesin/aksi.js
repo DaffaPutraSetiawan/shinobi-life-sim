@@ -7,6 +7,7 @@ import { acak, bulat, peluang, pilih, jepit } from './acak.js';
 import { orang, pemain, hidup, punya, fase, rel, ubahRel, nikahkan, catat, PANGKAT_NAMA, kenang } from './bantu.js';
 import { matikan, segarkanPapan } from './dunia.js';
 import { kaliTabib } from './bencana.js';
+import { bebasNikah } from './cerita.js';
 import { muridPenolong, pembimbing } from './murid.js';
 import { bonusPusaka, catatPusaka, mungkinTemuan } from './pusaka.js';
 import { terapkan, tambahEksposur, catatIntel, undiEventMisi, bolehNikah } from './event.js';
@@ -306,7 +307,7 @@ export function lamar(G, id) {
   if (rel(p, id).trust < 60) return { galat: `${o.nama} belum cukup mengenalmu (Trust minimal 60).` };
   if (p.ryo < MAHAR) return { galat: `Upacara butuh ${MAHAR} ${ISTILAH.uang}.` };
   pakai(G);
-  if ((o.klan === 'akar' || p.klan === 'akar') && o.klan !== p.klan && p.rep < 30) {
+  if ((o.klan === 'akar' || p.klan === 'akar') && o.klan !== p.klan && p.rep < 30 && !bebasNikah(G)) {
     p.stress = jepit(p.stress + 10, 0, 100);
     return { judul: 'Lamaran ditolak klan', teks: 'Klan Akar Lama tidak menikahkan anggotanya dengan orang luar. Reputasi 30 mungkin bisa mengubah pikiran mereka.', ubah: ['Stress +10'] };
   }

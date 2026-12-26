@@ -82,8 +82,9 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.7 tahap 1:** kejadian besar dunia (`js/mesin/bencana.js`). Wabah menyebar antardesa, paceklik terjadi di semua desa, dan Turnamen Lima Tahunan digelar tiap musim panas pada tahun kelipatan lima, bergiliran di tiga desa. Peta, musik, harga, dan pilihan Okashira ikut berubah selama kejadian berlangsung. Jumlah kartu event sekarang 103.
 
+**Baru di v0.7 tahap 2:** cerita klan (`js/data/cerita.js`, `js/mesin/cerita.js`). Sembilan klan dan warga biasa masing-masing punya satu kisah tiga bab. Pilihan di tiap bab dibalas di bab berikutnya, bab yang belum selesai diteruskan anak, dan akhirnya jadi warisan untuk setiap pewaris. Tes menjalankan semua gabungan pilihan.
+
 **Berikutnya:**
 
-1. v0.7 tahap 2: cerita bersambung untuk tiap klan dan warga biasa
-2. v0.7 tahap 3: cerita panjang yang baru selesai beberapa tahun kemudian
-3. v1.0: simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.7 tahap 3: cerita panjang yang baru selesai beberapa tahun kemudian
+2. v1.0: simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

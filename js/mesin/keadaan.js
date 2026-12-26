@@ -113,7 +113,7 @@ export function duniaBaru(opsi) {
   const G = {
     versi: VERSI, era: ERA[opsi.era] ? opsi.era : 'damai', rng: (opsi.benih ?? Math.floor(Math.random() * 2 ** 31)) | 0, nid: 1,
     tahun: 22, musim: 0, hitung: 0, orang: {}, jurus: {}, desa: {}, klan: {}, hub: {},
-    bara: 20, sindikat: false, jurnal: [], papan: [], gelap: [], regu: [], calon: [], antre: [], terakhir: {}, intel: {}, pusaka: {}, tutor: { akademi: !!opsi.tutor, petunjuk: !!opsi.tutor, lihat: {}, beres: {} }, krisis: null, turnamen: null,
+    bara: 20, sindikat: false, jurnal: [], papan: [], gelap: [], regu: [], calon: [], antre: [], terakhir: {}, intel: {}, pusaka: {}, tutor: { akademi: !!opsi.tutor, petunjuk: !!opsi.tutor, lihat: {}, beres: {} }, krisis: null, turnamen: null, cerita: null,
     pemain: null, aksi: 0, bakar: false, generasi: 1, silsilah: [], gugur: null, misi: null, duel: null, tamat: false, musimBersama: false,
   };
   for (const d of DESA_UTAMA) G.desa[d] = { kas: bulat(G, 900, 1500), pemimpin: null };
