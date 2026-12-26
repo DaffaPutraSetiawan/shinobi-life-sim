@@ -133,6 +133,7 @@ dialog::backdrop { background: #101d38b3; }
 button.pilih:hover:not(:disabled) { background: var(--nila); color: #fff; } button.pilih:hover:not(:disabled) small { color: #cbd8ea; }
 .pilih:disabled { background: #f3f6f9; color: #6b778b; } .pilih:disabled small { color: #6b778b; }
 .ubah { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; } .ubah li { background: var(--kabut); padding: 4px 10px; border-radius: 3px; font-weight: 700; font-size: 15px; }
+.khusus { justify-self: start; background: #ffd97a; color: var(--tinta); font-weight: 700; font-size: 14px; padding: 2px 10px; border-radius: 3px; }
 .ubah .ingat { background: #ffd97a; color: var(--tinta); }
 .ubah .buruk { background: #fbe3e7; color: #8f1730; } .ubah .baik { background: #dff0e7; color: #1d5a40; }
 .kartu { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; } .kartu .potret { border-radius: 3px; } .kartu b { font-weight: 900; } .kartu p { font-size: 14px; color: var(--redup); line-height: 1.4; }

@@ -129,7 +129,7 @@ export function lanjutPewaris(G, id) {
   // Pewaris yang masih balita: dunia berjalan sampai ia cukup umur masuk akademi.
   while (p.umur < 6) { tickDunia(G); p.umur += 0.25; if (!p.hidup) break; }
   if (p.umur < 12 && p.umur % 1) { do { tickDunia(G); p.umur += 0.25; } while (p.umur % 1); }
-  if (p.umur === 12 && !p.pangkat) p.pangkat = 1;
+  if (p.umur >= 12 && !p.pangkat) p.pangkat = 1;
   p.stress = jepit(p.stress + 10, 0, 90); beriBekal(G, p, isiBekal);
   p.curiga = lama.buron ? 0 : Math.round((lama.curiga || 0) * 0.2); // nama keluarga ikut dicurigai
   kenang(G, 6, `Mewarisi nama keluarga dari ${lama.nama}.`);

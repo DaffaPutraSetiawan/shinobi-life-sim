@@ -88,9 +88,10 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.8 tahap 1:** membesarkan anak (`js/data/anak.js`, `js/mesin/anak.js`). Empat cara mendidik (hangat, tegas, bebas, waspada) menguatkan atribut yang berbeda dan menumbuhkan sifat yang berbeda di usia 10 dan 16. Kedekatan dengan anak menentukan bekalnya saat jadi pewaris. Ada 14 kejadian masa kecil, dan total kartu event 191.
 
+**Baru di v0.8 tahap 2:** 43 misi baru (39 di desa, 4 di bursa Lembah Tanpa Nama), jadi totalnya 70. Sebagian hanya muncul di musim, desa, atau keadaan dunia tertentu (`jika` di `js/data/misi.js`). Setiap misi punya kalimat penutup sendiri, dan papan mengutamakan misi yang sudah lama tidak muncul.
+
 **Berikutnya:**
 
-1. v0.8 tahap 2: misi baru supaya papan misi tidak cepat berulang
-2. v1.0: rilis di itch.io
+1. v1.0: rilis di itch.io
 
 Simpanan sengaja tetap di perangkat pemain. Game ini tidak memakai server atau akun, dan simpanan dipindahkan lewat **Menu → Salin simpanan**.

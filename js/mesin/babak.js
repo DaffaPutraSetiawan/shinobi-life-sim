@@ -64,7 +64,7 @@ export function lihatBabak(G) {
     const kunci = s.tugas.includes(o.id) ? 'Sudah bertugas di misi ini' : o.cedera > G.hitung ? 'Masih cedera' : t < TRUST_TUGAS ? `Menolak. Trust ${t}, butuh ${TRUST_TUGAS}` : null;
     return { jenis: 'rekan', id: o.id, a, teks: `Serahkan ke ${o.nama}`, ket: kunci || `${PERAN[a]}. Ia yang menanggung risikonya`, kunci, atribut: ATRIBUT[a].nama, persen: persen(G, o.atr[a] + t / 12) };
   });
-  return { nama: d.nama, babak: s.babak, situasi: s.situasi, lalu: s.lalu, narasi: c.n[s.babak].replaceAll('{musuh}', musuh), pilihan: [...pilihan, ...rekan] };
+  return { nama: d.nama, babak: s.babak, situasi: s.situasi, lalu: s.lalu, narasi: c.n[s.babak].replaceAll('{musuh}', musuh).replaceAll('{desa}', DESA[p.desa].nama), pilihan: [...pilihan, ...rekan] };
 }
 
 export function jawabBabak(G, i) {

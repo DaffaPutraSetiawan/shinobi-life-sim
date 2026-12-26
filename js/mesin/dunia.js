@@ -1,7 +1,7 @@
 // World tick: dunia bergerak tiap musim, urutan sesuai GDD 4.1.
 import { DESA, DESA_UTAMA, KLAN, ISTILAH, FUNGSI } from '../data/dunia.js';
 import { ulangTahunAnak } from './anak.js';
-import { krisisDunia, turnamenDunia, musimTurnamen, kaliBayar } from './bencana.js';
+import { krisisDunia, turnamenDunia, musimTurnamen, sedangTurnamen, krisisDi, kaliBayar } from './bencana.js';
 import { era, syaratUjian } from '../data/era.js';
 import { MISI, RANK, UJIAN } from '../data/misi.js';
 import { BURON } from '../data/buron.js';
@@ -178,6 +178,22 @@ function intrikDesa(G) {
   }
 }
 
+// Misi dengan `jika` hanya muncul di musim, desa, atau keadaan dunia tertentu.
+export function misiBuka(G, m) {
+  const j = m.jika, d = pemain(G).desa;
+  if (!j) return true;
+  if (j.musim != null && j.musim !== G.musim) return false;
+  if (j.desa && j.desa !== d) return false;
+  return !j.dunia || (j.dunia === 'perang' ? musuhPerang(G, d).length > 0 : j.dunia === 'turnamen' ? sedangTurnamen(G) : krisisDi(G) === j.dunia);
+}
+// Papan mengutamakan misi yang sudah lama tidak terlihat. Misi keadaan khusus lebih diutamakan, karena waktunya terbatas.
+function pilihMisi(G, daftar) {
+  const L = (G.lihatMisi ??= {}), w = daftar.map(m => Math.min(24, G.hitung - (L[m.id] ?? G.hitung - 24)) ** 1.6 * (m.jika ? 2 : 1) + 0.02);
+  let r = acak(G) * w.reduce((a, b) => a + b, 0), i = 0;
+  while (i < daftar.length - 1 && (r -= w[i]) > 0) i++;
+  return daftar[i];
+}
+const tandaiPapan = G => { for (const m of G.papan) (G.lihatMisi ??= {})[m.id] = G.hitung; };
 export function segarkanPapan(G) {
   const p = pemain(G);
   G.papan = [];
@@ -185,22 +201,24 @@ export function segarkanPapan(G) {
   if (p.buron) {
     const perang = Object.entries(G.hub).filter(([, h]) => h.status === 'perang').flatMap(([k]) => k.split('|'));
     const ada = BURON.filter(m => p.buron.nilai >= m.minimal && (!m.perang || perang.length));
-    const pilihan = new Set(ada.filter(m => m.perang).concat(pilih(G, ada.filter(m => m.rank === ada.at(-1).rank))));
-    while (pilihan.size < Math.min(4, ada.length)) pilihan.add(pilih(G, ada));
+    const pilihan = new Set(ada.filter(m => m.perang).concat(pilihMisi(G, ada.filter(m => m.rank === ada.at(-1).rank))));
+    while (pilihan.size < Math.min(4, ada.length)) pilihan.add(pilihMisi(G, ada.filter(m => !pilihan.has(m))));
     for (const m of pilihan) G.papan.push({ id: m.id, buron: true, musuh: !m.musuh ? null : m.perang ? pilih(G, perang) : peluang(G, 0.5) ? p.buron.asal : pilih(G, DESA_UTAMA), kali: era(G).gelap });
+    tandaiPapan(G);
     return;
   }
-  const boleh = MISI.filter(m => RANK[m.rank].pangkat <= p.pangkat);
+  const boleh = MISI.filter(m => RANK[m.rank].pangkat <= p.pangkat && misiBuka(G, m));
   const tinggi = boleh.filter(m => RANK[m.rank].pangkat === p.pangkat);
   const isi = new Set();
-  while (isi.size < 2) isi.add(pilih(G, tinggi));
-  if (p.pangkat === 1 && ![...isi].some(m => m.rank === 'D')) isi.add(pilih(G, boleh.filter(m => m.rank === 'D'))); // Genin selalu punya pilihan yang aman
-  while (isi.size < Math.min(4, boleh.length)) isi.add(pilih(G, boleh));
+  while (isi.size < 2) isi.add(pilihMisi(G, tinggi.filter(m => !isi.has(m))));
+  if (p.pangkat === 1 && ![...isi].some(m => m.rank === 'D')) isi.add(pilihMisi(G, boleh.filter(m => m.rank === 'D'))); // Genin selalu punya pilihan yang aman
+  while (isi.size < Math.min(4, boleh.length)) isi.add(pilihMisi(G, boleh.filter(m => !isi.has(m))));
   const perang = musuhPerang(G, p.desa);
   for (const m of isi) {
     const lawan = DESA_UTAMA.filter(d => d !== p.desa);
     G.papan.push({ id: m.id, pajak: G.desa[p.desa].pajak ?? 40, musuh: m.musuh ? (perang.length ? pilih(G, perang) : pilih(G, lawan)) : null, kali: (perang.length && m.musuh ? 1.4 : 1) * era(G).bayar * kaliBayar(G, p.desa) });
   }
+  tandaiPapan(G);
   const u = UJIAN[p.pangkat + 1], sy = syaratUjian(G, p.pangkat + 1);
   if (u && p.umur >= sy.umur && p.jasa >= sy.jasa) G.papan.unshift({ id: u.id, ujian: p.pangkat + 1, musuh: null, kali: 1, geser: -era(G).ujian });
 }

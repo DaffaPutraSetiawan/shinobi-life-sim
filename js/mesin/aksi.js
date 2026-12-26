@@ -137,7 +137,7 @@ export function tuntaskanMisi(G, m, jid, s, { lebih = false, catatan = [], efekJ
       p.rep = jepit(p.rep + rp, -100, 100);
       if (m.buron) ubah.push(`Reputasi ${rp}`, ...akibatBuron(G, d, m, sempurna));
       else { p.jasa += jasa; G.desa[p.desa].kas += Math.round(rk.bayar * (m.pajak ?? 40) / 100); ubah.push(`Jasa +${jasa}`, `Reputasi +${rp}`); }
-      teks = sempurna ? 'Semuanya berjalan sesuai rencana, dan itu jauh lebih jarang terjadi dari yang orang kira.' : 'Tugas selesai. Perban dan laporan menyusul.';
+      teks = sempurna ? d.akhir[0] : `${d.akhir[0]} ${pilih(G, ['Perban dan laporan menyusul.', 'Laporanmu ditulis dengan tangan yang tidak biasa kamu pakai.', 'Kamu baru sadar terluka waktu sampai di gerbang.', 'Tabib bertanya bagaimana ceritanya, dan kamu mengarang yang lebih pendek.'])}`;
     }
     // Pengalaman: misi yang lebih sulit dari kemampuanmu mengajarkan lebih banyak.
     const xp = Math.round(jepit(0.5 + (sulitMisi(m) - p.atr[d.utama]) / 40, 0, 1.4) * laju(p.umur) * 10) / 10;
@@ -153,7 +153,7 @@ export function tuntaskanMisi(G, m, jid, s, { lebih = false, catatan = [], efekJ
     }
   } else if (s >= -19) {
     tingkat = 'Gagal, tetapi selamat';
-    teks = 'Kalian pulang dengan tangan kosong dan alasan yang tidak ingin didengar siapa pun.';
+    teks = d.akhir?.[1];
     luka(5, 12); tegang(12);
     p.rep = jepit(p.rep - 2, -100, 100); ubah.push('Reputasi -2');
     if (m.ujian) teks = 'Kamu belum lulus. Ujian dibuka lagi musim depan.';
