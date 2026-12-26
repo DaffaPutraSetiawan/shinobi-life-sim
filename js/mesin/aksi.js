@@ -343,12 +343,3 @@ export function waktuPasangan(G) {
   pakai(G); G.musimBersama = true; ubahRel(p, o.id, 10); p.stress = jepit(p.stress - 14, 0, 100);
   return { judul: `Musim bersama ${o.nama}`, teks: 'Kalian memperbaiki pagar, gagal memasak, dan tertawa lebih banyak dari setahun terakhir.', ubah: ['Stress -14', 'Peluang punya anak naik musim ini'] };
 }
-export function ajariAnak(G, id) {
-  const p = pemain(G), o = orang(G, id);
-  if (sisaAksi(G) < 1) return habis;
-  pakai(G);
-  const a = Object.keys(p.atr).sort((x, y) => p.atr[y] - p.atr[x])[bulat(G, 0, 1)];
-  const n = Math.round((2 + p.atr[a] / 25) * 10) / 10;
-  o.atr[a] = jepit(o.atr[a] + n, 1, 100); ubahRel(p, id, 8); p.stress = jepit(p.stress - 5, 0, 100);
-  return { judul: `Mengajari ${o.nama}`, teks: `${o.nama} bertanya "kenapa" sebelas kali. Kamu tahu jawaban untuk sembilan di antaranya.`, ubah: [`${ATRIBUT[a].nama} ${o.nama} +${n.toLocaleString('id')}`, 'Stress -5'] };
-}

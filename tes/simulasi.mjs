@@ -22,6 +22,9 @@ import * as B from '../js/mesin/bencana.js';
 import * as C from '../js/mesin/cerita.js';
 import { CERITA } from '../js/data/cerita.js';
 import * as E from '../js/mesin/gema.js';
+import * as Anak from '../js/mesin/anak.js';
+import { GAYA, KARTU_ANAK } from '../js/data/anak.js';
+import { SIFAT, PRIBADI } from '../js/data/sifat.js';
 import { GEMA } from '../js/data/gema.js';
 import { TARGET } from '../js/data/target.js';
 import * as U from '../js/mesin/panduan.js';
@@ -32,7 +35,7 @@ import { KLAN, DESA_UTAMA } from '../js/data/dunia.js';
 
 const N = +process.argv[2] || 300;
 const acakJs = n => Math.floor(Math.random() * n);
-const stat = { gen: [], umur: [], pop: [], perang: 0, musim: 0, jonin: 0, chunin: 0, menikah: 0, gameOver: 0, sebab: {}, umurJonin: [], event: {}, tingkat: {}, kudeta: 0, sindikat: 0, puncak: {}, gelap: 0, gelapRyo: 0, ganda: [], bersih: [], ampun: [], buron: [], musimBuron: 0, nilai: [], warisanBuron: 0, ulang: [], ulangBuron: [], sering: {}, tahap: {}, duel: {}, jenisDuel: {}, politik: { tantang: 0, naik: 0, turun: 0, musim: 0, umur: [] }, murid: { angkat: 0, latih: 0, lulus: 0, putus: 0, khianat: 0, wafat: 0, lampau: 0, guru: 0, kuat: [], setia: [] }, pusaka: { tempa: 0, lacak: 0, legenda: 0, wafat: 0, punya: 0, jumlah: 0 }, geng: { tantang: 0, naik: 0, turun: 0, musim: 0 }, mata: {}, oka: { mosi: 0, naik: 0, warga: 0, turun: 0, musim: 0, umur: [] } };
+const stat = { asuh: { kali: 0, cara: {} }, gen: [], umur: [], pop: [], perang: 0, musim: 0, jonin: 0, chunin: 0, menikah: 0, gameOver: 0, sebab: {}, umurJonin: [], event: {}, tingkat: {}, kudeta: 0, sindikat: 0, puncak: {}, gelap: 0, gelapRyo: 0, ganda: [], bersih: [], ampun: [], buron: [], musimBuron: 0, nilai: [], warisanBuron: 0, ulang: [], ulangBuron: [], sering: {}, tahap: {}, duel: {}, jenisDuel: {}, politik: { tantang: 0, naik: 0, turun: 0, musim: 0, umur: [] }, murid: { angkat: 0, latih: 0, lulus: 0, putus: 0, khianat: 0, wafat: 0, lampau: 0, guru: 0, kuat: [], setia: [] }, pusaka: { tempa: 0, lacak: 0, legenda: 0, wafat: 0, punya: 0, jumlah: 0 }, geng: { tantang: 0, naik: 0, turun: 0, musim: 0 }, mata: {}, oka: { mosi: 0, naik: 0, warga: 0, turun: 0, musim: 0, umur: [] } };
 
 // Bot duel: yang cermat mengikuti petunjuk dan memakai jurus, yang asal memilih acak.
 function mainDuel(G) {
@@ -101,6 +104,9 @@ function satuAksi(G) {
     const d = p.didik, o = D.murid(G), s = D.sifatWaris(G)[0];
     h = !d.jurus && o.umur >= 12 && d.setia >= 40 && p.jurus.length ? D.wariskanJurus(G, p.jurus[0]) : !d.sifat && d.setia >= 50 && s ? D.wariskanSifat(G, s) : D.didik(G, G.asal ? 'keras' : ['sabar', 'keras', 'lapangan'][acakJs(3)], G.politikus ? ATR.slice().sort((a, b) => o.atr[b] - o.atr[a])[0] : ATR[acakJs(5)]);
     assert(!h.galat, h.galat); stat.murid.latih++;
+  }
+  else if (Anak.diRumah(G).length && Math.random() < 0.28 && (G.cara ??= ['abai', 'abai', 'campur', 'campur', ...Object.keys(GAYA)][acakJs(8)]) !== 'abai') {
+    const a = Anak.diRumah(G), o = a[acakJs(a.length)]; h = Anak.bersamaAnak(G, o.id, G.cara === 'campur' ? Object.keys(GAYA)[acakJs(4)] : G.cara); assert(!h.galat && !/undefined|NaN|[{}]/.test(h.teks + h.ubah), JSON.stringify(h)); stat.asuh.kali++;
   }
   else if (p.umur >= 18 && !p.tempa && !K.penuh(G) && p.ryo > BIAYA_TEMPA + 150 && Math.random() < 0.1) { h = K.tempa(G, Object.keys(PUSAKA)[acakJs(8)], ''); stat.pusaka.tempa++; }
   else if (p.vit < 45 && p.ryo >= A.biayaKlinik(G)) h = A.berobat(G);
@@ -197,7 +203,7 @@ for (let i = 0; i < N; i++) {
       const s = G.gugur.sebab.replace(/".*"/, 'X').replace(/melawan .*/, 'melawan X'); stat.sebab[s] = (stat.sebab[s] || 0) + 1;
       const c = calonPewaris(G); stat.pusaka.wafat++; { const n = Object.values(G.pusaka).length; stat.pusaka.jumlah += n; if (n) stat.pusaka.punya++; }
       const dariBuron = !!p.buron;
-      if (c.length) { lanjutPewaris(G, c[0].id); assert(pemain(G).umur >= 6); { const q = pemain(G); assert(!q.buron && q.desa !== 'lembah' && (!dariBuron || !q.curiga), 'pewaris harus hidup normal'); if (dariBuron) stat.warisanBuron++; } jagaJ = pemain(G).pangkat === 3; if (pemain(G).guru) stat.murid.guru++; } else { akhiri(G); stat.gameOver++; assert(G.tamat); }
+      if (c.length) { const w = c[0], s = Anak.asuh(G, w), r = stat.asuh.cara[G.cara || 'abai'] ??= { n: 0, dekat: 0, puncak: 0, dewasa: 0, sifat: {} }; r.n++; r.dekat += s.dekat; if (w.umur >= 18) { r.dewasa++; r.puncak += Math.max(...ATR.map(x => w.atr[x])); } const f = w.sifat.find(x => PRIBADI.includes(x)); if (f) r.sifat[f] = (r.sifat[f] || 0) + 1; assert(!/undefined|NaN/.test(Anak.teksBekal(G, w))); assert(s.dekat >= 0 && s.dekat <= 100 && new Set(s.kartu).size === s.kartu.length); lanjutPewaris(G, c[0].id); assert(pemain(G).umur >= 6); { const q = pemain(G); assert(!q.buron && q.desa !== 'lembah' && (!dariBuron || !q.curiga), 'pewaris harus hidup normal'); if (dariBuron) stat.warisanBuron++; } jagaJ = pemain(G).pangkat === 3; if (pemain(G).guru) stat.murid.guru++; } else { akhiri(G); stat.gameOver++; assert(G.tamat); }
     }
   }
   for (const s of G.silsilah) for (const c of s.capaian) stat.target[TARGET.find(t => t.nama === c).id].dapat++;
@@ -263,6 +269,17 @@ for (const [jenis, maks, ada] of [['latih', 2, 0], ['murid', 4, 0], ['latih', 6,
     assert.equal(akhir.size, 3, `${k} punya akhir yang tidak bisa dicapai`);
   }
   assert(jalur > 150); }
+// Membesarkan anak: tiap cara mendidik menumbuhkan sifatnya, dekat dan jauh berbeda, dan bekalnya sampai saat jadi pewaris
+{ const keluarga = (benih, n = 1) => { const G = duniaBaru({ nama: 'A', jk: 'P', desa: 'kirimori', klan: null, benih }), p = pemain(G); p.umur = 30; p.pangkat = 2; p.ryo = 900; const s = hidup(G).find(o => o.jk === 'L' && o.umur > 24 && o.umur < 45 && o.desa === 'kirimori'); const l = orang(G, s.pasangan); if (l) l.pasangan = null; nikahkan(p, s); return [G, p, Array.from({ length: n }, () => { const a = lahirkan(G, p, s); a.sifat = []; return a; })]; };
+  for (const [g, x] of Object.entries(GAYA)) for (const dekat of [90, 40]) {
+    const [G, p, [a]] = keluarga(300); a.umur = 9.5; Anak.asuh(G, a).dekat = dekat; a.asuh.poin[g] = 9; assert.equal(Anak.arahSifat(a), x.sifat[dekat > 50 ? 0 : 1]);
+    a.umur = 10; Anak.ulangTahunAnak(G, a); assert.deepEqual(a.sifat, [x.sifat[dekat > 50 ? 0 : 1]]); a.umur = 16; Anak.ulangTahunAnak(G, a); assert.deepEqual(a.sifat.slice().sort(), x.sifat.slice().sort()); assert.equal(Anak.umurSifat(a), null);
+    a.umur = 20; a.pangkat = 1; const v = { ...a.atr }, rep = p.rep = 50; G.gugur = { id: p.id, sebab: 'uji' }; matikanUji(p); lanjutPewaris(G, a.id); for (const k of ATR) assert.equal(Math.round(a.atr[k] - v[k]), (dekat > 75 ? 2 : 0) + (x.atribut.includes(k) ? 3 : 0), `${g} ${k}`); assert(a.rep > 0);
+  }
+  { const [G, p, [a]] = keluarga(301); a.umur = 20; a.pangkat = 1; a.rep = 0; Anak.asuh(G, a).dekat = 10; p.rep = 80; G.gugur = { id: p.id, sebab: 'uji' }; matikanUji(p); lanjutPewaris(G, a.id); assert.equal(a.rep, 0); }
+  for (const k of KARTU_ANAK) for (let j = 0; j < 3; j++) { const [G, p, [a, b]] = keluarga(302 + j, 2); a.umur = k.umur[0]; b.umur = Math.max(4, k.umur[0] - 1); Anak.asuh(G, a); G.antre = [{ id: `anak_${k.id}`, ctx: { target: a.id, saudara: k.saudara ? b.id : undefined } }]; const e = bukaEvent(G); assert(e, k.id); assert(!/seseorang|undefined|[{}]/.test(e.narasi + JSON.stringify(e.pilihan.map(x => [x.teks, x.ket])))); assert(/Didikan/.test(e.pilihan[j].ket), k.id); const h = jawabEvent(G, j); assert(!/seseorang|undefined|NaN|[{}]/.test(h.teks + h.ubah), h.teks); assert(Object.values(a.asuh.poin).reduce((x, y) => x + y) > 0); if (k.saudara) assert(Object.values(b.asuh.poin).reduce((x, y) => x + y) > 0); }
+  { const [G, p, [a]] = keluarga(310); a.umur = 5; const u = []; for (let i = 0; i < 4; i++) { const h = Anak.bersamaAnak(G, a.id, 'hangat'); u.push(h.galat ? null : a.asuh.dekat); } assert(u[0] - 45 > u[1] - u[0] && u[3] === null, 'waktu kedua harus berkurang hasilnya'); assert(Anak.bersamaAnak(G, p.id, 'hangat').galat); }
+}
 // Pilihan yang berbuntut panjang: setiap akibat datang, teksnya utuh, juga saat yang menerima adalah anaknya
 { const T0 = /seseorang|undefined|NaN|[{}]/;
   for (const g of GEMA) for (let i = 0; i < 3; i++) for (let j = 0; j < g.pilihan[i].balas.pilihan.length; j++) for (const anak of [false, true]) {
@@ -299,6 +316,7 @@ console.log('Sindikat:', JSON.stringify(stat.geng)); console.log('Mata-mata:', J
 for (const [k, e] of Object.entries(stat.era)) console.log(`Era ${k.padEnd(8)} umur wafat ${rata(e.umur)}, generasi ${rata(e.gen)}, Jonin umur ${rata(e.jonin)} (median ${e.jonin.sort((a, b) => a - b)[e.jonin.length >> 1]}, ${e.jonin.length} orang), perang ${(e.perang / e.musim * 100).toFixed(0)}%, sindikat ${(e.sindikat / e.musim * 100).toFixed(0)}%, penduduk ${(e.pop / e.musim).toFixed(0)}`);
 { const { korban, ...x } = stat.krisis; console.log('Kejadian besar:', JSON.stringify(x), 'korban wabah rata-rata', rata(korban), 'maks', Math.max(...korban)); }
 { const { umurTamat, akhir, ...x } = stat.cerita; console.log('Cerita klan:', JSON.stringify(x), 'umur tamat', rata(umurTamat), 'akhir berbeda', Object.keys(akhir).length, JSON.stringify(akhir)); }
+{ for (const [k, r] of Object.entries(stat.asuh.cara)) console.log(`Asuh ${k.padEnd(8)} pewaris ${r.n}, kedekatan ${(r.dekat / r.n).toFixed(0)}, atribut puncak pewaris dewasa ${(r.puncak / r.dewasa).toFixed(0)}, sifat ${JSON.stringify(r.sifat)}`); console.log('Waktu bersama anak', stat.asuh.kali, 'kartu anak', Object.entries(stat.event).filter(([k]) => k.startsWith('anak_')).map(([k, v]) => `${k} ${v}`).join(', ')); }
 { const { menunggu, jenis, ...x } = stat.gema; console.log('Akibat lama:', JSON.stringify(x), 'menunggu rata-rata', rata(menunggu), 'per kehidupan', (x.tiba / L).toFixed(1), 'jenis', Object.keys(jenis).length, 'dari 33', JSON.stringify(jenis)); }
 console.log('Target:', Object.entries(stat.target).map(([k, v]) => `${k} ${v.dapat}/${v.ambil}`).join(', '), '| tidak pernah ditawarkan:', TARGET.filter(t => !stat.target[t.id]).map(t => t.id).join() || '-', '| pelajaran', stat.pelajaran);
 console.log('Julukan:', JSON.stringify(stat.julukan), 'momen per generasi', (stat.kisah / stat.baris).toFixed(1));

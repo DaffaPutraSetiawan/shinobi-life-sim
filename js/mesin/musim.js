@@ -8,6 +8,7 @@ import { politikMusiman } from './politik.js';
 import { okashiraMusiman } from './okashira.js';
 import { sindikatMusiman } from './sindikat.js';
 import { mataMusiman } from './mata.js';
+import { anakMusiman, bekal, beriBekal } from './anak.js';
 import { gemaMusiman } from './gema.js';
 import { ceritaMusiman, warisCerita } from './cerita.js';
 import { krisisPemain, turnamenPemain, kaliBiaya } from './bencana.js';
@@ -72,6 +73,7 @@ export function musimBerikutnya(G) {
   curigaMusiman(G);
   buronMusiman(G);
   segarkanGelap(G);
+  anakMusiman(G);
   ceritaMusiman(G);
   gemaMusiman(G);
   if (p.stress >= 100) G.antre.push({ id: 'runtuh', ctx: {} });
@@ -90,7 +92,7 @@ export function akhiri(G) { tutupBuku(G); G.tamat = true; G.antre = []; }
 export function lanjutPewaris(G, id) {
   const lama = orang(G, G.gugur.id), p = orang(G, id);
   tutupBuku(G);
-  const sebab = G.gugur.sebab;
+  const sebab = G.gugur.sebab, isiBekal = bekal(G, p); // dihitung selagi orang tuanya masih tercatat sebagai pemain
   wafatPusaka(G, lama, sebab);
   G.gugur = null; G.antre = []; G.pemain = id; G.generasi++; G.regu = []; G.papan = []; G.calon = []; G.aksi = 0; G.bakar = false;
   // Generasi baru: ingatan kartu dikurangi separuh, bukan dihapus.
@@ -98,7 +100,7 @@ export function lanjutPewaris(G, id) {
   for (const k of ['ujian_sifat', 'janji_kecil', 'berpasangan', 'senja']) delete G.terakhir[k];
   const saudara = lama.anak.filter(i => i !== id && orang(G, i)?.hidup).length;
   p.ryo += Math.round(lama.ryo / (saudara + 1));
-  p.rep = jepit(p.rep + Math.round((lama.buron ? Math.max(0, lama.rep) : lama.rep) * 0.4), -100, 100);
+  p.rep = jepit(p.rep + Math.round((lama.buron ? Math.max(0, lama.rep) : lama.rep) * (isiBekal.nama ? 0.4 : 0)), -100, 100);
   p.gulungan = lama.jurus.filter(j => !p.jurus.includes(j)).concat(lama.gulungan || []);
   for (const d of lama.dendam) if (orang(G, d.id)?.hidup) tambahDendam(p, orang(G, d.id), d.sebab);
   // Keluarga korban orang tuamu kini mengincarmu juga.
@@ -128,7 +130,7 @@ export function lanjutPewaris(G, id) {
   while (p.umur < 6) { tickDunia(G); p.umur += 0.25; if (!p.hidup) break; }
   if (p.umur < 12 && p.umur % 1) { do { tickDunia(G); p.umur += 0.25; } while (p.umur % 1); }
   if (p.umur === 12 && !p.pangkat) p.pangkat = 1;
-  p.stress = jepit(p.stress + 10, 0, 90);
+  p.stress = jepit(p.stress + 10, 0, 90); beriBekal(G, p, isiBekal);
   p.curiga = lama.buron ? 0 : Math.round((lama.curiga || 0) * 0.2); // nama keluarga ikut dicurigai
   kenang(G, 6, `Mewarisi nama keluarga dari ${lama.nama}.`);
   warisPusaka(G, lama);

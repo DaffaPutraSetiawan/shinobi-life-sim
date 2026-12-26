@@ -86,8 +86,11 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.7 tahap 3:** pilihan yang berbuntut panjang (`js/data/gema.js`, `js/mesin/gema.js`). Sebelas kejadian dengan 33 akibat yang baru datang 7 sampai 24 tahun kemudian, dan diteruskan ke pewaris kalau pemain wafat lebih dulu. Pilihannya diberi tanda "Ini akan diingat", dan daftarnya ada di Profil. Total kartu event sekarang 177.
 
+**Baru di v0.8 tahap 1:** membesarkan anak (`js/data/anak.js`, `js/mesin/anak.js`). Empat cara mendidik (hangat, tegas, bebas, waspada) menguatkan atribut yang berbeda dan menumbuhkan sifat yang berbeda di usia 10 dan 16. Kedekatan dengan anak menentukan bekalnya saat jadi pewaris. Ada 14 kejadian masa kecil, dan total kartu event 191.
+
 **Berikutnya:**
 
-1. v1.0: rilis di itch.io
+1. v0.8 tahap 2: misi baru supaya papan misi tidak cepat berulang
+2. v1.0: rilis di itch.io
 
 Simpanan sengaja tetap di perangkat pemain. Game ini tidak memakai server atau akun, dan simpanan dipindahkan lewat **Menu → Salin simpanan**.

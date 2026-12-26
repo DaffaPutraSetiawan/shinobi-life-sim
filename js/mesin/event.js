@@ -10,6 +10,7 @@ import { JENIS } from '../data/duel.js';
 import { terapkanSindikat, isKetua, ketuaLembah, penantangKetua } from './sindikat.js';
 import { terapkanMata, jabatan } from './mata.js';
 import { terapkanBencana, krisisDi } from './bencana.js';
+import { kartuAnak, basiAnak, terapkanAnak, ubahDekat, ketAsuh } from './anak.js';
 import { kartuGema, catatGema, basiGema, bolehTanam, tokohBaru, AWAL } from './gema.js';
 import { kartuCerita, catatBab, kunciCerita, babSelesai } from './cerita.js';
 import { terapkanMurid, PEMILIH_MURID, pernahMurid } from './murid.js';
@@ -18,7 +19,7 @@ import { terapkanOkashira, peluangPemilu, okashira, turunOkashira } from './okas
 import { terapkanPolitik, peluangSuara, kepalaKlan, turunKepala } from './politik.js';
 import { kabur, ringkasIkut, tambahBuruan, kuatPemburu } from './buron.js';
 
-const kartu = id => EVENT.find(e => e.id === id) || kartuCerita(id) || kartuGema(id);
+const kartu = id => EVENT.find(e => e.id === id) || kartuCerita(id) || kartuGema(id) || kartuAnak(id);
 export const bolehNikah = (G, p, o) =>
   o.hidup && o.id !== p.id && !pernahMurid(p, o.id) && o.jk !== p.jk && !o.pasangan && o.umur >= 18 && p.umur >= 18 && o.desa === p.desa &&
   Math.abs(o.umur - p.umur) <= 10 && !p.ortu.includes(o.id) && !p.anak.includes(o.id) && !o.ortu.some(i => p.ortu.includes(i));
@@ -101,6 +102,7 @@ function basi(G, a) {
   const x = G.pusaka[a.ctx.pusaka];
   if (a.id.startsWith('wabah_')) return krisisDi(G) !== 'wabah' || (a.id === 'wabah_sakit' && (!orang(G, a.ctx.target)?.hidup || orang(G, a.ctx.target).desa !== pemain(G).desa));
   if (a.id.startsWith('paceklik_') && a.id !== 'paceklik_jual') return krisisDi(G) !== 'paceklik';
+  if (a.id.startsWith('anak_') && kartuAnak(a.id)) return basiAnak(G, a);
   if (a.id.startsWith('gema_')) return basiGema(G, a);
   if (a.id.startsWith('cerita_')) return !!pemain(G).buron || a.id !== `cerita_${kunciCerita(pemain(G))}_${babSelesai(G) + 1}`;
   if (a.id === 'laporan_genting') return !okashira(G);
@@ -141,7 +143,7 @@ export function bukaEvent(G) {
 }
 function isi(G, t, c) {
   const p = pemain(G);
-  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab, pusaka: c.temu?.nama ?? G.pusaka[c.pusaka]?.nama, pemilik: c.temu?.dari, leluhur: G.silsilah.at(-1)?.nama, cita: c.cita, tuan: DESA[c.tuan]?.nama, tokoh: c.tokoh, penerus: c.penerus, Penerus: c.penerus && c.penerus[0].toUpperCase() + c.penerus.slice(1) };
+  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab, pusaka: c.temu?.nama ?? G.pusaka[c.pusaka]?.nama, pemilik: c.temu?.dari, leluhur: G.silsilah.at(-1)?.nama, cita: c.cita, tuan: DESA[c.tuan]?.nama, tokoh: c.tokoh, saudara: orang(G, c.saudara)?.nama, penerus: c.penerus, Penerus: c.penerus && c.penerus[0].toUpperCase() + c.penerus.slice(1) };
   return t.replace(/\{(\w+)\}/g, (_, k) => m[k] ?? 'seseorang');
 }
 function kunciPilihan(p, x, c) {
@@ -177,6 +179,7 @@ function ringkas(x) {
   if (d.hubMusuh) r.push(`Hubungan ${d.hubMusuh > 0 ? 'membaik' : 'memburuk'}`);
   if (d.genting === 'siaga') r.push('Kas desa -120');
   if (d.lepasKetua) r.push('Jabatanmu lepas');
+  if (d.asuh) r.push(ketAsuh(d.asuh));
   if (d.lindungi) r.push('Keluargamu aman dari wabah ini');
   if (d.wabahLawan) r.push('Wabah lebih cepat reda');
   if (d.timbun) r.push('Dijual nanti saat harga memuncak');
@@ -249,6 +252,8 @@ export function terapkan(G, d, c = {}) {
     else if (terapkanOkashira.kunci.has(k)) u.push(...(terapkanOkashira(G, k, n, t) || []));
     else if (terapkanSindikat.kunci.has(k)) u.push(...(terapkanSindikat(G, k, n) || []));
     else if (terapkanMata.kunci.has(k)) u.push(...(terapkanMata(G, k, n, c) || []));
+    else if (terapkanAnak.kunci.has(k)) u.push(...terapkanAnak(G, k, n, c));
+    else if (k === 'trust' && t && p.anak.includes(t.id)) u.push(...ubahDekat(G, t, n));
     else if (terapkanBencana.kunci.has(k)) u.push(...terapkanBencana(G, k, n, c));
     else if (terapkanMurid.kunci.has(k)) u.push(...terapkanMurid(G, k, n, c));
     else if (terapkanPusaka.kunci.has(k)) u.push(...terapkanPusaka(G, k, n, c));

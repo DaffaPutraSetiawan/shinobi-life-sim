@@ -1,5 +1,6 @@
 // World tick: dunia bergerak tiap musim, urutan sesuai GDD 4.1.
 import { DESA, DESA_UTAMA, KLAN, ISTILAH, FUNGSI } from '../data/dunia.js';
+import { ulangTahunAnak } from './anak.js';
 import { krisisDunia, turnamenDunia, musimTurnamen, kaliBayar } from './bencana.js';
 import { era, syaratUjian } from '../data/era.js';
 import { MISI, RANK, UJIAN } from '../data/misi.js';
@@ -58,7 +59,8 @@ function siklusHidup(G) {
       const naik = o.umur < 12 ? 4 : o.umur < 30 ? 3 : o.umur < 42 ? 1 : 0;
       for (let i = 0; i < 2; i++) { const a = pilih(G, ATR); o.atr[a] = jepit(o.atr[a] + bulat(G, 0, naik * 2) * (1 - o.atr[a] / 115) * (punya(o, 'jenius') ? 1.3 : 1), 1, 95) | 0; }
       if (o.umur > 40) { o.atr.tempur = Math.max(5, o.atr.tempur - bulat(G, 1, 2)); o.vitMaks = Math.max(30, o.vitMaks - 1); }
-      if (o.umur === 10 && !o.sifat.some(s => ['setia', 'disiplin'].includes(s))) o.sifat.push(pilih(G, ['setia', 'ambisius', 'pragmatis', 'kasih', 'pendendam', 'paranoid', 'disiplin', 'nekat']));
+      if (p.anak.includes(o.id)) { if (o.umur < 18) ulangTahunAnak(G, o); }
+      else if (o.umur === 10 && !o.sifat.some(s => ['setia', 'disiplin'].includes(s))) o.sifat.push(pilih(G, ['setia', 'ambisius', 'pragmatis', 'kasih', 'pendendam', 'paranoid', 'disiplin', 'nekat']));
       if (o.umur === 12) o.pangkat = 1;
       const k = Math.max(...ATR.map(a => o.atr[a]));
       if (o.pangkat === 1 && o.umur >= 15 && k >= 42 && peluang(G, 0.4)) { o.pangkat = 2; if (G.regu.includes(o.id)) catat(G, `${o.nama}, rekan regumu, naik menjadi Chunin.`); }

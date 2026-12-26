@@ -9,6 +9,7 @@ export const KAMUS = {
   Karisma: 'Kemampuan membuat orang percaya. Berguna untuk mencari pasangan, dukungan, suara, dan berunding.',
   Wawasan: 'Ilmu dan strategi. Mempercepat semua latihan, dan membantumu menebak gerakan lawan dalam duel.',
   Trust: 'Seberapa seseorang percaya padamu, dari 0 sampai 100. Di 30 rekan mau mengambil alih satu babak misi, di 60 ia menolongmu saat keadaan gawat dan bisa kamu lamar, di 70 pasangan mau ikut kabur.',
+  Kedekatan: 'Hubunganmu dengan anakmu, dari 0 sampai 100. Di 75 ke atas ia jadi pewaris yang lebih siap, di bawah 30 ia tidak membawa reputasimu. Turun pelan-pelan kalau ia lama tidak ditemani.',
   Rivalitas: 'Persaingan dengan seseorang. Latihan bersama rival lebih cepat berhasil, tetapi rival dengan Trust rendah bisa membangkang.',
   Jasa: 'Catatan pengabdianmu kepada desa. Didapat dari misi, dan dibutuhkan untuk ikut ujian naik pangkat.',
   Eksposur: 'Seberapa dikenal jurusmu di suatu desa. Naik kalau ada saksi yang lolos. Di 70% jurusmu mendapat julukan, di 100% lawan dari desa itu bisa membacanya dan dayanya tinggal setengah.',
