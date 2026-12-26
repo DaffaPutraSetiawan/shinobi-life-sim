@@ -1,6 +1,7 @@
 // Kehidupan ganda: papan kontrak gelap, pelaksanaan, dan menghapus jejak.
 import { GELAP, UMUR_GELAP } from '../data/gelap.js';
 import { DESA, DESA_UTAMA, ATRIBUT, ISTILAH } from '../data/dunia.js';
+import { era } from '../data/era.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
 import { orang, pemain, hidup, punya, ubahRel, rel, catat } from './keadaan.js';
 import { matikan } from './dunia.js';
@@ -39,13 +40,13 @@ export function peluangGelap(G, k) { const s = skor(G, k), P = b => jepit((s + 1
 export const curigaKontrak = (p, d) => Math.max(2, Math.round(d.curiga * (1 - p.atr.intrik / 450) * (1 + (p.panas || 0) * 0.2)));
 // Makin dikenal di Pasar Gelap, makin sulit dan makin mahal kontraknya. Penuh setelah 50 kontrak.
 const nama = p => Math.min(1, (p.gelapKe || 0) / 50);
-export const bayarGelap = (p, d) => Math.round(d.bayar * (1 + nama(p) * 0.5) / 5) * 5;
+export const bayarGelap = (G, d) => Math.round(d.bayar * era(G).gelap * (1 + nama(pemain(G)) * 0.5) / 5) * 5;
 
 export function jalankanGelap(G, i) {
   const p = pemain(G), k = G.gelap[i];
   if (sisaAksi(G) < 1) return { galat: 'Aksi musim ini sudah habis.' };
   if (!k || !targetAda(G, k)) return { galat: 'Kontrak ini sudah tidak berlaku.' };
-  const d = dataGelap(k), s = skor(G, k) + acak(G) * 32 - 16, dasar = curigaKontrak(p, d), bayar = bayarGelap(p, d), ubah = [];
+  const d = dataGelap(k), s = skor(G, k) + acak(G) * 32 - 16, dasar = curigaKontrak(p, d), bayar = bayarGelap(G, d), ubah = [];
   G.aksi++; G.gelap.splice(i, 1); p.gelapKe = (p.gelapKe || 0) + 1; p.panas = Math.min(8, (p.panas || 0) + 1); p.malamIni = true;
   const curiga = n => ubah.push(...tambahCuriga(G, Math.round(n)));
   const stress = n => { p.stress = jepit(p.stress + n, 0, 100); ubah.push(`Stress +${n}`); };

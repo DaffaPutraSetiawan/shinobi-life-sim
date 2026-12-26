@@ -4,7 +4,7 @@ import { DIDIK, EFEK_SIFAT, UMUR_LULUS, SETIA_JURUS, SETIA_SIFAT, SETIA_TEMAN, S
 import { DESA, DESA_UTAMA, ATRIBUT } from '../data/dunia.js';
 import { SIFAT, PRIBADI } from '../data/sifat.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
-import { ATR, orang, pemain, hidup, punya, kuasa, rel, catat } from './keadaan.js';
+import { ATR, orang, pemain, hidup, punya, kuasa, rel, catat, kenang } from './keadaan.js';
 import { tambahDendam } from './dunia.js';
 import { tambahEksposur } from './event.js';
 import { sisaAksi } from './aksi.js';
@@ -122,7 +122,7 @@ export function muridMusiman(G) {
     const lebih = kuasa(q) > kuasa(p);
     const n = r.setia < SETIA_KHIANAT ? 0.08 : r.setia < 45 && lebih && punya(q, 'ambisius') ? 0.03 : 0;
     if (peluang(G, punya(q, 'setia') ? n * 0.4 : n)) G.antre.push({ id: 'murid_khianat', ctx: { target: r.id } });
-    else if (lebih && !r.lampau) { r.lampau = true; G.antre.push({ id: 'murid_melampaui', ctx: { target: r.id } }); }
+    else if (lebih && !r.lampau) { r.lampau = true; kenang(G, 4, `Dilampaui muridnya, ${q.nama}.`); G.antre.push({ id: 'murid_melampaui', ctx: { target: r.id } }); }
   }
 }
 // Murid lama yang setia kadang datang saat misi berubah jadi bencana.
@@ -147,7 +147,7 @@ export function terapkanMurid(G, k, n, c) {
   if (k === 'didik') return ubahSetia(G, c.target, n);
   if (!o) return [];
   if (k === 'muridSifat') { if (punya(o, n)) return []; o.sifat.push(n); return [`${o.nama} kini ${SIFAT[n].nama}`]; }
-  if (k === 'muridLulus') { selesai(G, 'lulus'); if (o.pangkat < 2) o.pangkat = 2; { const a = ATR.slice().sort((x, y) => o.atr[y] - o.atr[x])[0]; o.atr[a] = jepit(o.atr[a] + 6, 1, 95); } catat(G, `${o.nama} menyelesaikan bimbinganmu.`, 'pribadi'); return [`${o.nama} lulus dari bimbinganmu`]; }
+  if (k === 'muridLulus') { selesai(G, 'lulus'); if (o.pangkat < 2) o.pangkat = 2; { const a = ATR.slice().sort((x, y) => o.atr[y] - o.atr[x])[0]; o.atr[a] = jepit(o.atr[a] + 6, 1, 95); } catat(G, `${o.nama} menyelesaikan bimbinganmu.`, 'pribadi'); kenang(G, 5, `Meluluskan muridnya, ${o.nama}.`); return [`${o.nama} lulus dari bimbinganmu`]; }
   const r = (p.lulusan || []).find(x => x.id === o.id);
   if (!r) return [];
   if (k === 'muridPergi') { r.status = 'putus'; return [`${o.nama} memilih jalannya sendiri`]; }
@@ -161,7 +161,7 @@ export function terapkanMurid(G, k, n, c) {
     o.desa = 'lembah'; o.rep = jepit(o.rep - 30, -100, 100);
     tambahDendam(p, o, `mengkhianati ${p.nama}, gurunya`);
     if (r.jurus && G.jurus[r.jurus]) { const d = pilih(G, DESA_UTAMA.filter(x => x !== p.desa)); tambahEksposur(G, r.jurus, d, 45, false); u.push(`Eksposur ${G.jurus[r.jurus].nama} di ${DESA[d].nama} +45%`); }
-    catat(G, `${o.nama}, muridmu dulu, berkhianat dan lari ke Lembah Tanpa Nama.`, 'duka');
+    catat(G, `${o.nama}, muridmu dulu, berkhianat dan lari ke Lembah Tanpa Nama.`, 'duka'); kenang(G, 8, `Dikhianati muridnya sendiri, ${o.nama}.`);
     return u;
   }
   return [];

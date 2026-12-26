@@ -1,7 +1,7 @@
 // Jabatan Okashira: pemilihan, mosi, keputusan dalam dan luar negeri, dan cara kehilangannya.
 import { DESA, DESA_UTAMA, KLAN, ISTILAH } from '../data/dunia.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
-import { orang, pemain, hidup, catat, hub, musuhPerang, terkuat, kuasa } from './keadaan.js';
+import { orang, pemain, hidup, catat, hub, musuhPerang, terkuat, kuasa, kenang } from './keadaan.js';
 import { militer } from './dunia.js';
 import { sisaAksi } from './aksi.js';
 import { tambahDukungan, turunKepala } from './politik.js';
@@ -78,6 +78,7 @@ export function naikOkashira(G, kudeta) {
   for (const k of klanDesa(p.desa)) G.klan[k].puas = jepit(k === p.klan ? 65 : kudeta ? 35 : 45 + (G.klan[k].simpati || 0) * 0.3, 0, 100);
   if (kudeta && lama && lama.id !== p.id) { lama.desa = 'lembah'; G.bara = jepit(G.bara + 5, 0, 100); }
   catat(G, kudeta ? `Kamu merebut ${DESA[p.desa].nama} lewat kudeta. ${lama?.nama ?? 'Pemimpin lama'} diasingkan ke Lembah Tanpa Nama.` : `Kamu terpilih menjadi ${ISTILAH.pemimpin} ${DESA[p.desa].nama}.`, 'pribadi');
+  kenang(G, 10, kudeta ? `Merebut kursi ${ISTILAH.pemimpin} ${DESA[p.desa].nama} lewat kudeta.` : `Terpilih menjadi ${ISTILAH.pemimpin} ${DESA[p.desa].nama}.`, { gelar: ISTILAH.pemimpin });
   return [`Jabatan baru: ${ISTILAH.pemimpin} ${DESA[p.desa].nama}`];
 }
 export function turunOkashira(G, kabar) {
@@ -106,9 +107,9 @@ export const LUAR = [
   { id: 'utusan', nama: 'Kirim utusan damai', kas: 80, ket: (G, d) => (hub(G, pemain(G).desa, d).status === 'perang' ? 'Kalau berhasil, perang berhenti tanpa pemenang' : 'Kalau berhasil, hubungan membaik banyak'), cek: lawanDamai,
     lakukan: (G, d, ok) => { const h = hub(G, pemain(G).desa, d); if (!ok) { h.nilai = jepit(h.nilai - 3, -100, 100); return ['Utusan pulang tanpa hasil']; } if (h.status === 'perang') { h.status = 'siaga'; h.sejak = G.hitung; h.nilai = -20; catat(G, `Utusanmu mengakhiri perang dengan ${DESA[d].nama}.`, 'politik'); return [`Perang dengan ${DESA[d].nama} berhenti`, ...tambahDukungan(G, 8)]; } h.nilai = jepit(h.nilai + 24, -100, 100); return [`Hubungan dengan ${DESA[d].nama} membaik`]; }, teks: 'Utusanmu pulang membawa teh, cendera mata, dan kalimat yang dipilih dengan hati-hati.', gagal: 'Utusanmu pulang lebih cepat dari jadwal. Tidak ada yang bertanya kenapa.' },
   { id: 'aliansi', nama: 'Bentuk aliansi', kas: 120, ket: 'Saling membantu saat perang. Butuh hubungan 20', bisa: (G, d) => { const h = hub(G, pemain(G).desa, d); return h.status === 'damai' && h.nilai >= 20 && !h.aliansi; }, tolak: (G, d) => (hub(G, pemain(G).desa, d).aliansi ? 'Sudah bersekutu' : 'Hubungan belum cukup baik'),
-    lakukan: (G, d) => { const p = pemain(G), h = hub(G, p.desa, d); h.aliansi = true; h.nilai = Math.max(h.nilai, 40); G.bara = jepit(G.bara - 8, 0, 100); p.rep = jepit(p.rep + 5, -100, 100); catat(G, `${DESA[p.desa].nama} dan ${DESA[d].nama} menandatangani aliansi.`, 'politik'); return [`Aliansi dengan ${DESA[d].nama}`, 'Reputasi +5', ...tambahDukungan(G, 6)]; }, teks: 'Dua stempel, satu gulungan, dan jabat tangan yang sedikit terlalu lama.' },
+    lakukan: (G, d) => { const p = pemain(G), h = hub(G, p.desa, d); h.aliansi = true; h.nilai = Math.max(h.nilai, 40); G.bara = jepit(G.bara - 8, 0, 100); p.rep = jepit(p.rep + 5, -100, 100); catat(G, `${DESA[p.desa].nama} dan ${DESA[d].nama} menandatangani aliansi.`, 'politik'); kenang(G, 5, `Menandatangani aliansi dengan ${DESA[d].nama}.`); return [`Aliansi dengan ${DESA[d].nama}`, 'Reputasi +5', ...tambahDukungan(G, 6)]; }, teks: 'Dua stempel, satu gulungan, dan jabat tangan yang sedikit terlalu lama.' },
   { id: 'perang', nama: 'Nyatakan perang', kas: 150, ket: 'Menang berarti rampasan dan dukungan besar. Kalah bisa menjatuhkanmu', bisa: (G, d) => { const p = pemain(G); return hub(G, p.desa, d).status !== 'perang' && !musuhPerang(G, p.desa).length && !musuhPerang(G, d).length; }, tolak: 'Salah satu desa sedang berperang',
-    lakukan: (G, d) => { const p = pemain(G), h = hub(G, p.desa, d), khianat = h.aliansi; h.status = 'perang'; h.sejak = G.hitung; h.aliansi = false; h.nilai = Math.min(h.nilai, -60); G.bara = jepit(G.bara + 10, 0, 100); p.rep = jepit(p.rep - (khianat ? 18 : 6), -100, 100); catat(G, `Kamu menyatakan perang terhadap ${DESA[d].nama}.${khianat ? ' Aliansi kalian putus malam itu juga.' : ''}`, 'perang'); G.antre.push({ id: 'wajib', ctx: { musuh: d } }); return [`Perang dengan ${DESA[d].nama}`, `Reputasi ${khianat ? -18 : -6}`, ...semuaPuas(G, -4)]; }, teks: 'Lonceng menara berbunyi atas perintahmu. Bunyinya sama saja dengan yang dulu, tetapi terdengar berbeda.' },
+    lakukan: (G, d) => { const p = pemain(G), h = hub(G, p.desa, d), khianat = h.aliansi; h.status = 'perang'; h.sejak = G.hitung; h.aliansi = false; h.nilai = Math.min(h.nilai, -60); G.bara = jepit(G.bara + 10, 0, 100); p.rep = jepit(p.rep - (khianat ? 18 : 6), -100, 100); catat(G, `Kamu menyatakan perang terhadap ${DESA[d].nama}.${khianat ? ' Aliansi kalian putus malam itu juga.' : ''}`, 'perang'); kenang(G, 7, `Menyatakan perang terhadap ${DESA[d].nama}.`); G.antre.push({ id: 'wajib', ctx: { musuh: d } }); return [`Perang dengan ${DESA[d].nama}`, `Reputasi ${khianat ? -18 : -6}`, ...semuaPuas(G, -4)]; }, teks: 'Lonceng menara berbunyi atas perintahmu. Bunyinya sama saja dengan yang dulu, tetapi terdengar berbeda.' },
 ];
 const nilaiKet = (x, ...a) => (typeof x === 'function' ? x(...a) : x);
 export const ketKeputusan = (G, k, d) => nilaiKet(k.ket, G, d);

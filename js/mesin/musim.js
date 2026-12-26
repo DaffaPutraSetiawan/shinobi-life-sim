@@ -1,13 +1,14 @@
 // Tombol "Musim Berikutnya": menggerakkan dunia, tubuh pemain, keluarga, lalu event.
 import { ISTILAH, DESA } from '../data/dunia.js';
 import { bulat, peluang, jepit } from './acak.js';
-import { orang, pemain, hidup, punya, fase, catat, lahirkan, ATR, umurBulat, PANGKAT_NAMA } from './bantu.js';
+import { orang, pemain, hidup, punya, fase, catat, lahirkan, ATR, umurBulat, PANGKAT_NAMA, kenang } from './bantu.js';
 import { tickDunia, matikan, bentukRegu, segarkanPapan, bahayaTua, tambahDendam } from './dunia.js';
 import { undiEvent } from './event.js';
 import { politikMusiman } from './politik.js';
 import { okashiraMusiman } from './okashira.js';
 import { sindikatMusiman } from './sindikat.js';
 import { mataMusiman } from './mata.js';
+import { ringkasHidup } from './kisah.js';
 import { muridMusiman, warisMurid } from './murid.js';
 import { pusakaMusiman, bonusPusaka, wafatPusaka, warisPusaka } from './pusaka.js';
 import { segarkanGelap, curigaMusiman } from './gelap.js';
@@ -34,7 +35,7 @@ function tubuhPemain(G) {
     const ibu = p.jk === 'P' ? p : s;
     if (ibu.umur < 43 && p.anak.length < 4 && peluang(G, (p.anak.length ? 0.04 : 0.1) + (G.musimBersama ? 0.28 : 0))) {
       const k = lahirkan(G, p, s);
-      catat(G, `${k.nama}, anakmu, lahir.`, 'pribadi');
+      catat(G, `${k.nama}, anakmu, lahir.`, 'pribadi'); kenang(G, 4, `${k.nama}, anaknya, lahir.`);
       G.antre.push({ id: 'lahir', ctx: { anak: k.id } });
     }
   }
@@ -69,7 +70,7 @@ export const calonPewaris = G => orang(G, G.gugur?.id ?? G.pemain).anak.map(i =>
 
 function tutupBuku(G) {
   const o = orang(G, G.gugur.id);
-  if (!G.silsilah.some(s => s.id === o.id)) G.silsilah.push({ id: o.id, nama: o.nama, umur: umurBulat(o), sebab: G.gugur.sebab, pangkat: o.buron ? 'Buronan' : PANGKAT_NAMA[o.pangkat], rep: Math.round(o.rep), tahun: G.tahun, jurus: o.jurus.map(j => G.jurus[j]?.nama).filter(Boolean), pusaka: G.pusaka[o.pusaka?.id]?.nama || null, murid: [...(o.lulusan || []).filter(r => r.status !== 'putus').map(r => ({ nama: r.nama, status: r.status })), ...(o.didik ? [{ nama: o.didik.nama, status: 'didik' }] : [])] });
+  if (!G.silsilah.some(s => s.id === o.id)) G.silsilah.push({ ...ringkasHidup(G, o), id: o.id, nama: o.nama, umur: umurBulat(o), sebab: G.gugur.sebab, pangkat: o.buron ? 'Buronan' : PANGKAT_NAMA[o.pangkat], rep: Math.round(o.rep), tahun: G.tahun, jurus: o.jurus.map(j => G.jurus[j]?.nama).filter(Boolean), pusaka: G.pusaka[o.pusaka?.id]?.nama || null, murid: [...(o.lulusan || []).filter(r => r.status !== 'putus').map(r => ({ nama: r.nama, status: r.status })), ...(o.didik ? [{ nama: o.didik.nama, status: 'didik' }] : [])] });
 }
 export function akhiri(G) { tutupBuku(G); G.tamat = true; G.antre = []; }
 
@@ -101,6 +102,7 @@ export function lanjutPewaris(G, id) {
   // Kalau ia sudah menjabat dengan usahanya sendiri, kursinya tetap miliknya.
   const orangTuaKepala = lama.klan && G.klan[lama.klan].kepala === lama.id, sudahKepala = p.klan && G.klan[p.klan].kepala === id;
   const sudahOkashira = Object.values(G.desa).some(x => x.pemimpin === id);
+  if (sudahOkashira || sudahKepala) (p.gelar ??= []).push(sudahOkashira ? ISTILAH.pemimpin : 'Kepala Klan');
   if (sudahOkashira) for (const x of Object.values(G.klan)) if (x.kepala === id) x.kepala = null; // pemain hanya memegang satu jabatan
   for (const x of Object.values(G.desa)) if (x.pemimpin === lama.id) x.pemimpin = null;
   for (const x of Object.values(G.klan)) if (x.kepala === lama.id) x.kepala = null;
@@ -115,6 +117,7 @@ export function lanjutPewaris(G, id) {
   if (p.umur === 12 && !p.pangkat) p.pangkat = 1;
   p.stress = jepit(p.stress + 10, 0, 90);
   p.curiga = lama.buron ? 0 : Math.round((lama.curiga || 0) * 0.2); // nama keluarga ikut dicurigai
+  kenang(G, 6, `Mewarisi nama keluarga dari ${lama.nama}.`);
   warisPusaka(G, lama);
   warisMurid(G, lama);
   bentukRegu(G); segarkanPapan(G); segarkanGelap(G);

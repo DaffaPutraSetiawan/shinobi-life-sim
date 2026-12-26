@@ -167,3 +167,21 @@ button.pilih:hover:not(:disabled) { background: var(--nila); color: #fff; } butt
 .pilihjenis span b { display: block; font-size: 15px; }
 .pilihjenis input:checked + span { background: var(--nila); color: #fff; }
 .pilihjenis input:focus-visible + span { outline: 3px solid var(--beni); outline-offset: 2px; }
+
+/* ---------- Kisah keluarga ---------- */
+.buku { background: var(--nila); color: #fff; border-radius: 4px; padding: 18px 16px 16px; display: grid; gap: 6px; }
+.buku .julukan { font: 400 27px/1.15 'Potta One', sans-serif; text-wrap: balance; }
+.buku p:not(.julukan) { color: #cbd8ea; font-size: 15px; }
+.angka { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
+.angka div { display: flex; flex-direction: column-reverse; } .angka dt { font-size: 14px; color: #cbd8ea; } .angka dd { margin: 0; font: 400 26px/1.1 'Potta One', sans-serif; }
+.pohon { list-style: none; margin: 6px 0 0; padding: 0; }
+.pohon > li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 16px; padding-bottom: 28px; position: relative; }
+.pohon > li:not(:last-child)::before { content: ''; position: absolute; left: 40px; top: 0; bottom: 0; width: 4px; background: var(--beni); }
+.pohon .muka { position: relative; align-self: start; } .pohon .muka .potret { border-radius: 4px; box-shadow: 0 0 0 4px #fff; }
+.pohon > li.kini .muka .potret { box-shadow: 0 0 0 4px var(--musim); }
+.pohon h3 { font-size: 21px; margin: 0 0 2px; } .pohon p { font-size: 15px; line-height: 1.4; }
+.pohon ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 5px; }
+.pohon ul li { display: grid; grid-template-columns: 62px minmax(0, 1fr); font-size: 15px; line-height: 1.38; } .pohon ul small { color: var(--redup); font-size: 14px; line-height: 1.5; }
+.benda-kisah { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-weight: 700; } .benda-kisah .benda { width: 40px; height: 40px; }
+a.utama, a.kedua { display: grid; place-items: center; text-decoration: none; }
+.gambarjadi { display: block; width: 100%; height: auto; border: 1px solid var(--garis); border-radius: 4px; }

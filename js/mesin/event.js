@@ -3,7 +3,7 @@ import { EVENT } from '../data/event.js';
 import { DESA, DESA_UTAMA, ATRIBUT, ISTILAH, PANGKAT } from '../data/dunia.js';
 import { SIFAT } from '../data/sifat.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
-import { kuasa, orang, pemain, hidup, punya, fase, musuhPerang, ubahRel, rel, nikahkan, buatOrang, catat, hub, umurBulat } from './keadaan.js';
+import { kuasa, orang, pemain, hidup, punya, fase, musuhPerang, ubahRel, rel, nikahkan, buatOrang, catat, hub, umurBulat, kenang } from './keadaan.js';
 import { matikan, militer, segarkanPapan } from './dunia.js';
 import { mulaiDuel, pesaing, beratDuel, LUKA_MATI } from './duel.js';
 import { JENIS } from '../data/duel.js';
@@ -65,6 +65,8 @@ function cekSyarat(G, e) {
   if (s.kepala && !kepalaKlan(G)) return false;
   if (s.okashira && !okashira(G)) return false;
   if (s.ketua && !isKetua(G)) return false;
+  if (s.era && (G.era || 'damai') !== s.era) return false;
+  if (s.generasiMin && G.generasi < s.generasiMin) return false;
   if (s.pusaka && !adaPusaka(G, s.pusaka)) return false;
   if (s.jabatan && !s.jabatan.includes(jabatan(G))) return false;
   if (s.keluargaJauh && !PEMILIH.tertinggal(G, p).length) return false;
@@ -129,7 +131,7 @@ export function bukaEvent(G) {
 }
 function isi(G, t, c) {
   const p = pemain(G);
-  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab, pusaka: c.temu?.nama ?? G.pusaka[c.pusaka]?.nama, pemilik: c.temu?.dari };
+  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab, pusaka: c.temu?.nama ?? G.pusaka[c.pusaka]?.nama, pemilik: c.temu?.dari, leluhur: G.silsilah.at(-1)?.nama };
   return t.replace(/\{(\w+)\}/g, (_, k) => m[k] ?? 'seseorang');
 }
 function kunciPilihan(p, x, c) {
@@ -246,10 +248,10 @@ export function terapkan(G, d, c = {}) {
     else if (k === 'trustRegu') { G.regu.forEach(i => ubahRel(p, i, n)); u.push('Trust regu naik'); }
     else if (k === 'sifat') { if (!punya(p, n) && SIFAT[n]) { p.sifat.push(n); u.push(`Trait baru: ${SIFAT[n].nama}`); } }
     else if (k === 'eksposur') { tambahEksposur(G, c.jurus, c.musuh, n, true); u.push(`Eksposur di ${DESA[c.musuh].nama} ${tanda(n)}%`); }
-    else if (k === 'nikah' && t) { if (!p.pasangan && !t.pasangan) { nikahkan(p, t); ubahRel(p, t.id, 35); u.push(`Menikah dengan ${t.nama}`); catat(G, `Kamu menikah dengan ${t.nama}.`, 'pribadi'); } }
+    else if (k === 'nikah' && t) { if (!p.pasangan && !t.pasangan) { nikahkan(p, t); ubahRel(p, t.id, 35); u.push(`Menikah dengan ${t.nama}`); catat(G, `Kamu menikah dengan ${t.nama}.`, 'pribadi'); kenang(G, 5, `Menikah dengan ${t.nama}.`); } }
     else if (k === 'anakLatih' && t) { t.atr[n] = jepit(t.atr[n] + 4, 1, 100); u.push(`${ATRIBUT[n].nama} ${t.nama} +4`); }
-    else if (k === 'bunuhTarget' && t) { p.dendam = p.dendam.filter(x => x.id !== t.id); matikan(G, t, `dibunuh ${p.nama} dari ${DESA[p.desa].nama}`, p); u.push(`${t.nama} tewas`); catat(G, `Kamu membunuh ${t.nama}. Keluarganya tidak akan lupa.`, 'duka'); }
-    else if (k === 'hapusDendam' && t) { p.dendam = p.dendam.filter(x => x.id !== t.id); u.push('Satu Benang Dendam putus'); }
+    else if (k === 'bunuhTarget' && t) { p.dendam = p.dendam.filter(x => x.id !== t.id); matikan(G, t, `dibunuh ${p.nama} dari ${DESA[p.desa].nama}`, p); u.push(`${t.nama} tewas`); kenang(G, 7, `Membalas dendam dan membunuh ${t.nama}.`, { j: 'dendam' }); catat(G, `Kamu membunuh ${t.nama}. Keluarganya tidak akan lupa.`, 'duka'); }
+    else if (k === 'hapusDendam' && t) { p.dendam = p.dendam.filter(x => x.id !== t.id); u.push('Satu Benang Dendam putus'); kenang(G, 5, `Memaafkan ${t.nama}, dan memutus satu Benang Dendam.`); }
     else if (k === 'hapusPemburu' && t) { t.dendam = t.dendam.filter(x => x.id !== p.id); u.push(`Dendam ${t.nama} mereda`); }
     else if (k === 'dendamMusuh') {
       const korban = hidup(G).filter(o => o.desa === c.musuh && o.pangkat >= 1 && o.pangkat <= 2 && o.umur >= 16);
@@ -296,7 +298,7 @@ function hukum(G) {
   p.tertangkap = (p.tertangkap || 0) + 1;
   p.panas = 0; p.gangTutup = G.hitung + 4; G.gelap = []; // kontak menjauh setahun setelah penangkapan
   segarkanPapan(G);
-  catat(G, `Kamu dihukum dewan ${DESA[p.desa].nama} karena bekerja untuk pihak luar.`, 'duka');
+  catat(G, `Kamu dihukum dewan ${DESA[p.desa].nama} karena bekerja untuk pihak luar.`, 'duka'); kenang(G, 6, `Dihukum dewan ${DESA[p.desa].nama} karena kerja gelap.`);
   u.push(...sitaPusaka(G));
   return [...u, 'Reputasi -20', 'Stress +15', 'Kecurigaan turun ke 20'];
 }

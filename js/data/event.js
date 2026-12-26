@@ -526,6 +526,59 @@ export const EVENT = [
       { teks: '"Tunjukkan jurus terkuatmu."', dampak: { trust: 6, teknik: 3 }, hasil: 'Ia menunjukkannya sekali, pelan, di halaman. Rumputnya tidak pernah tumbuh lagi di situ.' },
     ] },
 
+  // ---------- Era ----------
+  { id: 'era_festival', kat: 'Era', judul: 'Tiga bendera, satu perahu', jeda: 30, syarat: { era: 'damai', fase: 'aktif', tempat: 'desa' },
+    narasi: 'Tahun ini ketiga desa mengirim perahu ke danau yang sama untuk lomba dayung. Belum ada yang ingat kapan terakhir kali mereka berkumpul tanpa membawa peta.',
+    pilihan: [
+      { teks: 'Ikut mendayung', cek: { atribut: 'tempur', sulit: 44 }, sukses: { rep: 6, stress: -8 }, gagal: { stress: -4, vit: -4 }, hasil: 'Perahumu menang tipis. Yang kalah menraktir, dan ternyata itu aturannya sejak dulu.', hasilGagal: 'Perahumu terbalik di depan ketiga pemimpin desa. Mereka tertawa bersamaan untuk pertama kali.' },
+      { teks: 'Jual ikan bakar di tepi danau', dampak: { ryo: 70, karisma: 1 }, hasil: 'Ikanmu habis sebelum lomba kedua. Pembelinya dari tiga desa.' },
+      { teks: 'Duduk dan menonton', dampak: { stress: -14 }, hasil: 'Seharian penuh, tidak ada yang memanggil namamu. Kamu pulang dengan leher terbakar matahari.' },
+    ] },
+  { id: 'era_pengungsi', kat: 'Era', judul: 'Gerobak tanpa roda', jeda: 22, syarat: { era: 'perang', fase: 'aktif', tempat: 'desa' },
+    narasi: 'Dua puluh orang duduk di luar gerbang {desa}. Desa mereka sudah tidak ada di peta yang baru. Penjaga menunggu ada yang memutuskan.',
+    pilihan: [
+      { teks: 'Buka gerbang, tanggung makan mereka sebulan', dampak: { ryo: -80, rep: 9, stress: -5 }, hasil: 'Salah satu dari mereka ternyata tukang roti. Seluruh jalan jadi lebih wangi sejak itu.' },
+      { teks: 'Terima yang bisa bertarung', dampak: { rep: -4, kasDesa: 60, stress: 6 }, hasil: 'Empat orang masuk. Enam belas orang menggulung tikar.' },
+      { teks: 'Antar mereka ke desa netral', dampak: { vit: -10, rep: 5, wawasan: 1 }, hasil: 'Tiga hari berjalan pelan. Seorang anak memberimu batu paling bagus yang ia punya.' },
+    ] },
+  { id: 'era_surat', kat: 'Era', judul: 'Surat yang belum dikirim', jeda: 26, syarat: { era: 'perang', fase: 'aktif', tempat: 'desa', umurMin: 14 },
+    narasi: 'Di saku seorang prajurit {musuh} yang gugur ada surat untuk ibunya. Tidak ada rahasia di dalamnya. Hanya permintaan maaf soal vas yang pecah.',
+    pilihan: [
+      { teks: 'Seberangkan surat itu diam-diam', cek: { atribut: 'intrik', sulit: 48 }, sukses: { stress: -12, rep: 3, intrik: 1 }, gagal: { vit: -12, curiga: 10 }, hasil: 'Kamu menyelipkannya di bawah pintu. Dari luar terdengar kursi digeser, lalu tidak ada suara lagi.', hasilGagal: 'Patroli menemukanmu di sisi yang salah dengan surat berbahasa musuh.' },
+      { teks: 'Serahkan ke komandan', dampak: { jasa: 2, stress: 5 }, hasil: 'Komandan membacanya, melipatnya, dan mencatat kata "vas" sebagai kemungkinan sandi.' },
+      { teks: 'Kubur bersama pemiliknya', dampak: { stress: 3, wawasan: 1 }, hasil: 'Kamu meletakkan batu bulat di atasnya, supaya ada yang tahu di sana ada orang.' },
+    ] },
+  { id: 'era_jalan', kat: 'Era', judul: 'Pajak jalan yang kedua', jeda: 24, syarat: { era: 'sindikat', fase: 'aktif', tempat: 'desa' },
+    narasi: 'Dua pria bertopeng memungut pajak di jembatan, sepuluh langkah dari pos pajak desa. Antrean mereka lebih rapi dan petugasnya lebih sopan.',
+    pilihan: [
+      { teks: 'Usir mereka', cek: { atribut: 'tempur', sulit: 50 }, sukses: { rep: 8, jasa: 2 }, gagal: { vit: -16, rep: 2 }, hasil: 'Mereka pergi. Salah satunya sempat mengembalikan uang orang yang terakhir membayar.', hasilGagal: 'Mereka menang, lalu menawarimu tandu.' },
+      { teks: 'Bayar dan lewat', dampak: { ryo: -25, stress: 2 }, hasil: 'Kamu mendapat tanda terima. Pos pajak desa tidak pernah memberimu itu.' },
+      { teks: 'Minta bagian untuk tutup mulut', dampak: { ryo: 90, rep: -5, curiga: 9 }, hasil: '"Akhirnya, orang yang masuk akal," kata salah satunya.' },
+    ] },
+  { id: 'era_tawaran', kat: 'Era', judul: 'Gaji tiga kali lipat', jeda: 28, syarat: { era: 'sindikat', fase: 'aktif', tempat: 'desa', umurMin: 16 },
+    narasi: 'Sindikat membuka meja pendaftaran di kedai, siang hari, dengan papan nama. Dua orang dari angkatanmu sudah mengantre. Gajinya tertulis besar-besar.',
+    pilihan: [
+      { teks: 'Bujuk teman-temanmu pulang', cek: { atribut: 'karisma', sulit: 48 }, sukses: { rep: 7, trustRegu: 8 }, gagal: { stress: 8 }, hasil: 'Mereka keluar dari antrean sambil menggerutu. Setahun lagi mereka akan berterima kasih.', hasilGagal: '"Bisa kamu gaji aku?" tanya salah satunya. Kamu tidak punya jawabannya.' },
+      { teks: 'Kerjakan satu tugas saja', dampak: { ryo: 170, curiga: 16, rep: -3 }, hasil: 'Tugasnya mengantar kotak. Kotaknya bergerak sedikit. Kamu tidak bertanya.' },
+      { teks: 'Balikkan mejanya', dampak: { rep: 5, stress: -6, vit: -6 }, hasil: 'Formulir beterbangan. Pemilik kedai menagihmu satu meja, dan tersenyum waktu menagihnya.' },
+    ] },
+
+  // ---------- Leluhur ----------
+  { id: 'leluhur_makam', kat: 'Keluarga', judul: 'Dupa yang masih menyala', jeda: 28, syarat: { fase: 'aktif', tempat: 'desa', generasiMin: 2 },
+    narasi: 'Hari peringatan wafatnya {leluhur}. Rumput di makamnya sudah dipotong rapi, dan ada dupa yang masih menyala. Orang lain sudah datang lebih dulu.',
+    pilihan: [
+      { teks: 'Tunggu dan cari tahu siapa', dampak: { wawasan: 1, stress: -6, rep: 2 }, hasil: 'Seorang nenek kembali membawa air. "Keluargamu pernah mengembalikan ayamku," katanya. "Tiga puluh tahun lalu."' },
+      { teks: 'Ceritakan tahunmu kepadanya', dampak: { stress: -16 }, hasil: 'Kamu bicara lebih lama dari yang direncanakan. Angin mematikan dupanya tepat saat kamu selesai.' },
+      { teks: 'Berlatih di depan makamnya', dampak: { tempur: 1, teknik: 1, stress: -3 }, hasil: 'Gerakan terakhir selalu salah di tempat yang sama. Dulu ia juga begitu.' },
+    ] },
+  { id: 'leluhur_juru', kat: 'Keluarga', judul: 'Juru tulis kerajaan', jeda: 60, syarat: { fase: 'aktif', tempat: 'desa', generasiMin: 2, umurMin: 18 },
+    narasi: 'Seorang juru tulis sedang menyusun buku tentang keluarga-keluarga shinobi. Ia sampai di halaman {leluhur} dan ingin tahu bagian mana yang benar.',
+    pilihan: [
+      { teks: 'Ceritakan semuanya apa adanya', dampak: { rep: 7, stress: -5 }, hasil: 'Ia mencoret dua paragraf dan menulis empat yang baru. "Yang ini lebih bagus," katanya. "Dan lebih sedih."' },
+      { teks: 'Lebih-lebihkan sedikit', cek: { atribut: 'karisma', sulit: 46 }, sukses: { rep: 13 }, gagal: { rep: -6 }, hasil: 'Dalam versi cetaknya, leluhurmu mengalahkan dua ratus orang dan seekor naga kecil.', hasilGagal: 'Ia berhenti menulis di bagian naga.' },
+      { teks: 'Minta namanya dihapus', dampak: { intrik: 2, stress: -4 }, hasil: 'Di buku itu ada satu halaman kosong. Orang-orang yang tahu akan mengerti.' },
+    ] },
+
   // ---------- Kejadian kecil ----------
   { id: 'festival', kat: 'Desa', judul: 'Malam lampion', jeda: 20, syarat: { tempat: 'desa', fase: 'aktif', musim: 1 },
     narasi: 'Seluruh {desa} turun ke jalan. Untuk satu malam, tidak ada yang bertanya pangkat.',

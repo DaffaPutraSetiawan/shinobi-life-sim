@@ -3,7 +3,7 @@
 import { PUSAKA, MAKS_PUSAKA, GENERASI_LEGENDA, UMUR_PAKAI, UMUR_TEMPA, BIAYA_TEMPA, BIAYA_LACAK } from '../data/pusaka.js';
 import { DESA, ATRIBUT, ISTILAH } from '../data/dunia.js';
 import { acak, peluang, pilih, jepit } from './acak.js';
-import { orang, pemain, hidup, catat } from './keadaan.js';
+import { orang, pemain, hidup, catat, kenang } from './keadaan.js';
 import { sisaAksi } from './aksi.js';
 import { jabatan } from './mata.js';
 
@@ -55,7 +55,7 @@ export const namaAcak = (G, jenis) => { const ada = semua(G).map(x => x.nama), c
 function tambah(G, { jenis, nama, asal, temuan = false }) {
   const id = 'k' + G.nid++, x = { id, jenis, nama, temuan, riwayat: [], pemakai: [], hilang: null };
   G.pusaka[id] = x; tulis(G, x, asal);
-  catat(G, `${nama} menjadi pusaka keluargamu.`, 'pribadi');
+  catat(G, `${nama} menjadi pusaka keluargamu.`, 'pribadi'); kenang(G, 5, `${temuan ? 'Membawa pulang' : 'Menempa'} ${nama}.`);
   if (!pemain(G).pusaka && pemain(G).umur >= UMUR_PAKAI) pasang(G, id);
   return x;
 }
@@ -140,7 +140,7 @@ export function pusakaMusiman(G) {
     o.musim++;
     const j = jabatan(G);
     if (j && p.jabatanTercatat !== j) { p.jabatanTercatat = j; tulis(G, x, `Menemani ${p.nama} menjadi ${{ okashira: ISTILAH.pemimpin, kepala: 'Kepala Klan', ketua: 'Ketua Sindikat' }[j]}.`); }
-    if (!dulu && legenda(x)) { pasang(G, x.id); tulis(G, x, 'Orang mulai menyebutnya legenda.'); G.antre.push({ id: 'pusaka_legenda', ctx: { pusaka: x.id } }); }
+    if (!dulu && legenda(x)) { pasang(G, x.id); tulis(G, x, 'Orang mulai menyebutnya legenda.'); kenang(G, 7, `${x.nama} menjadi legenda di tangannya.`); G.antre.push({ id: 'pusaka_legenda', ctx: { pusaka: x.id } }); }
   }
   const a = milik(G);
   if (a.length && p.umur >= 16 && G.hitung - (G.terakhir.pusaka_dicuri ?? -30) >= 44 && peluang(G, 0.012 + a.length * 0.004)) {
@@ -175,7 +175,7 @@ export function terapkanPusaka(G, k, n, c) {
   }
   if (!x) return [];
   if (k === 'pusakaHilang') { const t = orang(G, c.target); hilangkan(G, x, 'curi', { oleh: c.target, desa: t?.desa }); tulis(G, x, `Dicuri dari rumah ${p.nama}.`); return [`${x.nama} dicuri`]; }
-  if (k === 'pusakaKembali') { x.hilang = null; tulis(G, x, `Direbut kembali oleh ${p.nama}.`); if (!p.pusaka) pasang(G, x.id); catat(G, `${x.nama} kembali ke keluargamu.`, 'pribadi'); return [`${x.nama} kembali ke tanganmu`]; }
+  if (k === 'pusakaKembali') { x.hilang = null; tulis(G, x, `Direbut kembali oleh ${p.nama}.`); if (!p.pusaka) pasang(G, x.id); catat(G, `${x.nama} kembali ke keluargamu.`, 'pribadi'); kenang(G, 5, `Merebut kembali ${x.nama}.`); return [`${x.nama} kembali ke tanganmu`]; }
   if (k === 'pusakaLepas') { if (p.pusaka?.id === x.id) lepas(G); delete G.pusaka[x.id]; catat(G, `${x.nama} bukan lagi milik keluargamu.`, 'pribadi'); return [`${x.nama} dilepas selamanya`]; }
   if (k === 'pusakaTulis') { x.temuan = false; tulis(G, x, n.replace('{nama}', p.nama)); return [`Riwayat ${x.nama} bertambah`]; }
   return [];

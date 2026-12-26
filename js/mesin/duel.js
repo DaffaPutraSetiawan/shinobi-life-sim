@@ -3,7 +3,7 @@ import { GERAK, JENIS, KEBIASAAN, TANDA, RONDE } from '../data/duel.js';
 import { DESA, DESA_UTAMA } from '../data/dunia.js';
 import { NAMA } from '../data/nama.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
-import { orang, pemain, punya, hidup, kuasa } from './keadaan.js';
+import { orang, pemain, punya, hidup, kuasa, kenang } from './keadaan.js';
 import { dayaJurus, jurusTerlarang } from './aksi.js';
 import { tambahEksposur, selesaiDuelEvent } from './event.js';
 import { selesaiDuelMisi } from './babak.js';
@@ -100,7 +100,7 @@ function akhiri(G, hasil, teks) {
   const d = G.duel;
   G.duel = null;
   const efek = d.riwayat.flatMap(r => r.efek || []);
-  if (hasil === 'menang' && DUEL_BESAR.includes(d.jenis)) { catatPusaka(G, `Bersama ${pemain(G).nama} mengalahkan ${d.lawan.nama}.`); mungkinRampasan(G, d.jenis, d.lawan); }
+  if (hasil === 'menang' && DUEL_BESAR.includes(d.jenis)) { kenang(G, d.jenis === 'pemburu' ? 3 : 6, `Mengalahkan ${d.lawan.nama} dalam duel${d.jenis === 'pemburu' ? ' melawan pemburu bayaran' : ''}.`); catatPusaka(G, `Bersama ${pemain(G).nama} mengalahkan ${d.lawan.nama}.`); mungkinRampasan(G, d.jenis, d.lawan); }
   if (d.lawan.id && hasil !== 'kabur') { const o = orang(G, d.lawan.id); if (o?.hidup && JENIS[d.jenis].mati && hasil === 'menang') o.cedera = G.hitung + 3; }
   return d.sumber.misi ? selesaiDuelMisi(G, hasil, teks, d, efek) : selesaiDuelEvent(G, hasil, teks, d, efek);
 }

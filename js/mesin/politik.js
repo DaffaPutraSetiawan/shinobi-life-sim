@@ -1,7 +1,7 @@
 // Politik desa: dukungan, kursi Kepala Klan, dan keputusan musiman.
 import { DESA, KLAN, ISTILAH, ATRIBUT } from '../data/dunia.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
-import { ATR, orang, pemain, hidup, punya, catat, nikahkan, ubahRel, kuasa, terkuat, namaKlan } from './keadaan.js';
+import { ATR, orang, pemain, hidup, punya, catat, nikahkan, ubahRel, kuasa, terkuat, namaKlan, kenang } from './keadaan.js';
 import { sisaAksi } from './aksi.js';
 
 export const SYARAT_KEPALA = { pangkat: 3, umur: 25, suara: 55, duel: 40 };
@@ -74,6 +74,7 @@ function naikKepala(G) {
   G.klan[p.klan].kepala = p.id; G.kursi = null;
   p.dukungan = Math.max(p.dukungan || 0, 50); p.keputusan = null;
   catat(G, `${lama && lama.id !== p.id ? `${lama.nama} menyerahkan kursinya. ` : ''}Kamu sekarang Kepala Klan ${KLAN[p.klan].nama}.`, 'pribadi');
+  kenang(G, 8, `Menjadi Kepala Klan ${KLAN[p.klan].nama}.`, { gelar: 'Kepala Klan' });
   return [`Jabatan baru: Kepala Klan ${KLAN[p.klan].nama}`];
 }
 export function turunKepala(G, kabar) {

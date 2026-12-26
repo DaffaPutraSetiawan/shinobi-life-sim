@@ -1,7 +1,7 @@
 // Jalur buronan: kabur, nilai buruan, pemburu bayaran, dan jalan pulang.
 import { DESA, ISTILAH } from '../data/dunia.js';
 import { acak, peluang, pilih, jepit, bulat } from './acak.js';
-import { orang, pemain, rel, catat, musuhPerang } from './keadaan.js';
+import { orang, pemain, rel, catat, musuhPerang, kenang } from './keadaan.js';
 import { bentukRegu, segarkanPapan } from './dunia.js';
 import { turunOkashira } from './okashira.js';
 import { turunKepala } from './politik.js';
@@ -36,7 +36,7 @@ export function kabur(G) {
   G.antre = G.antre.filter(a => !['tertangkap', 'selidik', 'tatapan', 'wajib'].includes(a.id));
   G.gelap = []; G.calon = []; G.regu = y.rekan.map(o => o.id);
   bentukRegu(G); segarkanPapan(G);
-  catat(G, `Kamu melarikan diri dari ${DESA[asal].nama}. Namamu masuk ${ISTILAH.buron}.`, 'perang');
+  catat(G, `Kamu melarikan diri dari ${DESA[asal].nama}. Namamu masuk ${ISTILAH.buron}.`, 'perang'); kenang(G, 9, `Melarikan diri dari ${DESA[asal].nama} dan jadi buronan.`);
   u.push(`Nilai buruan ${p.buron.nilai} ${ISTILAH.uang}`, 'Reputasi -25');
   if (y.pasangan || y.anak.length) u.push(`${[y.pasangan, ...y.anak].filter(Boolean).map(o => o.nama).join(', ')} ikut bersamamu`);
   if (y.ditinggal) u.push(`${y.ditinggal.nama} tinggal di ${DESA[asal].nama}`);
@@ -104,7 +104,7 @@ export function pulang(G) {
   G.antre = G.antre.filter(a => !EVENT_BURON.includes(a.id));
   G.regu = []; G.calon = [];
   bentukRegu(G); segarkanPapan(G);
-  catat(G, `${DESA[asal].nama} mengampunimu. Kamu pulang dengan pangkat yang diturunkan dan banyak mata yang mengawasi.`, 'pribadi');
+  catat(G, `${DESA[asal].nama} mengampunimu. Kamu pulang dengan pangkat yang diturunkan dan banyak mata yang mengawasi.`, 'pribadi'); kenang(G, 7, `Diampuni dan pulang ke ${DESA[asal].nama}.`);
   u.push(`Kembali ke ${DESA[asal].nama}`, 'Reputasi +15', 'Kecurigaan awal 25', ...pulangkan(G));
   return u;
 }

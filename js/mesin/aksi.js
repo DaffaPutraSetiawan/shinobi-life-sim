@@ -4,7 +4,7 @@ import { MISI, RANK, UJIAN } from '../data/misi.js';
 import { BURON } from '../data/buron.js';
 import { tambahBuruan, kuatSembunyi, peluangAmpun, tebusan, pulang, JEDA_AMPUN } from './buron.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
-import { orang, pemain, hidup, punya, fase, rel, ubahRel, nikahkan, catat, PANGKAT_NAMA } from './bantu.js';
+import { orang, pemain, hidup, punya, fase, rel, ubahRel, nikahkan, catat, PANGKAT_NAMA, kenang } from './bantu.js';
 import { matikan, segarkanPapan } from './dunia.js';
 import { muridPenolong, pembimbing } from './murid.js';
 import { bonusPusaka, catatPusaka, mungkinTemuan } from './pusaka.js';
@@ -63,8 +63,8 @@ const TEKS_LATIH = {
 
 // ---------- Misi ----------
 export const dataMisi = m => (m.ujian ? UJIAN[m.ujian] : (m.buron ? BURON : MISI).find(x => x.id === m.id));
-export const sulitMisi = m => dataMisi(m).sulit ?? RANK[dataMisi(m).rank].sulit;
-export const bayarMisi = m => (m.ujian ? 0 : m.buron ? dataMisi(m).bayar : Math.round(RANK[dataMisi(m).rank].bayar * m.kali * (1 - (m.pajak ?? 40) / 100)));
+export const sulitMisi = m => (dataMisi(m).sulit ?? RANK[dataMisi(m).rank].sulit) + (m.geser || 0);
+export const bayarMisi = m => (m.ujian ? 0 : m.buron ? Math.round(dataMisi(m).bayar * (m.kali || 1)) : Math.round(RANK[dataMisi(m).rank].bayar * m.kali * (1 - (m.pajak ?? 40) / 100)));
 
 export function dayaJurus(G, j, p = pemain(G)) {
   return (j.daya + p.atr.teknik * 0.06) * (punya(p, 'chakra') ? 1.15 : 1) * (punya(p, 'retak') ? 0.75 : 1);
@@ -126,7 +126,7 @@ export function tuntaskanMisi(G, m, jid, s, { lebih = false, catatan = [], efekJ
     const jasa = Math.max(1, Math.round(rk.jasa * (sempurna ? 1.3 : 1) * (punya(p, 'ambisius') ? 1.2 : 1)));
     if (m.ujian) {
       p.pangkat = m.ujian; ubah.push(`Pangkat baru: ${PANGKAT_NAMA[m.ujian]}`); { const r = lebih ? 18 : 8; p.rep = jepit(p.rep + r, -100, 100); ubah.push(`Reputasi +${r}`); }
-      catat(G, `Kamu lulus ${d.nama} dan menjadi ${PANGKAT_NAMA[m.ujian]}.`, 'pribadi');
+      catat(G, `Kamu lulus ${d.nama} dan menjadi ${PANGKAT_NAMA[m.ujian]}.`, 'pribadi'); kenang(G, m.ujian === 3 ? 5 : 3, `Menjadi ${PANGKAT_NAMA[m.ujian]}.`);
       teks = 'Namamu dipanggil. Seseorang memberi hormat lebih dulu, dan butuh sedetik untuk sadar bahwa hormat itu untukmu.';
     } else {
       const b = Math.round(bayarMisi(m) * (sempurna ? 1.2 : 1) * (lebih ? 1.5 : 1) * (1 + Math.max(0, m.buron ? -p.rep : p.rep) / 500));
@@ -141,7 +141,7 @@ export function tuntaskanMisi(G, m, jid, s, { lebih = false, catatan = [], efekJ
     const xp = Math.round(jepit(0.5 + (sulitMisi(m) - p.atr[d.utama]) / 40, 0, 1.4) * laju(p.umur) * 10) / 10;
     if (xp) { p.atr[d.utama] = jepit(p.atr[d.utama] + xp, 1, 100); ubah.push(`${ATRIBUT[d.utama].nama} +${xp.toLocaleString('id')}`); }
     if (!sempurna) { luka(7, 16); }
-    if (!m.ujian && p.vit > 0) { if (d.rank === 'S') catatPusaka(G, `Dibawa ${p.nama} dalam misi "${d.nama}".`); mungkinTemuan(G, d.rank, sempurna || lebih); }
+    if (!m.ujian && p.vit > 0) { if (d.rank === 'S') kenang(G, 4, `Menuntaskan misi Rank S, "${d.nama}".`); if (d.rank === 'S') catatPusaka(G, `Dibawa ${p.nama} dalam misi "${d.nama}".`); mungkinTemuan(G, d.rank, sempurna || lebih); }
     tegang(sempurna ? 3 : 7);
     G.regu.forEach(i => ubahRel(p, i, sempurna ? 5 : 4));
     if (j && m.musuh && !m.ujian && peluang(G, 0.35)) {
@@ -232,7 +232,7 @@ export function racik(G, { nama, elemen, fungsi, terlarang }) {
   const daya = Math.round((5 + p.atr.teknik * 0.05 + p.atr.wawasan * 0.03 + acak(G) * 2) * (terlarang ? 1.8 : 1));
   G.jurus[id] = { id, nama, elemen, fungsi, terlarang: !!terlarang, daya, pembuat: p.nama, julukan: false, eksposur: {} };
   p.jurus.push(id);
-  catat(G, `Kamu menciptakan jurus ${nama}.`, 'pribadi');
+  catat(G, `Kamu menciptakan jurus ${nama}.`, 'pribadi'); kenang(G, 2, `Menciptakan jurus ${nama}.`);
   return { judul: nama, teks: 'Segel terakhir mengunci. Jurus ini sekarang milikmu.', ubah: [`${ISTILAH.uang} -${BIAYA_RACIK}`, `Daya ${daya}`, terlarang ? 'Terlarang: vitalitas maks -3 setiap dipakai' : 'Standar'] };
 }
 export function ubahJurus(G, id) {
@@ -310,7 +310,7 @@ export function lamar(G, id) {
     return { judul: 'Lamaran ditolak klan', teks: 'Klan Akar Lama tidak menikahkan anggotanya dengan orang luar. Reputasi 30 mungkin bisa mengubah pikiran mereka.', ubah: ['Stress +10'] };
   }
   p.ryo -= MAHAR; nikahkan(p, o); ubahRel(p, id, 20); p.stress = jepit(p.stress - 20, 0, 100);
-  catat(G, `Kamu menikah dengan ${o.nama}.`, 'pribadi');
+  catat(G, `Kamu menikah dengan ${o.nama}.`, 'pribadi'); kenang(G, 5, `Menikah dengan ${o.nama}.`);
   return { judul: `Menikah dengan ${o.nama}`, teks: 'Hujan turun tepat saat upacara dimulai. Para tetua bilang itu pertanda baik. Kalian berdua basah kuyup dan tidak peduli.', ubah: [`${ISTILAH.uang} -${MAHAR}`, 'Stress -20'] };
 }
 

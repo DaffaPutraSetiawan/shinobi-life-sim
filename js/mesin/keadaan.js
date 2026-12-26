@@ -1,4 +1,5 @@
 // Keadaan dunia (G) dan pembuatan karakter. Semua data aktif ada di satu objek G yang bisa di-JSON-kan.
+import { ERA } from '../data/era.js';
 import { DESA, DESA_UTAMA, KLAN, klanDari, MUSIM, PANGKAT } from '../data/dunia.js';
 import { PRIBADI } from '../data/sifat.js';
 import { NAMA } from '../data/nama.js';
@@ -23,6 +24,16 @@ export const kuasa = o => Math.round((Math.max(o.atr.tempur, o.atr.teknik, o.atr
 export function catat(G, teks, jenis = 'kabar') {
   G.jurnal.unshift({ w: waktu(G), teks, jenis });
   if (G.jurnal.length > 120) G.jurnal.length = 120;
+}
+
+// Momen penting untuk halaman Kisah Keluarga. b: bobot 1-10, j: jenis khusus, gelar: jabatan yang diraih.
+export function kenang(G, b, teks, { j, gelar } = {}) {
+  const p = pemain(G);
+  if (gelar) { p.gelar ??= []; if (!p.gelar.includes(gelar)) p.gelar.push(gelar); }
+  p.kisah ??= [];
+  if (p.kisah.some(k => k.teks === teks)) return;
+  p.kisah.push({ n: G.hitung, t: G.tahun, u: Math.floor(p.umur), b, teks, ...(j ? { j } : {}) });
+  if (p.kisah.length > 18) p.kisah.splice(p.kisah.indexOf(p.kisah.reduce((x, y) => (y.b < x.b ? y : x))), 1);
 }
 
 export const kunciHub = (a, b) => [a, b].sort().join('|');
@@ -100,7 +111,7 @@ export function lahirkan(G, x, y, nama) {
 
 export function duniaBaru(opsi) {
   const G = {
-    versi: VERSI, rng: (opsi.benih ?? Math.floor(Math.random() * 2 ** 31)) | 0, nid: 1,
+    versi: VERSI, era: ERA[opsi.era] ? opsi.era : 'damai', rng: (opsi.benih ?? Math.floor(Math.random() * 2 ** 31)) | 0, nid: 1,
     tahun: 22, musim: 0, hitung: 0, orang: {}, jurus: {}, desa: {}, klan: {}, hub: {},
     bara: 20, sindikat: false, jurnal: [], papan: [], gelap: [], regu: [], calon: [], antre: [], terakhir: {}, intel: {}, pusaka: {},
     pemain: null, aksi: 0, bakar: false, generasi: 1, silsilah: [], gugur: null, misi: null, duel: null, tamat: false, musimBersama: false,
@@ -119,6 +130,17 @@ export function duniaBaru(opsi) {
     }
   }
   for (let i = 0; i < 6; i++) matangkan(G, buatOrang(G, { desa: 'lembah', klan: pilih(G, [...Object.keys(KLAN), null]), umur: bulat(G, 22, 44) }));
+  if (G.era === 'perang') {
+    // Dunia yang sudah lama saling membenci, dengan satu perang yang sedang berjalan.
+    for (const h of Object.values(G.hub)) { h.nilai = bulat(G, -48, -30); h.status = 'siaga'; }
+    Object.assign(pilih(G, Object.values(G.hub)), { nilai: -70, status: 'perang' });
+    G.bara = 55;
+  }
+  if (G.era === 'sindikat') {
+    for (let i = 0; i < 7; i++) matangkan(G, buatOrang(G, { desa: 'lembah', klan: pilih(G, [...Object.keys(KLAN), null]), umur: bulat(G, 20, 42) }));
+    for (const d of DESA_UTAMA) G.desa[d].kas = bulat(G, 300, 600);
+    G.bara = 60; G.sindikat = true;
+  }
   // Kepala klan & pemimpin desa
   for (const k of Object.keys(KLAN)) G.klan[k].kepala = terkuat(G, o => o.klan === k && o.desa === KLAN[k].desa)?.id;
   for (const d of DESA_UTAMA) G.desa[d].pemimpin = terkuat(G, o => o.desa === d && o.umur >= 28)?.id;

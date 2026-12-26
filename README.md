@@ -72,7 +72,9 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.5 tahap 2:** murid. Seorang Jonin membimbing satu anak desa sampai usia 18 dengan tiga cara mendidik, lalu mewariskan satu jurus dan satu sifat. Murid bisa jadi teman setia yang menolong di misi dan membimbing pewaris, melampaui gurunya, atau berkhianat. Murid tidak bisa meneruskan permainan. 9 kartu event, total 82. Datanya di `js/data/murid.js`, logikanya di `js/mesin/murid.js`.
 
+**Baru di v0.5 tahap 3:** tiga era yang dipilih saat keluarga dimulai (Damai, Perang Besar, Zaman Sindikat), diatur di `js/data/era.js`. Halaman Kisah Keluarga merangkum momen terpenting tiap generasi, memberi julukan keluarga, dan bisa disimpan sebagai gambar PNG (`js/mesin/kisah.js`, `js/ui/kisah.js`). 7 kartu event, total 89.
+
 **Berikutnya:**
 
-1. v0.5 tahap 3: pilihan era dan halaman kisah keluarga
+1. v0.6: tutorial, target hidup, suara, dan bisa dipasang di HP
 2. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

@@ -1,12 +1,14 @@
 // Ketua Sindikat: puncak jalur buronan di Lembah Tanpa Nama.
 import { DESA, DESA_UTAMA, ISTILAH } from '../data/dunia.js';
+import { era } from '../data/era.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
-import { ATR, orang, pemain, hidup, punya, catat, hub, kuasa, buatOrang } from './keadaan.js';
+import { ATR, orang, pemain, hidup, punya, catat, hub, kuasa, buatOrang, kenang } from './keadaan.js';
 import { militer, matikan } from './dunia.js';
 import { sisaAksi } from './aksi.js';
 import { tambahBuruan } from './buron.js';
 
-export const SYARAT_KETUA = 500, TUNJANGAN_KETUA = 60, JEDA_KETUA = 8;
+export const syaratKetua = G => era(G).ketua;
+export const TUNJANGAN_KETUA = 60, JEDA_KETUA = 8;
 const habis = { galat: 'Aksi musim ini sudah habis.' };
 export const geng = G => (G.geng ??= { ketua: null, kas: 150, setia: 50 });
 export const isKetua = G => { const p = pemain(G); return !!p.buron && geng(G).ketua === p.id; };
@@ -32,7 +34,7 @@ export const tungguKetua = G => Math.max(0, JEDA_KETUA - (G.hitung - (pemain(G).
 export function tantangKetua(G) {
   const p = pemain(G), k = ketuaLembah(G);
   if (sisaAksi(G) < 1) return habis;
-  if (!p.buron || isKetua(G) || p.buron.nilai < SYARAT_KETUA || tungguKetua(G) || !k) return { galat: 'Syaratnya belum terpenuhi.' };
+  if (!p.buron || isKetua(G) || p.buron.nilai < syaratKetua(G) || tungguKetua(G) || !k) return { galat: 'Syaratnya belum terpenuhi.' };
   G.aksi++; p.tantangKetua = G.hitung;
   G.antre.unshift({ id: 'tantang_ketua', ctx: { target: k.id, musuh: p.buron.asal } });
   return { mulai: true };
@@ -41,6 +43,7 @@ function naikKetua(G) {
   const p = pemain(G), g = geng(G), lama = orang(G, g.ketua);
   g.ketua = p.id; g.setia = 50; g.kas = Math.max(g.kas, 150); p.keputusan = null; G.sindikat = true;
   catat(G, `${lama && lama.id !== p.id ? `${lama.nama} tunduk. ` : ''}Kamu sekarang Ketua Sindikat Lembah Tanpa Nama.`, 'pribadi');
+  kenang(G, 9, 'Menjadi Ketua Sindikat di Lembah Tanpa Nama.', { gelar: 'Ketua Sindikat' });
   return ['Jabatan baru: Ketua Sindikat', ...tambahBuruan(G, 80)];
 }
 export function turunKetua(G, kabar) {

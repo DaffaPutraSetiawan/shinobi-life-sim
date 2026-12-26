@@ -1,9 +1,10 @@
 // World tick: dunia bergerak tiap musim, urutan sesuai GDD 4.1.
 import { DESA, DESA_UTAMA, KLAN, ISTILAH, FUNGSI } from '../data/dunia.js';
+import { era, syaratUjian } from '../data/era.js';
 import { MISI, RANK, UJIAN } from '../data/misi.js';
 import { BURON } from '../data/buron.js';
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
-import { ATR, orang, pemain, hidup, punya, hub, kunciHub, catat, rel, ubahRel, buatOrang, nikahkan, lahirkan, terkuat, kuasa, musuhPerang, namaKlan, fase } from './keadaan.js';
+import { ATR, orang, pemain, hidup, punya, hub, kunciHub, catat, rel, ubahRel, buatOrang, nikahkan, lahirkan, terkuat, kuasa, musuhPerang, namaKlan, fase, kenang } from './keadaan.js';
 
 const bahayaTua = o => (o.umur < 52 ? 0 : ((o.umur - 48) / 42) ** 3 * 0.11);
 
@@ -29,6 +30,8 @@ export function matikan(G, o, sebab, pelaku) {
   if (keluarga && p.hidup) {
     const hubn = p.anak.includes(o.id) ? 'Anakmu' : p.ortu.includes(o.id) ? 'Orang tuamu' : 'Pasanganmu';
     catat(G, `${hubn}, ${o.nama}, ${sebab}.`, 'duka');
+    if (hubn === 'Pasanganmu') p.namaPasangan = o.nama;
+    if (hubn !== 'Orang tuamu') kenang(G, /usia/.test(sebab) ? 3 : 7, `Kehilangan ${o.nama}, ${hubn === 'Anakmu' ? 'anaknya' : 'pasangannya'}.`);
     p.stress = jepit(p.stress + (hubn === 'Orang tuamu' && o.umur > 60 ? 12 : 28), 0, 100);
   } else if (G.regu.includes(o.id)) {
     catat(G, `Rekan regumu, ${o.nama}, ${sebab}.`, 'duka');
@@ -90,7 +93,7 @@ function siklusHidup(G) {
       buatOrang(G, { desa: d, klan, umur: bulat(G, 4, 9) });
     }
   }
-  if (hidup(G).filter(o => o.desa === 'lembah' && o.umur >= 18 && o.id !== p.id && o.id !== p.pasangan && !p.anak.includes(o.id)).length < 5) {
+  if (hidup(G).filter(o => o.desa === 'lembah' && o.umur >= 18 && o.id !== p.id && o.id !== p.pasangan && !p.anak.includes(o.id)).length < (G.era === 'sindikat' ? 9 : 5)) {
     const x = pilih(G, hidup(G).filter(o => DESA_UTAMA.includes(o.desa) && o.pangkat >= 1 && o.umur > 18 && o.id !== p.id && !G.regu.includes(o.id) && o.id !== p.pasangan && !p.anak.includes(o.id) && G.desa[o.desa].pemimpin !== o.id));
     if (x) { catat(G, `${x.nama} membelot dari ${DESA[x.desa].nama}. Namanya masuk ${ISTILAH.buron}.`); lepasPasangan(G, x); x.desa = 'lembah'; }
   }
@@ -105,7 +108,7 @@ function diplomasi(G) {
     const [a, b] = kunci.split('|'), h = G.hub[kunci];
     if (h.aliansi && (h.nilai < 0 || h.status !== 'damai')) { h.aliansi = false; catat(G, `Aliansi ${DESA[a].nama} dan ${DESA[b].nama} berakhir.`, 'politik'); }
     const watak = d => { const o = orang(G, G.desa[d].pemimpin); return !o ? 0 : (punya(o, 'ambisius') ? -1.2 : 0) + (punya(o, 'pendendam') ? -1 : 0) + (punya(o, 'kasih') ? 1.4 : 0) + (punya(o, 'pragmatis') ? 0.8 : 0); };
-    h.nilai = jepit(h.nilai + bulat(G, -6, 6) + watak(a) + watak(b) - G.bara / 50 + (h.nilai < 0 ? 0.75 : -0.8), -100, 100);
+    h.nilai = jepit(h.nilai + bulat(G, -6, 6) + watak(a) + watak(b) - G.bara / 50 + (h.nilai < 0 ? 0.75 : -0.8) + era(G).dorong, -100, 100);
     const ikut = [a, b].includes(desaPemain);
     const nama = `${DESA[a].nama} dan ${DESA[b].nama}`;
     const ganti = s => { h.status = s; h.sejak = G.hitung; };
@@ -114,7 +117,7 @@ function diplomasi(G) {
       if (h.nilai > -5) { ganti('damai'); catat(G, `${nama} membuka kembali jalur dagang. Status: damai.`, 'politik'); }
       else if (h.nilai < -50 && peluang(G, 0.3) && !musuhPerang(G, a).length && !musuhPerang(G, b).length) { ganti('perang'); catat(G, `Perang terbuka antara ${nama}.`, 'perang'); if (ikut) G.antre.push({ id: 'wajib', ctx: { musuh: a === desaPemain ? b : a } }); }
     } else if (h.status === 'perang') {
-      G.bara = jepit(G.bara + 2.5, 0, 100);
+      G.bara = jepit(G.bara + 2.5 * era(G).bara, 0, 100);
       G.desa[a].kas -= 90; G.desa[b].kas -= 90;
       const lama = G.hitung - h.sejak;
       if (lama >= 4 && peluang(G, 0.12 + lama * 0.02 + (Math.min(G.desa[a].kas, G.desa[b].kas) < 100 ? 0.25 : 0))) {
@@ -131,9 +134,9 @@ function diplomasi(G) {
   const adaPerang = Object.values(G.hub).some(h => h.status === 'perang');
   if (!adaPerang) G.bara = jepit(G.bara - 1.2, 0, 100);
   for (const d of DESA_UTAMA) G.desa[d].bonus = (G.desa[d].bonus || 0) * 0.9; // keuntungan dari intel curian memudar
-  for (const d of DESA_UTAMA) G.desa[d].kas = Math.round(jepit(G.desa[d].kas + 25 + militer(G, d) / 8 - 22 + ((G.desa[d].pajak ?? 40) - 40) * 1.5, 0, 4000));
+  for (const d of DESA_UTAMA) G.desa[d].kas = Math.round(jepit(G.desa[d].kas + 25 + militer(G, d) / 8 - 22 - (G.era === 'sindikat' ? 12 : 0) + ((G.desa[d].pajak ?? 40) - 40) * 1.5, 0, 4000));
   if (!G.sindikat && G.bara >= 75) { G.sindikat = true; catat(G, 'Para buronan di Lembah Tanpa Nama bersatu menjadi sindikat. Jalanan semakin berbahaya.', 'perang'); }
-  if (G.sindikat && G.bara < 45 && !(G.geng?.ketua === G.pemain && pemain(G).buron)) { G.sindikat = false; catat(G, 'Sindikat di Lembah Tanpa Nama pecah dan menghilang.', 'politik'); }
+  if (G.sindikat && G.bara < 45 && G.era !== 'sindikat' && !(G.geng?.ketua === G.pemain && pemain(G).buron)) { G.sindikat = false; catat(G, 'Sindikat di Lembah Tanpa Nama pecah dan menghilang.', 'politik'); }
 }
 
 function intrikDesa(G) {
@@ -181,7 +184,7 @@ export function segarkanPapan(G) {
     const ada = BURON.filter(m => p.buron.nilai >= m.minimal && (!m.perang || perang.length));
     const pilihan = new Set(ada.filter(m => m.perang).concat(pilih(G, ada.filter(m => m.rank === ada.at(-1).rank))));
     while (pilihan.size < Math.min(4, ada.length)) pilihan.add(pilih(G, ada));
-    for (const m of pilihan) G.papan.push({ id: m.id, buron: true, musuh: !m.musuh ? null : m.perang ? pilih(G, perang) : peluang(G, 0.5) ? p.buron.asal : pilih(G, DESA_UTAMA), kali: 1 });
+    for (const m of pilihan) G.papan.push({ id: m.id, buron: true, musuh: !m.musuh ? null : m.perang ? pilih(G, perang) : peluang(G, 0.5) ? p.buron.asal : pilih(G, DESA_UTAMA), kali: era(G).gelap });
     return;
   }
   const boleh = MISI.filter(m => RANK[m.rank].pangkat <= p.pangkat);
@@ -192,10 +195,10 @@ export function segarkanPapan(G) {
   const perang = musuhPerang(G, p.desa);
   for (const m of isi) {
     const lawan = DESA_UTAMA.filter(d => d !== p.desa);
-    G.papan.push({ id: m.id, pajak: G.desa[p.desa].pajak ?? 40, musuh: m.musuh ? (perang.length ? pilih(G, perang) : pilih(G, lawan)) : null, kali: perang.length && m.musuh ? 1.4 : 1 });
+    G.papan.push({ id: m.id, pajak: G.desa[p.desa].pajak ?? 40, musuh: m.musuh ? (perang.length ? pilih(G, perang) : pilih(G, lawan)) : null, kali: (perang.length && m.musuh ? 1.4 : 1) * era(G).bayar });
   }
-  const u = UJIAN[p.pangkat + 1];
-  if (u && p.umur >= u.umur && p.jasa >= u.jasa) G.papan.unshift({ id: u.id, ujian: p.pangkat + 1, musuh: null, kali: 1 });
+  const u = UJIAN[p.pangkat + 1], sy = syaratUjian(G, p.pangkat + 1);
+  if (u && p.umur >= sy.umur && p.jasa >= sy.jasa) G.papan.unshift({ id: u.id, ujian: p.pangkat + 1, musuh: null, kali: 1, geser: -era(G).ujian });
 }
 
 export function bentukRegu(G) {

@@ -16,6 +16,7 @@ import * as S from '../js/mesin/sindikat.js';
 import * as M from '../js/mesin/mata.js';
 import * as K from '../js/mesin/pusaka.js';
 import * as D from '../js/mesin/murid.js';
+import * as H from '../js/mesin/kisah.js';
 import { DIDIK } from '../js/data/murid.js';
 import { PUSAKA, MAKS_PUSAKA, BIAYA_TEMPA } from '../js/data/pusaka.js';
 import { keTeks, dariTeks } from '../js/mesin/simpan.js';
@@ -79,7 +80,7 @@ function satuAksi(G) {
   let h;
   if (fase(p) === 'akademi') h = A.latih(G, ATR[acakJs(5)]);
   else if (p.buron && !G.bosLembah && p.ryo >= tebusan(p) && peluangAmpun(G) > 35 && G.hitung - p.buron.tolak >= 4) { h = A.ajukanAmpun(G); stat.ampun.push(p.buron ? 0 : 1); }
-  else if (p.buron && G.politikus !== undefined && G.bosLembah && !S.isKetua(G) && p.buron.nilai >= S.SYARAT_KETUA && !S.tungguKetua(G) && p.vit > 60 && S.ketuaLembah(G)) { h = S.tantangKetua(G); assert(h.mulai, h.galat); stat.geng.tantang++; return; }
+  else if (p.buron && G.politikus !== undefined && G.bosLembah && !S.isKetua(G) && p.buron.nilai >= S.syaratKetua(G) && !S.tungguKetua(G) && p.vit > 60 && S.ketuaLembah(G)) { h = S.tantangKetua(G); assert(h.mulai, h.galat); stat.geng.tantang++; return; }
   else if (M.jabatan(G) && Math.random() < 0.2 && M.kas(G) > 200) {
     const s = M.sasaran(G).filter(d => !G.mata?.[d]), ada = Object.keys(G.mata || {}), adu = M.pasanganAdu(G)[0];
     h = s.length && Math.random() < 0.6 ? M.tanam(G, s[0]) : ada.length && Math.random() < 0.5 ? M.uji(G, ada[0]) : adu ? M.aduDomba(G, ...adu) : A.istirahat(G);
@@ -126,7 +127,7 @@ let ukuran = 0;
 const mulai = performance.now();
 for (let i = 0; i < N; i++) {
   const klan = [...Object.keys(KLAN), null][i % 10], desa = klan ? KLAN[klan].desa : DESA_UTAMA[i % 3];
-  const G = duniaBaru({ nama: 'Uji', jk: i % 2 ? 'L' : 'P', desa, klan, bakat: [null, 'chakra', 'jenius'][i % 3], benih: 1000 + i });
+  const G = duniaBaru({ nama: 'Uji', jk: i % 2 ? 'L' : 'P', desa, klan, bakat: [null, 'chakra', 'jenius'][i % 3], benih: 1000 + i, era: ['damai', 'perang', 'sindikat'][Math.floor(i / 2) % 3] });
   G.ganda = i % 2 === 1; G.ceroboh = i % 4 === 3; G.berani = i % 3 === 1; G.asal = i % 3 === 2; G.politikus = i % 2 === 0; G.bosLembah = i % 4 === 1;
   let jagaJ = false;
   for (let t = 0; t < 600 && !G.tamat; t++) {
@@ -163,6 +164,7 @@ for (let i = 0; i < N; i++) {
       if (P.bisaMemutuskan(G) && !G.gugur) { const k = P.KEPUTUSAN.filter(x => !P.kunciKeputusan(G, x)); const x = p.dukungan < 40 ? k.find(q => q.id === 'ringan') || k[acakJs(k.length)] : k[acakJs(k.length)]; const h = P.putuskan(G, x.id); assert(!h.galat && !/undefined|NaN/.test(JSON.stringify(h)), JSON.stringify(h)); stat.politik[x.id] = (stat.politik[x.id] || 0) + 1; } }
     { const p = pemain(G); assert((p.desa === 'lembah') === !!p.buron, 'desa dan status buronan tidak sinkron');
       if (p.buron) { stat.musimBuron++; stat.nilai.push(p.buron.nilai); assert(!p.curiga && !G.gelap.length); assert(G.gugur || G.papan.every(m => m.buron)); p.pernahBuron = true; } else assert(G.papan.every(m => !m.buron)); }
+    { const e = ((stat.era ??= {})[G.era] ??= { musim: 0, perang: 0, sindikat: 0, pop: 0, umur: [], jonin: [], gen: [] }); e.musim++; e.perang += Object.values(G.hub).some(h => h.status === 'perang') ? 1 : 0; e.sindikat += G.sindikat ? 1 : 0; e.pop += hidup(G).length; if (G.gugur) e.umur.push(orang(G, G.gugur.id).umur); if (pemain(G).pangkat === 3 && !pemain(G).catatJonin) { pemain(G).catatJonin = true; if (G.generasi === 1) e.jonin.push(pemain(G).umur); } }
     if (Object.values(G.hub).some(h => h.status === 'perang')) stat.perang++;
     if (G.sindikat) stat.sindikat++;
     const n = hidup(G).length; stat.pop.push(n);
@@ -180,7 +182,8 @@ for (let i = 0; i < N; i++) {
       if (c.length) { lanjutPewaris(G, c[0].id); assert(pemain(G).umur >= 6); { const q = pemain(G); assert(!q.buron && q.desa !== 'lembah' && (!dariBuron || !q.curiga), 'pewaris harus hidup normal'); if (dariBuron) stat.warisanBuron++; } jagaJ = pemain(G).pangkat === 3; if (pemain(G).guru) stat.murid.guru++; } else { akhiri(G); stat.gameOver++; assert(G.tamat); }
     }
   }
-  stat.gen.push(G.generasi);
+  stat.gen.push(G.generasi); stat.era[G.era].gen.push(G.generasi);
+  { const a = H.barisKisah(G); assert.equal(a.length, G.silsilah.length + (G.tamat ? 0 : 1)); for (const s of a) { assert(s.o && s.kisah.length <= 8 && s.sebutan && Number.isFinite(s.lahir)); assert(!/undefined|NaN|null|\{/.test(s.kisah.map(k => k.teks).join() + H.akhirHidup(s)), JSON.stringify(s.kisah)); assert(s.kisah.every((k, i) => !i || k.n >= s.kisah[i - 1].n)); stat.kisah = (stat.kisah || 0) + s.kisah.length; stat.baris = (stat.baris || 0) + 1; } const j = H.julukanKeluarga(G, a); (stat.julukan ??= {})[j] = (stat.julukan[j] || 0) + 1; }
   const teks = keTeks(G); ukuran = Math.max(ukuran, teks.length);
   assert.deepEqual(dariTeks(teks), JSON.parse(JSON.stringify(G)));
 }
@@ -229,6 +232,8 @@ console.log('Jenis duel', JSON.stringify(stat.jenisDuel));
 { const { umur, ...x } = stat.politik; console.log(`Politik: naik jadi kepala klan rata-rata umur ${rata(umur)}`, JSON.stringify(x)); }
 { const { umur, ...x } = stat.oka; console.log(`Okashira: naik rata-rata umur ${umur.length ? rata(umur) : '-'}`, JSON.stringify(x)); }
 console.log('Sindikat:', JSON.stringify(stat.geng)); console.log('Mata-mata:', JSON.stringify(stat.mata));
+for (const [k, e] of Object.entries(stat.era)) console.log(`Era ${k.padEnd(8)} umur wafat ${rata(e.umur)}, generasi ${rata(e.gen)}, Jonin umur ${rata(e.jonin)} (median ${e.jonin.sort((a, b) => a - b)[e.jonin.length >> 1]}, ${e.jonin.length} orang), perang ${(e.perang / e.musim * 100).toFixed(0)}%, sindikat ${(e.sindikat / e.musim * 100).toFixed(0)}%, penduduk ${(e.pop / e.musim).toFixed(0)}`);
+console.log('Julukan:', JSON.stringify(stat.julukan), 'momen per generasi', (stat.kisah / stat.baris).toFixed(1));
 { const { kuat, setia, ...x } = stat.murid; console.log('Murid:', JSON.stringify(x), 'atribut puncak saat lulus', rata(kuat), 'setia', rata(setia)); }
 console.log('Pusaka:', JSON.stringify(stat.pusaka));
 console.log('Hasil misi', stat.tingkat); console.log('Sebab wafat', stat.sebab); console.log('Event', stat.event);
