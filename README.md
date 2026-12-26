@@ -8,7 +8,7 @@ HTML, CSS, dan JavaScript biasa. Tidak ada framework dan tidak ada proses build,
 
 ```
 npm start     # buka alamat yang muncul di terminal
-npm test      # memainkan 300 dinasti otomatis dan memeriksa aturan game
+npm test      # memeriksa pemuatan modul, lalu memainkan 300 dinasti otomatis
 ```
 
 Membuka `index.html` dengan klik dua kali tidak akan jalan, karena browser memblokir modul JavaScript dari `file://`.
@@ -70,8 +70,9 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.5 tahap 1:** pusaka keluarga. Delapan jenis benda dengan satu bonus kecil, ditemukan di misi Rank A dan S, direbut lewat duel mematikan, atau ditempa sekali seumur hidup. Tiap pusaka mencatat riwayatnya, turun ke pewaris, dan jadi legenda setelah tiga generasi. Bisa dicuri, disita, dan direbut kembali. 9 kartu event, total 73. Datanya di `js/data/pusaka.js`, logikanya di `js/mesin/pusaka.js`.
 
+**Baru di v0.5 tahap 2:** murid. Seorang Jonin membimbing satu anak desa sampai usia 18 dengan tiga cara mendidik, lalu mewariskan satu jurus dan satu sifat. Murid bisa jadi teman setia yang menolong di misi dan membimbing pewaris, melampaui gurunya, atau berkhianat. Murid tidak bisa meneruskan permainan. 9 kartu event, total 82. Datanya di `js/data/murid.js`, logikanya di `js/mesin/murid.js`.
+
 **Berikutnya:**
 
-1. v0.5 tahap 2: murid
-2. v0.5 tahap 3: pilihan era dan halaman kisah keluarga
-3. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.5 tahap 3: pilihan era dan halaman kisah keluarga
+2. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

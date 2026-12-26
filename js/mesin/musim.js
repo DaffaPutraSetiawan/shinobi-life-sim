@@ -8,6 +8,7 @@ import { politikMusiman } from './politik.js';
 import { okashiraMusiman } from './okashira.js';
 import { sindikatMusiman } from './sindikat.js';
 import { mataMusiman } from './mata.js';
+import { muridMusiman, warisMurid } from './murid.js';
 import { pusakaMusiman, bonusPusaka, wafatPusaka, warisPusaka } from './pusaka.js';
 import { segarkanGelap, curigaMusiman } from './gelap.js';
 import { buronMusiman, pulangkanPewaris } from './buron.js';
@@ -56,6 +57,7 @@ export function musimBerikutnya(G) {
   sindikatMusiman(G);
   mataMusiman(G);
   pusakaMusiman(G);
+  muridMusiman(G);
   curigaMusiman(G);
   buronMusiman(G);
   segarkanGelap(G);
@@ -67,7 +69,7 @@ export const calonPewaris = G => orang(G, G.gugur?.id ?? G.pemain).anak.map(i =>
 
 function tutupBuku(G) {
   const o = orang(G, G.gugur.id);
-  if (!G.silsilah.some(s => s.id === o.id)) G.silsilah.push({ id: o.id, nama: o.nama, umur: umurBulat(o), sebab: G.gugur.sebab, pangkat: o.buron ? 'Buronan' : PANGKAT_NAMA[o.pangkat], rep: Math.round(o.rep), tahun: G.tahun, jurus: o.jurus.map(j => G.jurus[j]?.nama).filter(Boolean), pusaka: G.pusaka[o.pusaka?.id]?.nama || null });
+  if (!G.silsilah.some(s => s.id === o.id)) G.silsilah.push({ id: o.id, nama: o.nama, umur: umurBulat(o), sebab: G.gugur.sebab, pangkat: o.buron ? 'Buronan' : PANGKAT_NAMA[o.pangkat], rep: Math.round(o.rep), tahun: G.tahun, jurus: o.jurus.map(j => G.jurus[j]?.nama).filter(Boolean), pusaka: G.pusaka[o.pusaka?.id]?.nama || null, murid: [...(o.lulusan || []).filter(r => r.status !== 'putus').map(r => ({ nama: r.nama, status: r.status })), ...(o.didik ? [{ nama: o.didik.nama, status: 'didik' }] : [])] });
 }
 export function akhiri(G) { tutupBuku(G); G.tamat = true; G.antre = []; }
 
@@ -114,5 +116,6 @@ export function lanjutPewaris(G, id) {
   p.stress = jepit(p.stress + 10, 0, 90);
   p.curiga = lama.buron ? 0 : Math.round((lama.curiga || 0) * 0.2); // nama keluarga ikut dicurigai
   warisPusaka(G, lama);
+  warisMurid(G, lama);
   bentukRegu(G); segarkanPapan(G); segarkanGelap(G);
 }

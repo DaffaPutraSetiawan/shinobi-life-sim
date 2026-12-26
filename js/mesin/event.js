@@ -9,6 +9,7 @@ import { mulaiDuel, pesaing, beratDuel, LUKA_MATI } from './duel.js';
 import { JENIS } from '../data/duel.js';
 import { terapkanSindikat, isKetua, ketuaLembah, penantangKetua } from './sindikat.js';
 import { terapkanMata, jabatan } from './mata.js';
+import { terapkanMurid, PEMILIH_MURID, pernahMurid } from './murid.js';
 import { terapkanPusaka, pilihPusaka, adaPusaka, sita as sitaPusaka } from './pusaka.js';
 import { terapkanOkashira, peluangPemilu, okashira, turunOkashira } from './okashira.js';
 import { terapkanPolitik, peluangSuara, kepalaKlan, turunKepala } from './politik.js';
@@ -16,10 +17,12 @@ import { kabur, ringkasIkut, tambahBuruan, kuatPemburu } from './buron.js';
 
 const kartu = id => EVENT.find(e => e.id === id);
 export const bolehNikah = (G, p, o) =>
-  o.hidup && o.id !== p.id && o.jk !== p.jk && !o.pasangan && o.umur >= 18 && p.umur >= 18 && o.desa === p.desa &&
+  o.hidup && o.id !== p.id && !pernahMurid(p, o.id) && o.jk !== p.jk && !o.pasangan && o.umur >= 18 && p.umur >= 18 && o.desa === p.desa &&
   Math.abs(o.umur - p.umur) <= 10 && !p.ortu.includes(o.id) && !p.anak.includes(o.id) && !o.ortu.some(i => p.ortu.includes(i));
 
 const PEMILIH = {
+  // Lewat fungsi, bukan disalin: modul murid bisa saja belum selesai dimuat saat baris ini dibaca.
+  murid: G => PEMILIH_MURID.murid(G), muridBesar: G => PEMILIH_MURID.muridBesar(G), temanMurid: G => PEMILIH_MURID.temanMurid(G),
   sebaya: (G, p) => hidup(G).filter(o => o.desa === p.desa && o.id !== p.id && Math.abs(o.umur - p.umur) <= 2 && !o.ortu.some(i => p.ortu.includes(i))),
   regu: G => G.regu.map(i => orang(G, i)),
   pasangan: (G, p) => [orang(G, p.pasangan)].filter(o => o?.hidup && o.desa === p.desa),
@@ -93,6 +96,8 @@ function basi(G, a) {
   if (a.id === 'mata_tertangkap') return !G.mata?.[a.ctx.musuh];
   if (a.id === 'pusaka_dicuri') return !x || !!x.hilang;
   if (a.id === 'pusaka_rebut' || a.id === 'pusaka_gudang') return !x?.hilang;
+  if (['murid_awal', 'murid_lulus'].includes(a.id)) return pemain(G).didik?.id !== a.ctx.target || !orang(G, a.ctx.target)?.hidup;
+  if (a.id.startsWith('murid_') && a.ctx.target) { const o = orang(G, a.ctx.target); return !o?.hidup || o.desa !== pemain(G).desa; }
   return a.id === 'pusaka_legenda' && !x;
 }
 // Ambil event berikutnya dari antrean dan lengkapi isinya. null kalau kosong.
@@ -160,6 +165,10 @@ function ringkas(x) {
   if (d.hubMusuh) r.push(`Hubungan ${d.hubMusuh > 0 ? 'membaik' : 'memburuk'}`);
   if (d.genting === 'siaga') r.push('Kas desa -120');
   if (d.lepasKetua) r.push('Jabatanmu lepas');
+  if (d.didik) r.push(`Kesetiaannya ${tanda(d.didik)}`);
+  if (d.muridSifat) r.push(`Ia jadi ${SIFAT[d.muridSifat].nama}`);
+  if (d.anakLatih) r.push(`${ATRIBUT[d.anakLatih].nama}-nya +4`);
+  if (d.muridPergi) r.push('Hubungan guru dan murid berakhir');
   if (d.pusakaAmbil) r.push('Jadi pusaka keluarga');
   if (d.pusakaLepas) r.push('Pusaka lepas selamanya');
   if (d.pusakaHilang) r.push('Pusaka hilang, bisa dilacak nanti');
@@ -194,7 +203,7 @@ export function jawabEvent(G, i) {
 // Dipanggil saat duel dari kartu event selesai. hasil: menang | kalah | seri | kabur
 export function selesaiDuelEvent(G, hasil, teks, d, efek) {
   const e = kartu(d.sumber.event), x = e.pilihan[d.sumber.pilihan], c = { ...d.sumber.ctx, sebabMati: `gugur dalam duel melawan ${d.lawan.nama}` }, p = pemain(G), mati = JENIS[d.jenis].mati;
-  const dampak = { ...(hasil === 'menang' ? x.sukses : hasil === 'kalah' ? x.gagal : hasil === 'seri' ? (mati ? { vit: -15, stress: 6 } : { vit: -5, rep: 2 }) : { stress: 8, rep: -2 }) };
+  const dampak = { ...(hasil === 'menang' ? x.sukses : hasil === 'kalah' ? x.gagal : hasil === 'seri' && x.seri ? x.seri : hasil === 'kabur' && x.kabur ? x.kabur : hasil === 'seri' ? (mati ? { vit: -15, stress: 6 } : { vit: -5, rep: 2 }) : { stress: 8, rep: -2 }) };
   if (!mati && dampak.vit < 0) dampak.vit = -Math.min(-dampak.vit, Math.max(0, Math.floor(p.vit) - 5)); // duel bersahabat tidak pernah membunuh
   if (!dampak.vit) delete dampak.vit;
   const akhir = isi(G, hasil === 'menang' ? x.hasil : hasil === 'kalah' ? x.hasilGagal : hasil === 'seri' ? 'Kalian sama-sama terlalu lelah untuk mengangkat tangan. Tidak ada yang menang hari ini.' : 'Tidak ada yang mengejar. Itu tidak membuatmu merasa lebih baik.', c);
@@ -223,6 +232,7 @@ export function terapkan(G, d, c = {}) {
     else if (terapkanOkashira.kunci.has(k)) u.push(...(terapkanOkashira(G, k, n, t) || []));
     else if (terapkanSindikat.kunci.has(k)) u.push(...(terapkanSindikat(G, k, n) || []));
     else if (terapkanMata.kunci.has(k)) u.push(...(terapkanMata(G, k, n, c) || []));
+    else if (terapkanMurid.kunci.has(k)) u.push(...terapkanMurid(G, k, n, c));
     else if (terapkanPusaka.kunci.has(k)) u.push(...terapkanPusaka(G, k, n, c));
     else if (k === 'lanjutan') G.antre.unshift({ id: n, ctx: { target: c.target, musuh: c.musuh, sebab: c.sebab } });
     else if (k === 'kabur') { u.push(...kabur(G)); G.antre.unshift({ id: 'pelarian', ctx: {} }); }

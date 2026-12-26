@@ -15,13 +15,15 @@ import * as O from '../js/mesin/okashira.js';
 import * as S from '../js/mesin/sindikat.js';
 import * as M from '../js/mesin/mata.js';
 import * as K from '../js/mesin/pusaka.js';
+import * as D from '../js/mesin/murid.js';
+import { DIDIK } from '../js/data/murid.js';
 import { PUSAKA, MAKS_PUSAKA, BIAYA_TEMPA } from '../js/data/pusaka.js';
 import { keTeks, dariTeks } from '../js/mesin/simpan.js';
 import { KLAN, DESA_UTAMA } from '../js/data/dunia.js';
 
 const N = +process.argv[2] || 300;
 const acakJs = n => Math.floor(Math.random() * n);
-const stat = { gen: [], umur: [], pop: [], perang: 0, musim: 0, jonin: 0, chunin: 0, menikah: 0, gameOver: 0, sebab: {}, umurJonin: [], event: {}, tingkat: {}, kudeta: 0, sindikat: 0, puncak: {}, gelap: 0, gelapRyo: 0, ganda: [], bersih: [], ampun: [], buron: [], musimBuron: 0, nilai: [], warisanBuron: 0, ulang: [], ulangBuron: [], sering: {}, tahap: {}, duel: {}, jenisDuel: {}, politik: { tantang: 0, naik: 0, turun: 0, musim: 0, umur: [] }, pusaka: { tempa: 0, lacak: 0, legenda: 0, wafat: 0, punya: 0, jumlah: 0 }, geng: { tantang: 0, naik: 0, turun: 0, musim: 0 }, mata: {}, oka: { mosi: 0, naik: 0, warga: 0, turun: 0, musim: 0, umur: [] } };
+const stat = { gen: [], umur: [], pop: [], perang: 0, musim: 0, jonin: 0, chunin: 0, menikah: 0, gameOver: 0, sebab: {}, umurJonin: [], event: {}, tingkat: {}, kudeta: 0, sindikat: 0, puncak: {}, gelap: 0, gelapRyo: 0, ganda: [], bersih: [], ampun: [], buron: [], musimBuron: 0, nilai: [], warisanBuron: 0, ulang: [], ulangBuron: [], sering: {}, tahap: {}, duel: {}, jenisDuel: {}, politik: { tantang: 0, naik: 0, turun: 0, musim: 0, umur: [] }, murid: { angkat: 0, latih: 0, lulus: 0, putus: 0, khianat: 0, wafat: 0, lampau: 0, guru: 0, kuat: [], setia: [] }, pusaka: { tempa: 0, lacak: 0, legenda: 0, wafat: 0, punya: 0, jumlah: 0 }, geng: { tantang: 0, naik: 0, turun: 0, musim: 0 }, mata: {}, oka: { mosi: 0, naik: 0, warga: 0, turun: 0, musim: 0, umur: [] } };
 
 // Bot duel: yang cermat mengikuti petunjuk dan memakai jurus, yang asal memilih acak.
 function mainDuel(G) {
@@ -85,6 +87,12 @@ function satuAksi(G) {
   }
   else if (p.buron && p.buron.nilai > (G.bosLembah ? 1100 : 600) && Math.random() < 0.4) h = A.pindahSembunyi(G);
   else if (p.umur >= 14 && K.hilang(G).length && Math.random() < 0.12 && p.ryo > 60) { h = K.lacak(G, K.hilang(G)[0].id); stat.pusaka.lacak++; if (h.mulai) return; }
+  else if (D.bisaDidik(p) && !p.didik && Math.random() < 0.08 && D.calonMurid(G).length) { h = D.angkat(G, D.calonMurid(G)[0].id); assert(h.mulai, h.galat); stat.murid.angkat++; return; }
+  else if (p.didik && D.murid(G)?.hidup && Math.random() < 0.3) {
+    const d = p.didik, o = D.murid(G), s = D.sifatWaris(G)[0];
+    h = !d.jurus && o.umur >= 12 && d.setia >= 40 && p.jurus.length ? D.wariskanJurus(G, p.jurus[0]) : !d.sifat && d.setia >= 50 && s ? D.wariskanSifat(G, s) : D.didik(G, G.asal ? 'keras' : ['sabar', 'keras', 'lapangan'][acakJs(3)], G.politikus ? ATR.slice().sort((a, b) => o.atr[b] - o.atr[a])[0] : ATR[acakJs(5)]);
+    assert(!h.galat, h.galat); stat.murid.latih++;
+  }
   else if (p.umur >= 18 && !p.tempa && !K.penuh(G) && p.ryo > BIAYA_TEMPA + 150 && Math.random() < 0.1) { h = K.tempa(G, Object.keys(PUSAKA)[acakJs(8)], ''); stat.pusaka.tempa++; }
   else if (p.vit < 45 && p.ryo >= A.biayaKlinik(p)) h = A.berobat(G);
   else if (p.vit < 35 || p.stress > 68) h = A.istirahat(G);
@@ -133,6 +141,10 @@ for (let i = 0; i < N; i++) {
       if (!jagaJ && p.pangkat === 3) { jagaJ = true; stat.umurJonin.push(p.umur); }
     }
     stat.musim++;
+    { const p = pemain(G), m = D.murid(G);
+      if (p.didik && !G.gugur) { assert(m?.hidup && m.desa === p.desa && !p.buron && p.pasangan !== m.id, 'murid tidak sah'); assert(p.didik.setia >= 0 && p.didik.setia <= 100); }
+      for (const r of p.lulusan || []) { const o = orang(G, r.id); assert(p.pasangan !== r.id); if (!r.dihitung && r.status === 'lulus' && o?.hidup) { r.dihitung = true; stat.murid.kuat.push(Math.max(...ATR.map(a => o.atr[a]))); stat.murid.setia.push(r.setia); assert(o.umur >= 18); } }
+      if (G.gugur) for (const r of p.lulusan || []) { stat.murid[r.status]++; if (r.lampau) stat.murid.lampau++; } }
     { const p = pemain(G), q = p.pusaka, a = Object.values(G.pusaka); assert(a.length <= MAKS_PUSAKA, 'pusaka kebanyakan');
       for (const s of ATR) assert(p.atr[s] >= 1 && p.atr[s] <= 100, `${s} ${p.atr[s]}`);
       if (q) { const x = G.pusaka[q.id]; assert(x && !x.hilang && p.umur >= 12, 'memakai pusaka yang tidak ada'); assert(x.pemakai.some(o => o.id === p.id)); }
@@ -165,7 +177,7 @@ for (let i = 0; i < N; i++) {
       const s = G.gugur.sebab.replace(/".*"/, 'X').replace(/melawan .*/, 'melawan X'); stat.sebab[s] = (stat.sebab[s] || 0) + 1;
       const c = calonPewaris(G); stat.pusaka.wafat++; { const n = Object.values(G.pusaka).length; stat.pusaka.jumlah += n; if (n) stat.pusaka.punya++; }
       const dariBuron = !!p.buron;
-      if (c.length) { lanjutPewaris(G, c[0].id); assert(pemain(G).umur >= 6); { const q = pemain(G); assert(!q.buron && q.desa !== 'lembah' && (!dariBuron || !q.curiga), 'pewaris harus hidup normal'); if (dariBuron) stat.warisanBuron++; } jagaJ = pemain(G).pangkat === 3; } else { akhiri(G); stat.gameOver++; assert(G.tamat); }
+      if (c.length) { lanjutPewaris(G, c[0].id); assert(pemain(G).umur >= 6); { const q = pemain(G); assert(!q.buron && q.desa !== 'lembah' && (!dariBuron || !q.curiga), 'pewaris harus hidup normal'); if (dariBuron) stat.warisanBuron++; } jagaJ = pemain(G).pangkat === 3; if (pemain(G).guru) stat.murid.guru++; } else { akhiri(G); stat.gameOver++; assert(G.tamat); }
     }
   }
   stat.gen.push(G.generasi);
@@ -217,6 +229,7 @@ console.log('Jenis duel', JSON.stringify(stat.jenisDuel));
 { const { umur, ...x } = stat.politik; console.log(`Politik: naik jadi kepala klan rata-rata umur ${rata(umur)}`, JSON.stringify(x)); }
 { const { umur, ...x } = stat.oka; console.log(`Okashira: naik rata-rata umur ${umur.length ? rata(umur) : '-'}`, JSON.stringify(x)); }
 console.log('Sindikat:', JSON.stringify(stat.geng)); console.log('Mata-mata:', JSON.stringify(stat.mata));
+{ const { kuat, setia, ...x } = stat.murid; console.log('Murid:', JSON.stringify(x), 'atribut puncak saat lulus', rata(kuat), 'setia', rata(setia)); }
 console.log('Pusaka:', JSON.stringify(stat.pusaka));
 console.log('Hasil misi', stat.tingkat); console.log('Sebab wafat', stat.sebab); console.log('Event', stat.event);
 console.log('Semua pemeriksaan lolos.');

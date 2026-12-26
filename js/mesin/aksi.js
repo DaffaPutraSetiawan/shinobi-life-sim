@@ -6,6 +6,7 @@ import { tambahBuruan, kuatSembunyi, peluangAmpun, tebusan, pulang, JEDA_AMPUN }
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
 import { orang, pemain, hidup, punya, fase, rel, ubahRel, nikahkan, catat, PANGKAT_NAMA } from './bantu.js';
 import { matikan, segarkanPapan } from './dunia.js';
+import { muridPenolong, pembimbing } from './murid.js';
 import { bonusPusaka, catatPusaka, mungkinTemuan } from './pusaka.js';
 import { terapkan, tambahEksposur, catatIntel, undiEventMisi, bolehNikah } from './event.js';
 
@@ -44,6 +45,8 @@ export function latih(G, a, rekan) {
     teks = re.rival > 45 ? `${r.nama} tidak mau kalah. Kamu juga tidak.` : `Kamu dan ${r.nama} berlatih sampai bayangan memanjang.`;
     ubah.push(`Trust ${r.nama} naik`);
   }
+  const g = pembimbing(G);
+  if (g) { n *= 1.2; ubah.push(`Dibimbing ${g.nama}`); }
   if (p.dendam.length && ['tempur', 'teknik'].includes(a)) { n *= punya(p, 'pendendam') ? 1.4 : 1.2; ubah.push('Dorongan Benang Dendam'); }
   n = Math.max(0.1, Math.round(n * 10) / 10);
   p.atr[a] = jepit(p.atr[a] + n, 1, 100);
@@ -155,10 +158,10 @@ export function tuntaskanMisi(G, m, jid, s, { lebih = false, catatan = [], efekJ
   } else {
     tingkat = 'Bencana';
     const rekan = G.regu.map(i => orang(G, i));
-    const penolong = rekan.find(o => rel(p, o.id).trust >= 60 && peluang(G, 0.7));
+    const mrd = muridPenolong(G), penolong = rekan.find(o => rel(p, o.id).trust >= 60 && peluang(G, 0.7)) || mrd;
     luka(...(penolong ? [18, 32] : [32, 55])); tegang(22);
     p.rep = jepit(p.rep - 5, -100, 100); ubah.push('Reputasi -5');
-    teks = penolong ? `Semuanya runtuh. ${penolong.nama} kembali untukmu ketika ia bisa saja lari.` : 'Semuanya runtuh. Kamu merangkak pulang selama dua hari.';
+    teks = penolong && penolong === mrd ? `Semuanya runtuh. Lalu ${penolong.nama}, muridmu dulu, muncul entah dari mana dan menggendongmu pulang.` : penolong ? `Semuanya runtuh. ${penolong.nama} kembali untukmu ketika ia bisa saja lari.` : 'Semuanya runtuh. Kamu merangkak pulang selama dua hari.';
     const korban = rekan.find(() => peluang(G, 0.16 * berat));
     if (korban && p.vit > 0) {
       const pelaku = m.musuh && pilih(G, hidup(G).filter(o => o.desa === m.musuh && o.pangkat >= 2));

@@ -461,6 +461,71 @@ export const EVENT = [
       { teks: 'Tolak', dampak: { rep: -7, stress: 5, pusakaTulis: 'Diminta kembali oleh pemilik lamanya. {nama} menolak.' }, hasil: 'Ia menggulung lukisannya sangat pelan, supaya kamu sempat berubah pikiran.' },
     ] },
 
+  // ---------- Murid ----------
+  { id: 'murid_awal', kat: 'Murid', judul: 'Hari pertama', syarat: { pemicu: 'murid' },
+    narasi: '{target} datang satu jam terlalu pagi. Bajunya baru, sandalnya terbalik, dan ia sudah menghafal salam yang terlalu panjang. "Pelajaran pertama apa, Guru?"',
+    pilihan: [
+      { teks: '"Betulkan sandalmu."', dampak: { didik: 6, anakLatih: 'wawasan' }, hasil: 'Ia menunduk, melihat kakinya, lalu tertawa sampai lupa sisa salamnya.' },
+      { teks: '"Seratus putaran. Sekarang."', dampak: { didik: -4, anakLatih: 'tempur' }, hasil: 'Ia selesai saat kedai sudah tutup. Ia tidak bertanya apakah boleh berhenti.' },
+      { teks: '"Ceritakan kenapa kamu di sini."', dampak: { didik: 9, stress: -3 }, hasil: 'Jawabannya panjang, berbelit, dan jujur. Kamu ingat pernah menjawab hal yang sama.' },
+    ] },
+  { id: 'murid_tanya', kat: 'Murid', judul: 'Pertanyaan di atas atap', jeda: 60, target: 'muridBesar', syarat: { tempat: 'desa' },
+    narasi: 'Malam sebelum misi pertamanya, {target} duduk di atap bersamamu. "Guru, kalau perintahnya salah, aku harus bagaimana?"',
+    pilihan: [
+      { teks: '"Ikuti regumu, bukan perintahnya."', dampak: { muridSifat: 'setia', didik: 8 }, hasil: 'Ia mengulang kalimat itu pelan-pelan, seperti menaruhnya di saku.' },
+      { teks: '"Selamatkan siapa pun yang bisa."', dampak: { muridSifat: 'kasih', didik: 6, stress: -4 }, hasil: 'Ia mengangguk. Bertahun-tahun lagi, ada orang yang hidup karena malam ini.' },
+      { teks: '"Jadilah yang memberi perintah."', dampak: { muridSifat: 'ambisius', anakLatih: 'karisma' }, hasil: 'Matanya menyala sedikit. Kamu tidak yakin apa yang baru saja kamu nyalakan.' },
+    ] },
+  { id: 'murid_rahasia', kat: 'Murid', judul: 'Cahaya di Balai Gulungan', jeda: 30, target: 'muridBesar', syarat: { tempat: 'desa' },
+    narasi: 'Lewat tengah malam kamu menemukan {target} di antara rak terlarang, membaca dengan lilin yang hampir habis. Alisnya sudah hilang sebelah.',
+    pilihan: [
+      { teks: 'Laporkan ke penjaga', dampak: { didik: -14, rep: 3 }, hasil: 'Ia menerima hukumannya tanpa membantah, dan tanpa menatapmu.' },
+      { teks: 'Duduk dan ajari cara membacanya dengan aman', dampak: { didik: 10, anakLatih: 'teknik', rep: -2 }, hasil: 'Kalian pulang saat ayam berkokok. Alismu juga hilang sebelah.' },
+      { teks: 'Tiup lilinnya dan antar dia pulang', dampak: { didik: 4, stress: -2 }, hasil: '"Besok kita bicara," katamu. Besoknya ia sudah membuat teh.' },
+    ] },
+  { id: 'murid_bahaya', kat: 'Murid', judul: 'Ikat kepala di dalam amplop', jeda: 40, target: 'muridBesar', syarat: { tempat: 'desa' },
+    narasi: 'Amplop dari {musuh} berisi ikat kepala {target} dan satu alamat. Misi pertamanya di luar desa baru berjalan dua hari.',
+    pilihan: [
+      { teks: 'Pergi sendiri malam ini', cek: { atribut: 'tempur', sulit: 60 }, sukses: { didik: 18, rep: 5 }, gagal: { didik: 10, vit: -24, stress: 6 }, hasil: '{target} terikat di kursi, sedang menceramahi penculiknya. "Sudah kubilang Guru akan datang."', hasilGagal: 'Kalian berdua pulang. Kamu yang digendong.' },
+      { teks: 'Bayar tebusannya', dampak: { ryo: -160, didik: 7 }, hasil: 'Ia pulang utuh dan bertekad mengembalikan setiap keping. Ia benar-benar melakukannya.' },
+      { teks: 'Serahkan kepada desa', dampak: { didik: -18, stress: 8 }, hasil: 'Desa membebaskannya dalam tiga minggu. Ia tidak bertanya kenapa bukan kamu yang datang.' },
+    ] },
+  { id: 'murid_lulus', kat: 'Murid', judul: 'Pelajaran terakhir', syarat: { pemicu: 'murid' },
+    narasi: '{target} sudah delapan belas tahun. Tingginya melewati bahumu, dan ia tidak lagi datang satu jam terlalu pagi. Hari ini kalian berdua tahu ini yang terakhir.',
+    pilihan: [
+      { teks: 'Uji dia dalam duel terakhir', duel: 'murid', sukses: { didik: 8, muridLulus: true, stress: -5 }, gagal: { didik: 10, muridLulus: true, rep: 5, vit: -8 }, seri: { didik: 9, muridLulus: true }, kabur: { muridLulus: true }, hasil: 'Ia bangkit, membersihkan debu, dan membungkuk lebih dalam dari hari pertama.', hasilGagal: 'Kamu jatuh terduduk dan mulai tertawa. Butuh sesaat sampai ia berani ikut.' },
+      { teks: 'Lepas dia dengan doa dan sedikit bekal', dampak: { ryo: -80, didik: 14, muridLulus: true }, hasil: 'Ia menerima bekal itu dengan dua tangan. Di tikungan, ia menoleh tiga kali.' },
+      { teks: '"Kamu masih belum cukup."', dampak: { didik: -20, muridLulus: true }, hasil: 'Ia menunggu lanjutan kalimat itu. Tidak ada lanjutannya.' },
+    ] },
+  { id: 'murid_melampaui', kat: 'Murid', judul: 'Lebih tinggi dari gurunya', syarat: { pemicu: 'murid' },
+    narasi: 'Di kedai orang membicarakan {target}. Lalu salah satu dari mereka mengenalimu dan berkata, "Oh, kamu gurunya, ya?" Untuk pertama kali, urutannya terbalik.',
+    pilihan: [
+      { teks: 'Traktir seluruh kedai', dampak: { ryo: -60, rep: 8, stress: -12, didik: 8 }, sifat: { ambisius: { stress: 8 } }, hasil: 'Malam itu kamu menceritakan kisah sandal terbalik sebanyak empat kali.' },
+      { teks: 'Minta ia mengajarimu satu hal', dampak: { didik: 12, teknik: 2, wawasan: 2 }, hasil: 'Ia mengajar persis seperti kamu dulu mengajarnya, termasuk helaan napasnya.' },
+      { teks: 'Ingatkan dia siapa gurunya', duel: 'murid', sukses: { rep: 3, didik: -10 }, gagal: { rep: -5, didik: -6, stress: 10, vit: -12 }, hasil: 'Kamu menang. Ia membungkuk, tetapi tidak sedalam biasanya.', hasilGagal: 'Ia berhenti sejengkal sebelum pukulan terakhir. Itu lebih sakit dari pukulannya.' },
+    ] },
+  { id: 'murid_kabar', kat: 'Murid', judul: 'Tamu dengan sandal yang benar', jeda: 26, target: 'temanMurid', syarat: { tempat: 'desa' },
+    narasi: ['{target} mampir tanpa kabar, membawa ikan asin dan gosip dari perbatasan. Ia masih memanggilmu Guru.', '{target} mengetuk pintu dengan pola yang dulu kamu ajarkan untuk keadaan darurat. Ternyata daruratnya hanya: ia rindu masakan rumahmu.'],
+    pilihan: [
+      { teks: 'Makan bersama sampai malam', dampak: { stress: -14, didik: 5 }, hasil: 'Ia mencuci piring tanpa diminta. Itu juga pelajaran lama.' },
+      { teks: 'Berlatih bersama lagi', dampak: { tempur: 1, teknik: 1, didik: 3 }, hasil: 'Kalian berdua lebih lambat dari dulu, dan sama-sama tidak mengakuinya.' },
+      { teks: 'Tanya kabar dari luar', dampak: { intelMusuh: true, didik: -1 }, hasil: 'Ia menggambar peta {musuh} di atas meja dengan kuah sup.' },
+    ] },
+  { id: 'murid_khianat', kat: 'Murid', judul: 'Kursi yang ditinggalkan', syarat: { pemicu: 'murid' },
+    narasi: 'Ada orang asing di rumah {target}, dan peta desa terbuka di antara mereka. Ia melihatmu di jendela. Ia tidak terkejut, hanya lelah. "Guru mengajariku segalanya," katanya, "kecuali cara merasa cukup."',
+    pilihan: [
+      { teks: 'Hadang dia malam ini juga', duel: 'murid', sukses: { didik: 26, stress: 6 }, gagal: { muridKhianat: true, vit: -20, stress: 12 }, seri: { muridKhianat: true, stress: 8 }, kabur: { muridKhianat: true, stress: 10 }, hasil: 'Senjatanya jatuh lebih dulu dari air matanya. Orang asing itu pergi sendirian.', hasilGagal: 'Ia melangkahimu dengan hati-hati, seperti dulu melangkahi genangan.' },
+      { teks: 'Minta maaf kepadanya', cek: { atribut: 'karisma', sulit: 54 }, sukses: { didik: 34, stress: -4 }, gagal: { muridKhianat: true, stress: 10 }, hasil: 'Ia menggulung peta itu dan menaruhnya di tanganmu. Kalian berdua diam sampai pagi.', hasilGagal: '"Terlambat sepuluh tahun," katanya, lalu lilinnya padam.' },
+      { teks: 'Biarkan ia pergi tanpa peta itu', dampak: { muridPergi: true, stress: 9 }, hasil: 'Ia meninggalkan petanya, dan ikat kepalanya juga.' },
+    ] },
+  { id: 'murid_bimbing', kat: 'Murid', judul: 'Orang yang mengenal keluargamu', syarat: { pemicu: 'murid' },
+    narasi: '{target} datang setelah pemakaman dan duduk di anak tangga yang sama denganmu. "Dulu aku duduk di sini sebagai murid keluarga ini," katanya. "Sekarang giliranku mengajar."',
+    pilihan: [
+      { teks: 'Terima dan mulai besok pagi', dampak: { trust: 15, wawasan: 2, stress: -6 }, hasil: 'Ia datang satu jam terlalu pagi. Katanya itu tradisi.' },
+      { teks: 'Minta ia bercerita dulu', dampak: { trust: 10, stress: -14 }, hasil: 'Kamu baru tahu orang tuamu pernah kehilangan sebelah alis.' },
+      { teks: '"Tunjukkan jurus terkuatmu."', dampak: { trust: 6, teknik: 3 }, hasil: 'Ia menunjukkannya sekali, pelan, di halaman. Rumputnya tidak pernah tumbuh lagi di situ.' },
+    ] },
+
   // ---------- Kejadian kecil ----------
   { id: 'festival', kat: 'Desa', judul: 'Malam lampion', jeda: 20, syarat: { tempat: 'desa', fase: 'aktif', musim: 1 },
     narasi: 'Seluruh {desa} turun ke jalan. Untuk satu malam, tidak ada yang bertanya pangkat.',
