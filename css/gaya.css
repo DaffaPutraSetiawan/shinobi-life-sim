@@ -169,6 +169,28 @@ button.pilih:hover:not(:disabled) { background: var(--nila); color: #fff; } butt
 @media (max-width: 420px) { .titik span { font-size: 14px; padding: 5px 9px; } .atas { gap: 2px 12px; } .kartu { grid-template-columns: 52px minmax(0, 1fr); } .kartu .tombol { grid-column: 1 / -1; justify-content: start; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .jatuh { display: none; } }
 
+/* ---------- Gerak ---------- */
+.wajah { position: relative; width: min(120px, 80%); } .wajah .potret { width: 100% !important; }
+.arena { position: relative; }
+.tebas { position: absolute; inset: -12%; width: 124%; height: 124%; pointer-events: none; opacity: 0; animation: tebas .5s ease-out; }
+.tebas path { fill: #fff; stroke: #ffd97a; stroke-width: 1.5; } .tebas path + path { animation: tebas2 .5s .08s ease-out backwards; }
+.dia .tebas { transform: scaleX(-1); }
+@keyframes tebas { 0% { opacity: 1; clip-path: inset(0 100% 0 0); } 40% { opacity: 1; clip-path: inset(0); } 100% { opacity: 0; clip-path: inset(0); } }
+@keyframes tebas2 { 0% { clip-path: inset(0 100% 0 0); } 45%, 100% { clip-path: inset(0); } }
+.luka { position: absolute; right: -6px; top: -4px; font: 400 30px/1 'Potta One', sans-serif; color: #ffd97a; text-shadow: 0 2px 0 #0008; pointer-events: none; opacity: 0; animation: luka 1s ease-out; }
+@keyframes luka { 0% { opacity: 0; transform: translateY(12px) scale(.6); } 20% { opacity: 1; transform: none; } 65% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+.aku.maju .wajah { animation: maju .32s ease-out; } .dia.maju .wajah { animation: majudia .32s ease-out; }
+@keyframes maju { 40% { transform: translateX(18px); } } @keyframes majudia { 40% { transform: translateX(-18px); } }
+.tangkis { position: absolute; left: 50%; top: 34%; width: 74px; height: 74px; margin: -37px; pointer-events: none; opacity: 0; animation: tangkis .5s ease-out; } .tangkis path { fill: #ffd97a; stroke: #fff; stroke-width: 3; }
+@keyframes tangkis { 0% { opacity: 1; transform: scale(.2) rotate(-30deg); } 45% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(1.35); } }
+.cap { justify-self: center; margin: 6px 0; padding: 10px 20px; border: 5px solid var(--beni); border-radius: 8px; color: var(--beni); transform: rotate(-6deg); animation: cap .42s cubic-bezier(.2, 1.4, .4, 1) .12s backwards; }
+.cap b { display: block; font: 400 28px/1.15 'Potta One', sans-serif; text-align: center; border-block: 2px solid var(--beni); padding: 6px 0; }
+@keyframes cap { 0% { opacity: 0; transform: rotate(5deg) scale(2.3); } 60% { opacity: 1; transform: rotate(-7deg) scale(.95); } 100% { transform: rotate(-6deg); } }
+.panggung > .pudar { animation: pudar .8s ease-in-out forwards; pointer-events: none; }
+@keyframes pudar { to { opacity: 0; } }
+.ganti { position: absolute; inset: auto 0 0; top: 38%; height: 84px; z-index: 3; display: grid; place-items: center; pointer-events: none; background: var(--musim); color: #fff; font: 400 34px/1 'Potta One', sans-serif; clip-path: inset(0 100% 0 0); animation: ganti 1.25s cubic-bezier(.6, 0, .3, 1) forwards; }
+@keyframes ganti { 0% { clip-path: inset(0 100% 0 0); } 28%, 66% { clip-path: inset(0); } 100% { clip-path: inset(0 0 0 100%); } }
+
 /* ---------- Pusaka keluarga ---------- */
 .benda { display: block; width: 72px; height: 72px; }
 .pusaka { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 6px 14px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--garis); }

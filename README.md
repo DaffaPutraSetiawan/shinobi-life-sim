@@ -76,8 +76,9 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.6 tahap 1:** tutorial akademi, satu pelajaran tiap tahun (`js/data/panduan.js`), petunjuk sekali tampil di tempat baru, istilah yang bisa diketuk (`js/data/kamus.js`), dan target hidup (`js/data/target.js`). Menambah istilah atau target cukup di berkas datanya. Target yang tercapai dicatat di Kisah Keluarga dan memberi pewaris reputasi +10. Total 90 kartu event.
 
+**Baru di v0.6 tahap 2:** musik dan efek suara yang disusun lewat kode (`js/ui/suara.js`), tanpa berkas lagu. Enam tema: empat musim, perang, dan Lembah Tanpa Nama. Mengubah lagu cukup lewat `LAGU` di berkas itu. Ada juga animasi duel, pergantian musim, dan cap jabatan, yang tidak ditampilkan kalau perangkat disetel untuk mengurangi gerak. Musik dan efek bisa dimatikan terpisah di Menu.
+
 **Berikutnya:**
 
-1. v0.6 tahap 2: suara dan animasi
-2. v0.6 tahap 3: bisa dipasang di HP dan dimainkan tanpa internet
-3. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.6 tahap 3: bisa dipasang di HP dan dimainkan tanpa internet
+2. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
