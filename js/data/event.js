@@ -394,6 +394,73 @@ export const EVENT = [
       { teks: 'Suruh pulang ke anaknya', dampak: { rep: 4, hubMusuh: 10, dukungan: -5 }, hasil: 'Setahun kemudian datang sekantong bibit mawar, tanpa nama pengirim.' },
     ] },
 
+  // ---------- Pusaka keluarga ----------
+  { id: 'pusaka_temuan', kat: 'Pusaka', judul: 'Di dasar peti', syarat: { pemicu: 'pusaka' },
+    narasi: ['Di antara barang rampasan misi ada satu benda yang dibungkus kain tiga lapis. Pada lapisan terakhir tertulis namanya: {pusaka}.', 'Reruntuhan itu sudah kosong, kecuali satu ceruk di balik altar. {pusaka} ada di sana, bersih dari debu, seolah menunggu.', 'Orang yang kamu selamatkan tidak punya uang. Ia menyodorkan {pusaka} dengan dua tangan dan tidak mau menerimanya kembali.'],
+    pilihan: [
+      { teks: 'Bawa pulang untuk keluarga', dampak: { pusakaAmbil: true }, hasil: 'Kamu membungkusnya kembali. Kain itu terasa lebih berat dari isinya.' },
+      { teks: 'Jual ke kolektor', dampak: { ryo: 180 }, hasil: 'Kolektor itu membayar tanpa menawar, dan kamu langsung tahu harganya terlalu murah.' },
+      { teks: 'Cari pemilik aslinya', dampak: { rep: 9, stress: -4 }, hasil: 'Seorang nenek membuka pintu, melihat {pusaka}, dan lupa mempersilakanmu masuk karena menangis.' },
+    ] },
+  { id: 'pusaka_rampasan', kat: 'Pusaka', judul: 'Milik yang kalah', syarat: { pemicu: 'pusaka' },
+    narasi: 'Duel sudah selesai. {pusaka} milik {pemilik} tergeletak di tanah di antara kalian. Menurut adat lama, benda itu sekarang milikmu.',
+    pilihan: [
+      { teks: 'Ambil menurut adat', dampak: { pusakaAmbil: true, rep: -2 }, hasil: 'Kamu memungutnya. Pegangannya masih hangat.' },
+      { teks: 'Kembalikan ke keluarganya', dampak: { rep: 8, stress: -5 }, hasil: 'Mereka menerimanya dalam diam. Anak yang membukakan pintu menunduk paling lama.' },
+      { teks: 'Biarkan di tempatnya', dampak: { stress: -2 }, hasil: 'Tahun-tahun berikutnya, orang menaruh bunga di sana.' },
+    ] },
+  { id: 'pusaka_dicuri', kat: 'Pusaka', judul: 'Jendela yang terbuka', syarat: { pemicu: 'pusaka' },
+    narasi: 'Kamu bangun karena rumah terlalu sunyi. Tempat {pusaka} biasa disimpan kosong. Di atap seberang, {target} menoleh sekali sebelum berlari.',
+    pilihan: [
+      { teks: 'Kejar lewat atap', cek: { atribut: 'tempur', sulit: 54 }, sukses: { tempur: 1, rep: 2 }, gagal: { pusakaHilang: true, vit: -14 }, hasil: 'Kamu menangkap ujung jubahnya di atap ketujuh. {pusaka} jatuh tepat ke tanganmu.', hasilGagal: 'Genteng ketiga lepas. Kamu jatuh, dan ia tidak.' },
+      { teks: 'Potong jalannya di gang belakang', cek: { atribut: 'intrik', sulit: 52 }, sukses: { intrik: 1 }, gagal: { pusakaHilang: true, stress: 6 }, hasil: 'Ia melompat turun tepat di depanmu, lalu menyerahkannya sambil menghela napas.', hasilGagal: 'Kamu menunggu di gang yang salah sampai matahari terbit.' },
+      { teks: 'Tetap di rumah, jaga keluarga', dampak: { pusakaHilang: true, stress: 3 }, hasil: 'Bisa jadi ia tidak datang sendirian. Benda bisa dicari lagi besok.' },
+    ] },
+  { id: 'pusaka_rebut', kat: 'Pusaka', judul: 'Di tangan orang lain', syarat: { pemicu: 'pusaka' },
+    narasi: 'Informanmu benar. {target} menyimpan {pusaka} di rak paling atas, di samping cangkir teh, seolah benda itu memang lahir di rumahnya.',
+    pilihan: [
+      { teks: 'Tantang {target} secara terbuka', duel: 'pusaka', sukses: { pusakaKembali: true, rep: 4 }, gagal: { vit: -18, stress: 8 }, hasil: 'Ia menurunkannya sendiri dari rak dan membersihkannya dulu sebelum menyerahkannya.', hasilGagal: 'Ia membantumu berdiri, lalu menutup pintu.' },
+      { teks: 'Ambil diam-diam saat ia tidur', cek: { atribut: 'intrik', sulit: 58 }, sukses: { pusakaKembali: true, intrik: 1 }, gagal: { vit: -14, stress: 8 }, hasil: 'Di raknya kini ada {pusaka} palsu dari kayu. Ia mungkin baru sadar tahun depan.', hasilGagal: 'Cangkir tehnya jatuh lebih dulu.' },
+      { teks: 'Beli kembali', dampak: { ryo: -260, pusakaKembali: true }, hasil: 'Membeli barang sendiri memang menyebalkan. Kehilangannya lebih menyebalkan.' },
+      { teks: 'Pergi dulu', dampak: { stress: 3 }, hasil: 'Sekarang kamu tahu di mana benda itu berada.' },
+    ] },
+  { id: 'pusaka_gudang', kat: 'Pusaka', judul: 'Gudang sitaan', syarat: { pemicu: 'pusaka' },
+    narasi: '{pusaka} terdaftar di gudang sitaan desa, nomor empat ratus dua belas, di antara timbangan curang dan sembilan pisau dapur.',
+    pilihan: [
+      { teks: 'Lunasi dendanya', dampak: { ryo: -240, pusakaKembali: true }, hasil: 'Juru tulis memberimu tiga lembar tanda terima dan satu benda yang sangat kamu rindukan.' },
+      { teks: 'Bujuk juru tulisnya', cek: { atribut: 'karisma', sulit: 58 }, sukses: { pusakaKembali: true, karisma: 1 }, gagal: { stress: 6 }, hasil: '"Nomor empat ratus dua belas ternyata salah catat," katanya sambil mencoret satu baris.', hasilGagal: 'Ia menunjuk papan peraturan di belakangnya. Semua empat puluh pasal.' },
+      { teks: 'Masuk malam-malam', cek: { atribut: 'intrik', sulit: 54 }, sukses: { pusakaKembali: true }, gagal: { vit: -10, curiga: 22, buruan: 25 }, hasil: 'Kamu keluar lewat jendela yang sama, dengan satu saku lebih berat.', hasilGagal: 'Penjaga gudang ternyata susah tidur.' },
+      { teks: 'Tinggalkan', dampak: { stress: 2 }, hasil: 'Nomor empat ratus dua belas menunggu sedikit lebih lama.' },
+    ] },
+  { id: 'pusaka_legenda', kat: 'Pusaka', judul: 'Benda yang punya nama', syarat: { pemicu: 'pusaka' },
+    narasi: 'Tiga generasi sudah memakai {pusaka}. Hari ini seorang anak di pasar menunjuk ke arahmu dan menyebut nama benda itu, bukan namamu.',
+    pilihan: [
+      { teks: 'Ceritakan siapa saja yang pernah memakainya', dampak: { rep: 10, stress: -5, pusakaTulis: 'Kisahnya diceritakan {nama} di pasar.' }, hasil: 'Pasar berhenti berdagang selama satu cerita penuh.' },
+      { teks: 'Rawat dan pelajari sendirian', dampak: { wawasan: 2, stress: -8 }, hasil: 'Di balik satu goresan ada goresan lain yang lebih tua. Kamu mengenali tangan yang membuatnya.' },
+      { teks: 'Sembunyikan. Nama besar mengundang pencuri', dampak: { intrik: 2 }, hasil: 'Kamu membungkusnya dengan kain paling jelek di rumah.' },
+    ] },
+  { id: 'pusaka_anak', kat: 'Pusaka', judul: 'Boleh aku pegang?', jeda: 22, target: 'anak', syarat: { fase: 'aktif', punyaAnakKecil: true, pusaka: 'ada' },
+    narasi: '{target} berjinjit di depan {pusaka}. "Itu punya siapa sebelum kita?" tanyanya, dengan tangan yang sudah setengah jalan.',
+    pilihan: [
+      { teks: 'Ceritakan asal-usulnya', dampak: { trust: 12, anakLatih: 'wawasan', stress: -6 }, hasil: 'Ceritanya selesai lewat tengah malam. {target} masih terjaga dan minta diulang dari awal.' },
+      { teks: 'Biarkan ia memegangnya', dampak: { trust: 16, anakLatih: 'tempur', stress: -3 }, hasil: 'Ia menahannya dengan dua tangan dan tidak bernapas sampai selesai.' },
+      { teks: '"Belum waktunya."', dampak: { trust: -4, anakLatih: 'intrik' }, hasil: 'Malamnya kamu menemukan bekas jari kecil di kotaknya.' },
+    ] },
+  { id: 'pusaka_tawaran', kat: 'Pusaka', judul: 'Kolektor bersarung tangan', jeda: 44, syarat: { umurMin: 18, pusaka: 'ada' },
+    narasi: 'Seorang kolektor memandangi {pusaka} selama satu jam tanpa menyentuhnya. Lalu ia meletakkan sekantong uang di meja, pelan-pelan, supaya kamu mendengar isinya.',
+    pilihan: [
+      { teks: 'Jual', dampak: { ryo: 420, pusakaLepas: true, stress: 6 }, hasil: 'Ia pergi sebelum kamu selesai menghitung. Sudut ruangan itu terlihat lebih besar sekarang.' },
+      { teks: 'Tolak, tetapi minta ia bercerita', dampak: { wawasan: 1, stress: -4, pusakaTulis: 'Pernah ditawar kolektor, dan {nama} menolak.' }, hasil: 'Ia tahu nama pembuatnya, dan nama anjing pembuatnya.' },
+      { teks: 'Usir dia', dampak: { stress: 2, rep: 1 }, hasil: 'Ia membungkuk sopan. Malam itu kamu memeriksa kunci jendela dua kali.' },
+    ] },
+  { id: 'pusaka_pemilik', kat: 'Pusaka', judul: 'Cucu pemilik lama', jeda: 30, syarat: { umurMin: 16, pusaka: 'temuan' },
+    narasi: 'Seorang pemuda berdiri di depan rumahmu sejak pagi. Ia membawa lukisan tua. Kakeknya ada di lukisan itu, memegang {pusaka}.',
+    pilihan: [
+      { teks: 'Kembalikan kepadanya', dampak: { pusakaLepas: true, rep: 16, stress: -10 }, hasil: 'Ia tidak sanggup bicara. Bertahun-tahun kemudian, namamu disebut di pernikahannya.' },
+      { teks: 'Tawarkan uang untuk melepas haknya', dampak: { ryo: -120, rep: 5, pusakaTulis: 'Pemilik lamanya merelakannya kepada {nama}.' }, hasil: 'Ia menerima, lalu meninggalkan lukisannya. "Supaya lengkap," katanya.' },
+      { teks: 'Tolak', dampak: { rep: -7, stress: 5, pusakaTulis: 'Diminta kembali oleh pemilik lamanya. {nama} menolak.' }, hasil: 'Ia menggulung lukisannya sangat pelan, supaya kamu sempat berubah pikiran.' },
+    ] },
+
   // ---------- Kejadian kecil ----------
   { id: 'festival', kat: 'Desa', judul: 'Malam lampion', jeda: 20, syarat: { tempat: 'desa', fase: 'aktif', musim: 1 },
     narasi: 'Seluruh {desa} turun ke jalan. Untuk satu malam, tidak ada yang bertanya pangkat.',

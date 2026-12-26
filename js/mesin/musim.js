@@ -8,6 +8,7 @@ import { politikMusiman } from './politik.js';
 import { okashiraMusiman } from './okashira.js';
 import { sindikatMusiman } from './sindikat.js';
 import { mataMusiman } from './mata.js';
+import { pusakaMusiman, bonusPusaka, wafatPusaka, warisPusaka } from './pusaka.js';
 import { segarkanGelap, curigaMusiman } from './gelap.js';
 import { buronMusiman, pulangkanPewaris } from './buron.js';
 
@@ -16,8 +17,8 @@ export const biayaHidup = p => (p.umur < 12 ? 0 : 10 + (p.buron ? 8 : Math.max(0
 function tubuhPemain(G) {
   const p = pemain(G);
   p.umur += 0.25;
-  p.vit = Math.min(p.vitMaks, p.vit + 5);
-  p.stress = jepit(p.stress - 3, 0, 100);
+  p.vit = Math.min(p.vitMaks, p.vit + 5 + bonusPusaka(G, 'sehat'));
+  p.stress = jepit(p.stress - 3 - bonusPusaka(G, 'tenang'), 0, 100);
   if (p.umur % 1 === 0 && p.umur > 40) { p.atr.tempur = Math.max(1, p.atr.tempur - (p.umur > 50 ? 1.5 : 1)); p.vitMaks -= 1; p.vit = Math.min(p.vit, p.vitMaks); }
   if (p.umur === 12 && p.pangkat === 0) { p.pangkat = 1; catat(G, 'Kamu lulus akademi dan menjadi Genin.', 'pribadi'); }
   const b = biayaHidup(p);
@@ -54,6 +55,7 @@ export function musimBerikutnya(G) {
   okashiraMusiman(G);
   sindikatMusiman(G);
   mataMusiman(G);
+  pusakaMusiman(G);
   curigaMusiman(G);
   buronMusiman(G);
   segarkanGelap(G);
@@ -65,7 +67,7 @@ export const calonPewaris = G => orang(G, G.gugur?.id ?? G.pemain).anak.map(i =>
 
 function tutupBuku(G) {
   const o = orang(G, G.gugur.id);
-  if (!G.silsilah.some(s => s.id === o.id)) G.silsilah.push({ id: o.id, nama: o.nama, umur: umurBulat(o), sebab: G.gugur.sebab, pangkat: o.buron ? 'Buronan' : PANGKAT_NAMA[o.pangkat], rep: Math.round(o.rep), tahun: G.tahun, jurus: o.jurus.map(j => G.jurus[j]?.nama).filter(Boolean) });
+  if (!G.silsilah.some(s => s.id === o.id)) G.silsilah.push({ id: o.id, nama: o.nama, umur: umurBulat(o), sebab: G.gugur.sebab, pangkat: o.buron ? 'Buronan' : PANGKAT_NAMA[o.pangkat], rep: Math.round(o.rep), tahun: G.tahun, jurus: o.jurus.map(j => G.jurus[j]?.nama).filter(Boolean), pusaka: G.pusaka[o.pusaka?.id]?.nama || null });
 }
 export function akhiri(G) { tutupBuku(G); G.tamat = true; G.antre = []; }
 
@@ -73,6 +75,7 @@ export function lanjutPewaris(G, id) {
   const lama = orang(G, G.gugur.id), p = orang(G, id);
   tutupBuku(G);
   const sebab = G.gugur.sebab;
+  wafatPusaka(G, lama, sebab);
   G.gugur = null; G.antre = []; G.pemain = id; G.generasi++; G.regu = []; G.papan = []; G.calon = []; G.aksi = 0; G.bakar = false;
   // Generasi baru: ingatan kartu dikurangi separuh, bukan dihapus.
   for (const k of Object.keys(G.kali || {})) G.kali[k] = Math.floor(G.kali[k] / 2);
@@ -110,5 +113,6 @@ export function lanjutPewaris(G, id) {
   if (p.umur === 12 && !p.pangkat) p.pangkat = 1;
   p.stress = jepit(p.stress + 10, 0, 90);
   p.curiga = lama.buron ? 0 : Math.round((lama.curiga || 0) * 0.2); // nama keluarga ikut dicurigai
+  warisPusaka(G, lama);
   bentukRegu(G); segarkanPapan(G); segarkanGelap(G);
 }

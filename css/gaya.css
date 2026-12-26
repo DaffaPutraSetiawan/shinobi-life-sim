@@ -145,3 +145,25 @@ button.pilih:hover:not(:disabled) { background: var(--nila); color: #fff; } butt
 @media (min-width: 900px) { .awal { height: 100%; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 460px; } .awal .peta { height: 100%; } .awal form { overflow-y: auto; padding: 28px; } .awal header { padding: 120px 40px 40px; } }
 @media (max-width: 420px) { .titik span { font-size: 14px; padding: 5px 9px; } .atas { gap: 2px 12px; } .kartu { grid-template-columns: 52px minmax(0, 1fr); } .kartu .tombol { grid-column: 1 / -1; justify-content: start; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .jatuh { display: none; } }
+
+/* ---------- Pusaka keluarga ---------- */
+.benda { display: block; width: 72px; height: 72px; }
+.pusaka { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 6px 14px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--garis); }
+.pusaka b { font-size: 17px; line-height: 1.25; display: block; }
+.pusaka p { font-size: 15px; }
+.pusaka .kaki, .pusaka details { grid-column: 1 / -1; }
+.pusaka .kaki { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.pusaka .kaki button { flex: 1 1 140px; }
+.pusaka summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--nila); text-decoration: underline; text-underline-offset: 3px; }
+.pusaka details ol { margin: 0 0 6px; padding: 0; list-style: none; border-left: 3px solid var(--musim); }
+.pusaka details li { padding: 4px 0 4px 12px; font-size: 15px; line-height: 1.4; }
+.pusaka details small { display: block; color: var(--redup); font-size: 13px; }
+.pilihjenis { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.pilihjenis legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+.pilihjenis label { cursor: pointer; }
+.pilihjenis input { position: absolute; opacity: 0; }
+.pilihjenis span { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 10px; align-items: center; background: var(--kabut); border-radius: 4px; padding: 8px; height: 100%; font-size: 13px; line-height: 1.3; box-shadow: inset 0 0 0 2px transparent; }
+.pilihjenis .benda { width: 44px; height: 44px; }
+.pilihjenis span b { display: block; font-size: 15px; }
+.pilihjenis input:checked + span { background: var(--nila); color: #fff; }
+.pilihjenis input:focus-visible + span { outline: 3px solid var(--beni); outline-offset: 2px; }

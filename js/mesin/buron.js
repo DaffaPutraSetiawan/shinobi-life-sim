@@ -6,6 +6,7 @@ import { bentukRegu, segarkanPapan } from './dunia.js';
 import { turunOkashira } from './okashira.js';
 import { turunKepala } from './politik.js';
 import { turunKetua, isKetua } from './sindikat.js';
+import { tinggalkan, pulangkan } from './pusaka.js';
 
 export const TRUST_IKUT = 70, TRUST_REKAN = 80;
 const anakIkut = (G, p) => p.anak.map(i => orang(G, i)).filter(o => o?.hidup && o.umur < 18);
@@ -38,6 +39,7 @@ export function kabur(G) {
   u.push(`Nilai buruan ${p.buron.nilai} ${ISTILAH.uang}`, 'Reputasi -25');
   if (y.pasangan || y.anak.length) u.push(`${[y.pasangan, ...y.anak].filter(Boolean).map(o => o.nama).join(', ')} ikut bersamamu`);
   if (y.ditinggal) u.push(`${y.ditinggal.nama} tinggal di ${DESA[asal].nama}`);
+  u.push(...tinggalkan(G, asal));
   if (y.rekan.length) u.push(`${y.rekan.map(o => o.nama).join(' dan ')} memilih ikut`);
   return u;
 }
@@ -102,6 +104,6 @@ export function pulang(G) {
   G.regu = []; G.calon = [];
   bentukRegu(G); segarkanPapan(G);
   catat(G, `${DESA[asal].nama} mengampunimu. Kamu pulang dengan pangkat yang diturunkan dan banyak mata yang mengawasi.`, 'pribadi');
-  u.push(`Kembali ke ${DESA[asal].nama}`, 'Reputasi +15', 'Kecurigaan awal 25');
+  u.push(`Kembali ke ${DESA[asal].nama}`, 'Reputasi +15', 'Kecurigaan awal 25', ...pulangkan(G));
   return u;
 }

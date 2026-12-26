@@ -9,6 +9,7 @@ import { mulaiDuel, pesaing, beratDuel, LUKA_MATI } from './duel.js';
 import { JENIS } from '../data/duel.js';
 import { terapkanSindikat, isKetua, ketuaLembah, penantangKetua } from './sindikat.js';
 import { terapkanMata, jabatan } from './mata.js';
+import { terapkanPusaka, pilihPusaka, adaPusaka, sita as sitaPusaka } from './pusaka.js';
 import { terapkanOkashira, peluangPemilu, okashira, turunOkashira } from './okashira.js';
 import { terapkanPolitik, peluangSuara, kepalaKlan, turunKepala } from './politik.js';
 import { kabur, ringkasIkut, tambahBuruan, kuatPemburu } from './buron.js';
@@ -61,6 +62,7 @@ function cekSyarat(G, e) {
   if (s.kepala && !kepalaKlan(G)) return false;
   if (s.okashira && !okashira(G)) return false;
   if (s.ketua && !isKetua(G)) return false;
+  if (s.pusaka && !adaPusaka(G, s.pusaka)) return false;
   if (s.jabatan && !s.jabatan.includes(jabatan(G))) return false;
   if (s.keluargaJauh && !PEMILIH.tertinggal(G, p).length) return false;
   if (s.diburu && !PEMILIH.pemburu(G, p).length) return false;
@@ -84,12 +86,22 @@ export function undiEventMisi(G) {
   if (bebasJeda(G, e) && G.regu.length && peluang(G, 0.3)) G.antre.push({ id: 'dilema', ctx: {} });
 }
 
+// Kartu yang sudah tidak masuk akal karena kejadian sebelumnya di musim yang sama, misalnya jabatan lepas atau pusaka sudah hilang.
+function basi(G, a) {
+  const x = G.pusaka[a.ctx.pusaka];
+  if (a.id === 'laporan_genting') return !okashira(G);
+  if (a.id === 'mata_tertangkap') return !G.mata?.[a.ctx.musuh];
+  if (a.id === 'pusaka_dicuri') return !x || !!x.hilang;
+  if (a.id === 'pusaka_rebut' || a.id === 'pusaka_gudang') return !x?.hilang;
+  return a.id === 'pusaka_legenda' && !x;
+}
 // Ambil event berikutnya dari antrean dan lengkapi isinya. null kalau kosong.
 export function bukaEvent(G) {
   const p = pemain(G);
   while (G.antre.length) {
     const a = G.antre[0], e = kartu(a.id), c = a.ctx;
     if (!e || !p.hidup) { G.antre.shift(); continue; }
+    if (!a.siap && basi(G, a)) { G.antre.shift(); continue; }
     if (!a.siap) {
       if (e.target && !orang(G, c.target)?.hidup) {
         const t = PEMILIH[e.target](G, p);
@@ -98,6 +110,7 @@ export function bukaEvent(G) {
         if (e.target === 'pesaing') c.musuh = t1.desa;
       }
       c.musuh ??= pilih(G, musuhPerang(G, p.desa).length ? musuhPerang(G, p.desa) : DESA_UTAMA.filter(d => d !== p.desa));
+      if (e.syarat?.pusaka && !(c.pusaka = pilihPusaka(G, e.syarat.pusaka))) { G.antre.shift(); continue; }
       if (a.id === 'bayangan') c.sebab = p.dendam.find(d => d.id === c.target)?.sebab;
       G.terakhir[a.id] = G.hitung;
       (G.kali ??= {})[a.id] = (G.kali[a.id] || 0) + 1;
@@ -111,7 +124,7 @@ export function bukaEvent(G) {
 }
 function isi(G, t, c) {
   const p = pemain(G);
-  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab };
+  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab, pusaka: c.temu?.nama ?? G.pusaka[c.pusaka]?.nama, pemilik: c.temu?.dari };
   return t.replace(/\{(\w+)\}/g, (_, k) => m[k] ?? 'seseorang');
 }
 function kunciPilihan(p, x, c) {
@@ -147,6 +160,10 @@ function ringkas(x) {
   if (d.hubMusuh) r.push(`Hubungan ${d.hubMusuh > 0 ? 'membaik' : 'memburuk'}`);
   if (d.genting === 'siaga') r.push('Kas desa -120');
   if (d.lepasKetua) r.push('Jabatanmu lepas');
+  if (d.pusakaAmbil) r.push('Jadi pusaka keluarga');
+  if (d.pusakaLepas) r.push('Pusaka lepas selamanya');
+  if (d.pusakaHilang) r.push('Pusaka hilang, bisa dilacak nanti');
+  if (d.pusakaKembali) r.push('Pusaka kembali');
   if (d.lepasOkashira) r.push('Jabatanmu lepas');
   if (d.lepasKepala) r.push('Jabatanmu lepas');
   if (d.dukungan) r.push(`Dukungan ${tanda(d.dukungan)}`);
@@ -206,6 +223,7 @@ export function terapkan(G, d, c = {}) {
     else if (terapkanOkashira.kunci.has(k)) u.push(...(terapkanOkashira(G, k, n, t) || []));
     else if (terapkanSindikat.kunci.has(k)) u.push(...(terapkanSindikat(G, k, n) || []));
     else if (terapkanMata.kunci.has(k)) u.push(...(terapkanMata(G, k, n, c) || []));
+    else if (terapkanPusaka.kunci.has(k)) u.push(...terapkanPusaka(G, k, n, c));
     else if (k === 'lanjutan') G.antre.unshift({ id: n, ctx: { target: c.target, musuh: c.musuh, sebab: c.sebab } });
     else if (k === 'kabur') { u.push(...kabur(G)); G.antre.unshift({ id: 'pelarian', ctx: {} }); }
     else if (k === 'buruan') u.push(...tambahBuruan(G, n));
@@ -269,6 +287,7 @@ function hukum(G) {
   p.panas = 0; p.gangTutup = G.hitung + 4; G.gelap = []; // kontak menjauh setahun setelah penangkapan
   segarkanPapan(G);
   catat(G, `Kamu dihukum dewan ${DESA[p.desa].nama} karena bekerja untuk pihak luar.`, 'duka');
+  u.push(...sitaPusaka(G));
   return [...u, 'Reputasi -20', 'Stress +15', 'Kecurigaan turun ke 20'];
 }
 

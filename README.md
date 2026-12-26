@@ -68,7 +68,10 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.4 tahap 3:** jabatan Ketua Sindikat untuk buronan dengan nilai buruan 500 ke atas, direbut lewat duel mematikan. Kas, kesetiaan anak buah, dan tujuh keputusan (`js/mesin/sindikat.js`). Semua pemegang jabatan bisa menanam mata-mata yang laporannya tidak selalu benar, menguji kesetiaannya, dan mengadu domba dua desa dengan kabar palsu (`js/mesin/mata.js`). 8 kartu event, total 64.
 
+**Baru di v0.5 tahap 1:** pusaka keluarga. Delapan jenis benda dengan satu bonus kecil, ditemukan di misi Rank A dan S, direbut lewat duel mematikan, atau ditempa sekali seumur hidup. Tiap pusaka mencatat riwayatnya, turun ke pewaris, dan jadi legenda setelah tiga generasi. Bisa dicuri, disita, dan direbut kembali. 9 kartu event, total 73. Datanya di `js/data/pusaka.js`, logikanya di `js/mesin/pusaka.js`.
+
 **Berikutnya:**
 
-1. v0.5: pusaka keluarga, murid, pilihan era, halaman kisah keluarga
-2. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.5 tahap 2: murid
+2. v0.5 tahap 3: pilihan era dan halaman kisah keluarga
+3. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

@@ -6,6 +6,7 @@ import { tambahBuruan, kuatSembunyi, peluangAmpun, tebusan, pulang, JEDA_AMPUN }
 import { acak, bulat, peluang, pilih, jepit } from './acak.js';
 import { orang, pemain, hidup, punya, fase, rel, ubahRel, nikahkan, catat, PANGKAT_NAMA } from './bantu.js';
 import { matikan, segarkanPapan } from './dunia.js';
+import { bonusPusaka, catatPusaka, mungkinTemuan } from './pusaka.js';
 import { terapkan, tambahEksposur, catatIntel, undiEventMisi, bolehNikah } from './event.js';
 
 export const BIAYA_BAKAR = 4;
@@ -109,7 +110,7 @@ export function jurusTerlarang(G, jid) {
 // Menerapkan hasil akhir misi dari nilai s. Dipakai misi sekali klik dan misi bertahap.
 export function tuntaskanMisi(G, m, jid, s, { lebih = false, catatan = [], efekJurus = true } = {}) {
   const p = pemain(G), d = dataMisi(m), rk = RANK[d.rank], j = G.jurus[jid];
-  const ubah = [...catatan], tahan = (punya(p, 'paranoid') ? 0.8 : 1) * (punya(p, 'nekat') ? 1.3 : 1) * (j?.fungsi === 'pulih' ? 0.6 : 1);
+  const ubah = [...catatan], tahan = (punya(p, 'paranoid') ? 0.8 : 1) * (punya(p, 'nekat') ? 1.3 : 1) * (j?.fungsi === 'pulih' ? 0.6 : 1) * (1 - bonusPusaka(G, 'luka') / 100);
   const berat = { D: 0.6, C: 0.8, B: 1, A: 1.2, S: 1.5 }[d.rank];
   const luka = (a, b) => { let n = Math.round(bulat(G, a, b) * tahan * berat); p.vit = Math.max(0, p.vit - n); ubah.push(`Vitalitas -${n}`); };
   const tegang = n => { n = Math.round(n * (punya(p, 'veteran') ? 0.6 : 1) * (n > 8 && punya(p, 'pragmatis') ? 0.7 : 1)); p.stress = jepit(p.stress + n, 0, 100); ubah.push(`Stress +${n}`); };
@@ -137,6 +138,7 @@ export function tuntaskanMisi(G, m, jid, s, { lebih = false, catatan = [], efekJ
     const xp = Math.round(jepit(0.5 + (sulitMisi(m) - p.atr[d.utama]) / 40, 0, 1.4) * laju(p.umur) * 10) / 10;
     if (xp) { p.atr[d.utama] = jepit(p.atr[d.utama] + xp, 1, 100); ubah.push(`${ATRIBUT[d.utama].nama} +${xp.toLocaleString('id')}`); }
     if (!sempurna) { luka(7, 16); }
+    if (!m.ujian && p.vit > 0) { if (d.rank === 'S') catatPusaka(G, `Dibawa ${p.nama} dalam misi "${d.nama}".`); mungkinTemuan(G, d.rank, sempurna || lebih); }
     tegang(sempurna ? 3 : 7);
     G.regu.forEach(i => ubahRel(p, i, sempurna ? 5 : 4));
     if (j && m.musuh && !m.ujian && peluang(G, 0.35)) {

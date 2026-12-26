@@ -5,6 +5,7 @@ import { acak, bulat, peluang, pilih, jepit } from './acak.js';
 import { ATR, orang, pemain, punya, rel, ubahRel } from './keadaan.js';
 import { matikan } from './dunia.js';
 import { mulaiDuel, beratDuel } from './duel.js';
+import { bonusPusaka } from './pusaka.js';
 import { sisaAksi, dataMisi, sulitMisi, bonusJurus, jalankanMisi, tuntaskanMisi, jurusTerlarang } from './aksi.js';
 
 export const bertahap = m => !!CERITA[dataMisi(m).id];
@@ -97,7 +98,7 @@ export function jawabBabak(G, i) {
       const v = s.cara.find(c => c.a === x.a).v;
       geser = ok ? g.berhasil || 1 : g.gagal; teks = CARA[s.babak][x.a][v][ok ? 1 : 2];
       if (ok && g.trust) { G.regu.forEach(r => ubahRel(p, r, g.trust)); ubah.push('Trust regu naik'); }
-      if (!ok && g.luka) { const n = Math.round(bulat(G, ...g.luka) * (punya(p, 'paranoid') ? 0.8 : 1)); p.vit = Math.max(0, p.vit - n); ubah.push(`Vitalitas -${n}`); }
+      if (!ok && g.luka) { const n = Math.round(bulat(G, ...g.luka) * (punya(p, 'paranoid') ? 0.8 : 1) * (1 - bonusPusaka(G, 'luka') / 100)); p.vit = Math.max(0, p.vit - n); ubah.push(`Vitalitas -${n}`); }
     }
   }
   s.situasi = jepit(s.situasi + geser, -3, 3);
