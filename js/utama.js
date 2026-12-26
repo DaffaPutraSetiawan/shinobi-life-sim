@@ -20,6 +20,7 @@ import * as D from './mesin/murid.js';
 import { ERA, era, syaratUjian } from './data/era.js';
 import { htmlKisah, gambarKisah } from './ui/kisah.js';
 import * as Bunyi from './ui/suara.js';
+import * as Pasang from './ui/pasang.js';
 import * as T from './mesin/target.js';
 import { BONUS_PEWARIS } from './data/target.js';
 import { pelajaran, kerjakan, lewati, mulaiLatihanDuel } from './mesin/panduan.js';
@@ -40,6 +41,11 @@ const angka = n => Math.round(n).toLocaleString('id');
 const muka = o => potret({ ...o, nama: esc(o.nama) });
 let G = null, mode = 'desa', tempat = null, jurusPakai = {}, kunciPop = false, atrMurid = 'tempur', aksiKini = '', petunjukKini = null;
 const artiPop = $('#arti');
+const ingat = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+const UKURAN = [['Normal', 1, 1], ['Besar', 1.15, 1.06], ['Sangat besar', 1.3, 1.12]];
+const ukuranKini = () => Math.min(2, Math.max(0, +ingat('shinobi.teks') || 0));
+function pasangUkuran() { const [, t, l] = UKURAN[ukuranKini()], s = document.documentElement.style; s.setProperty('--teks', t); s.setProperty('--label', l); }
+pasangUkuran();
 const pernahTutorial = () => { try { return localStorage.getItem('shinobi.tutorial') === 'selesai'; } catch { return false; } };
 const ingatTutorial = () => { try { localStorage.setItem('shinobi.tutorial', 'selesai'); } catch { /* penyimpanan diblokir */ } };
 
@@ -61,7 +67,7 @@ function layarAwal() {
   <fieldset class="chip"><legend>Bakat lahir</legend>${['chakra', 'jenius', ...(baru.klan ? ['darah'] : [])].map(s => chip('bakat', s, SIFAT[s].nama)).join('')}</fieldset><p class="redup">${SIFAT[baru.bakat].ket}</p>
   <fieldset class="chip"><legend>Era</legend>${Object.entries(ERA).map(([k, v]) => chip('era', k, v.singkat)).join('')}</fieldset><p class="redup">${ERA[baru.era].ket}</p>
   <label class="saklar"><input type="checkbox" name="tutor" ${baru.tutor ? 'checked' : ''}><span><b>Pakai tutorial</b><small>Satu pelajaran singkat tiap tahun di akademi. Bisa dilewati kapan saja.</small></span></label>
-  <button class="utama">Masuk akademi</button><button type="button" class="kedua" data-a="impor">Muat dari teks simpanan</button></form></main>`;
+  <button class="utama">Masuk akademi</button><button type="button" class="kedua" data-a="impor">Muat simpanan</button></form></main>`;
   const f = $('#buat'); f.scrollTop = gulir;
   f.onchange = e => {
     if (e.target.id === 'nama') return;
@@ -119,6 +125,15 @@ function gambar() {
   Bunyi.gantiTema(p.buron ? 'lembah' : st === 'perang' ? 'perang' : G.musim);
 }
 
+// ---------- Cadangan simpanan ----------
+const berkasSimpanan = () => new File([keTeks(G)], `shinobi-${(G.silsilah[0]?.nama || pemain(G).nama).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-tahun-${G.tahun}.txt`, { type: 'text/plain' });
+function sudahDisalin() { G.cadangan = G.hitung; simpan(G); }
+// Setelah 25 tahun permainan tanpa cadangan, ingatkan. Paling sering sekali tiap tiga hari.
+function ingatkanCadangan() {
+  if (G.gugur || G.hitung - (G.cadangan || 0) < 100 || Date.now() - (+ingat('shinobi.ingat') || 0) < 3 * 864e5) return;
+  if (Pasang.kabari('Sudah lama kamu belum menyalin simpanan. Data di browser bisa terhapus sewaktu-waktu.', [['Salin sekarang', () => AKSI.ekspor()]])) ingat('shinobi.ingat', Date.now());
+}
+
 // ---------- Pergantian musim ----------
 const bolehGerak = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lukisanLama = () => (bolehGerak() && mode === 'desa' ? $('.panggung > svg')?.cloneNode(true) : null);
@@ -139,6 +154,7 @@ function peralihan(dulu, berita) {
 }
 // Beri pergantian musim waktu sejenak sebelum kejadian berikutnya menutupi layar.
 function sesudahMusim() {
+  ingatkanCadangan();
   const ada = G.gugur || G.antre.length || G.duel || G.misi || (T.perluTarget(G) && !pemain(G).tawaran);
   if (!ada || !bolehGerak()) return lanjut('');
   simpan(G); app.inert = true;
@@ -440,7 +456,7 @@ function sambutan() {
   buka(`<h2>Selamat datang, ${esc(pemain(G).nama)}</h2><p>Kamu enam tahun, dan hari ini hari pertamamu di akademi ${DESA[pemain(G).desa].nama}.</p><p>Tiap tahun ada satu pelajaran singkat di <b>kotak kuning</b>. Tempat yang perlu kamu buka juga menyala kuning. Kata yang bergaris titik-titik bisa diketuk untuk melihat artinya.</p><button class="utama" data-a="tutup">Mulai hari pertama</button>`);
 }
 function bukaMenu() {
-  buka(`<h2>Menu</h2><p>Permainan tersimpan otomatis di browser ini setiap kali kamu bertindak.</p><p class="redup">Versi 0.6, tahap 2: Suara dan animasi. ${era(G).nama}.</p><div class="daftar">${btn('panduan', 'Cara bermain')}${btn('kisah', 'Kisah keluarga', 'Semua generasi, dan gambar untuk dibagikan')}${btn('target', 'Target hidup', T.kini(G) ? T.kini(G).nama : 'Pilih yang ingin kamu capai')}${btn('suara:musik', `Musik: ${Bunyi.setelan.musik ? 'nyala' : 'mati'}`)}${btn('suara:efek', `Efek suara: ${Bunyi.setelan.efek ? 'nyala' : 'mati'}`)}${btn('petunjuk', `Petunjuk tempat baru: ${G.tutor.petunjuk ? 'nyala' : 'mati'}`, G.tutor.petunjuk ? 'Ketuk untuk mematikan' : 'Ketuk untuk menampilkannya lagi dari awal')}${btn('ekspor', 'Salin simpanan', 'Untuk pindah perangkat atau cadangan')}${btn('impor', 'Muat dari teks simpanan')}${btn('ulangtanya', 'Mulai hidup baru', 'Menghapus permainan yang sekarang')}</div>`);
+  buka(`<h2>Menu</h2><p>Permainan tersimpan otomatis di ${Pasang.status.terpasang ? 'perangkat' : 'browser'} ini setiap kali kamu bertindak.${Pasang.status.luring ? ' Sudah siap dimainkan tanpa internet.' : ''}</p><p class="redup">Versi 0.6: Tutorial, target hidup, suara, dan aplikasi. ${era(G).nama}.</p><div class="daftar">${btn('panduan', 'Cara bermain')}${btn('kisah', 'Kisah keluarga', 'Semua generasi, dan gambar untuk dibagikan')}${btn('target', 'Target hidup', T.kini(G) ? T.kini(G).nama : 'Pilih yang ingin kamu capai')}${btn('suara:musik', `Musik: ${Bunyi.setelan.musik ? 'nyala' : 'mati'}`)}${btn('suara:efek', `Efek suara: ${Bunyi.setelan.efek ? 'nyala' : 'mati'}`)}${btn('teks', `Ukuran teks: ${UKURAN[ukuranKini()][0].toLowerCase()}`, 'Ketuk untuk mengganti')}${btn('petunjuk', `Petunjuk tempat baru: ${G.tutor.petunjuk ? 'nyala' : 'mati'}`, G.tutor.petunjuk ? 'Ketuk untuk mematikan' : 'Ketuk untuk menampilkannya lagi dari awal')}${Pasang.status.luring && !Pasang.status.terpasang ? btn('pasang', 'Pasang di layar utama', 'Terbuka seperti aplikasi, tanpa bilah browser') : ''}${btn('ekspor', 'Salin simpanan', G.cadangan ? `Terakhir disalin ${G.hitung - G.cadangan} musim lalu` : 'Untuk pindah perangkat atau cadangan')}${btn('impor', 'Muat simpanan', 'Dari berkas atau teks')}${btn('ulangtanya', 'Mulai hidup baru', 'Menghapus permainan yang sekarang')}</div>`);
 }
 
 // ---------- Alur aksi, event, kematian ----------
@@ -574,14 +590,25 @@ const AKSI = {
   tamat: () => { akhiri(G); simpan(G); layarTamat(); },
   ulangtanya: () => buka('<h2>Mulai hidup baru?</h2><p>Permainan yang sekarang akan terhapus dari browser ini. Salin simpanannya dulu kalau masih mau dilanjutkan nanti.</p><div class="tombol2"><button class="kedua" data-a="menu">Batal</button><button class="utama" data-a="ulang">Hapus dan mulai baru</button></div>'),
   ulang: () => { hapus(); G = null; pop.close(); baru.nama = ''; layarAwal(); },
-  ekspor: () => { buka(`<h2>Teks simpanan</h2><p>Simpan teks ini di catatan, lalu tempel lewat "Muat dari teks simpanan" di perangkat lain.</p><textarea class="teks" id="eks" rows="6" readonly>${keTeks(G)}</textarea><button class="utama" data-a="salin">Salin</button>`); },
-  salin: async () => { const t = $('#eks'), b = $('[data-a=salin]'); t.select(); try { await navigator.clipboard.writeText(t.value); b.textContent = 'Tersalin'; } catch { b.textContent = 'Tekan Ctrl+C untuk menyalin'; } },
-  impor: () => buka('<h2>Muat simpanan</h2><p>Tempel teks simpananmu di sini. Permainan yang sekarang akan diganti.</p><textarea class="teks" id="imp" rows="6"></textarea><button class="utama" data-a="muatteks">Muat</button>'),
-  muatteks: () => { const g = dariTeks($('#imp').value); if (!g) return lakukan({ galat: 'Teks ini bukan simpanan yang utuh. Salin ulang seluruh teksnya.' }); G = g; simpan(G); tutup(); lanjut(''); if (G.tamat) layarTamat(); },
+  ekspor: () => {
+    const f = berkasSimpanan(), bagi = Pasang.status.terpasang || Pasang.iphone ? !!navigator.canShare?.({ files: [f] }) : false;
+    buka(`<h2>Salin simpanan</h2><p>Simpan salah satu di tempat yang aman, misalnya di catatan atau kirim ke dirimu sendiri. Muat lagi lewat <b>Menu, Muat simpanan</b>.</p><div class="tombol2">${bagi ? '<button class="utama" data-a="kirimberkas">Bagikan berkas</button>' : `<a class="utama" id="unduh" download="${f.name}" href="${URL.createObjectURL(f)}">Unduh berkas</a>`}<button class="kedua" data-a="salin">Salin teks</button></div><textarea class="teks" id="eks" rows="4" readonly aria-label="Teks simpanan">${keTeks(G)}</textarea>`);
+    const u = $('#unduh'); if (u) u.onclick = () => sudahDisalin();
+  },
+  kirimberkas: async () => { try { await navigator.share({ files: [berkasSimpanan()], title: 'Simpanan Shinobi Life Sim' }); sudahDisalin(); } catch { /* dibatalkan */ } },
+  teks: () => { ingat('shinobi.teks', (ukuranKini() + 1) % 3); pasangUkuran(); const y = pop.scrollTop; bukaMenu(); pop.scrollTop = y; },
+  pasang: async () => {
+    if (Pasang.status.ajakan) { await Pasang.pasang(); return tutup(); }
+    buka(Pasang.iphone ? '<h2>Pasang di iPhone atau iPad</h2><ol class="langkahpasang"><li><b>Salin simpananmu dulu.</b> Aplikasi di layar utama punya tempat simpan sendiri, terpisah dari Safari.</li><li>Di Safari, ketuk tombol <b>Bagikan</b>.</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.</li><li>Buka game dari ikon barunya, ketuk <b>Muat simpanan</b>, lalu masukkan simpanan tadi.</li></ol><button class="utama" data-a="ekspor">Salin simpanan</button>'
+      : '<h2>Pasang di layar utama</h2><ol class="langkahpasang"><li>Buka menu browser, biasanya tiga titik di pojok layar.</li><li>Pilih <b>Pasang aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Buka game dari ikon barunya.</li></ol><p class="redup">Kalau pilihannya tidak ada, buka situs ini lewat Chrome.</p><button class="kedua" data-a="menu">Kembali</button>');
+  },
+  salin: async () => { const t = $('#eks'), b = $('[data-a=salin]'); t.select(); try { await navigator.clipboard.writeText(t.value); b.textContent = 'Tersalin'; sudahDisalin(); } catch { b.textContent = 'Tekan Ctrl+C untuk menyalin'; } },
+  impor: () => { buka(`<h2>Muat simpanan</h2><p>Pilih berkas simpanan, atau tempel teksnya.${G ? ' <b>Permainan yang sekarang akan diganti.</b>' : ''}</p><label class="kedua berkas">Pilih berkas<input type="file" id="berkas" accept=".txt,text/plain"></label><textarea class="teks" id="imp" rows="5" aria-label="Teks simpanan" placeholder="Atau tempel teksnya di sini"></textarea><button class="utama" data-a="muatteks">Muat</button>`); $('#berkas').onchange = async e => { const f = e.target.files[0]; if (f) { $('#imp').value = await f.text(); AKSI.muatteks(); } }; },
+  muatteks: () => { const g = dariTeks($('#imp').value); if (!g) return lakukan({ galat: 'Ini bukan simpanan yang utuh. Pilih berkas lain atau salin ulang seluruh teksnya.' }); G = g; simpan(G); tutup(); lanjut(''); if (G.tamat) layarTamat(); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [a, ...x] = b.dataset.a.split(':'); aksiKini = a; Bunyi.bangunkan(); if (DIAM.has(a)) Bunyi.efek('ketuk'); AKSI[a]?.(...x); });
 // Tombol yang tidak punya bunyi hasil sendiri cukup berbunyi ketukan pelan.
-const DIAM = new Set(['tempat', 'info', 'profil', 'regu', 'menu', 'panduan', 'tutup', 'lanjut', 'jurus', 'mode', 'wajah', 'arti', 'tutuparti', 'target', 'pilihtarget', 'tanpatarget', 'pusaka', 'murid', 'kisah', 'petunjuk', 'suara', 'pakai', 'lepaspusaka', 'kaburtanya', 'lewatitutor']);
+const DIAM = new Set(['tempat', 'info', 'profil', 'regu', 'menu', 'panduan', 'tutup', 'lanjut', 'jurus', 'mode', 'wajah', 'arti', 'tutuparti', 'target', 'pilihtarget', 'tanpatarget', 'pusaka', 'murid', 'kisah', 'petunjuk', 'suara', 'teks', 'pasang', 'ekspor', 'impor', 'salin', 'pakai', 'lepaspusaka', 'kaburtanya', 'lewatitutor']);
 pop.addEventListener('change', e => {
   if (e.target.name === 'atrmurid') atrMurid = e.target.value;
   if (e.target.name === 'rekan') G.rekanLatih = e.target.value || null;

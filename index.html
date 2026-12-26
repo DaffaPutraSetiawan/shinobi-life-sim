@@ -4,16 +4,23 @@
 <meta charset="utf-8">
 <title>Shinobi Life Sim</title>
 <meta name="claude:search" content="Game web simulasi kehidupan shinobi berbahasa Indonesia. Pemain membuat murid akademi, memilih tiga aksi tiap musim, menjalankan misi, meracik jurus, menikah, dan meneruskan dinasti sementara tiga desa berpolitik dan berperang. Tampilannya peta bergambar gaya cetak balok kayu yang berganti musim. Mirip life simulator dan strategi dinasti.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#152a4e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shinobi">
 <meta name="description" content="Jalani hidup satu shinobi dari akademi sampai senja, di dunia yang terus bergerak tanpa menunggumu.">
 <link rel="icon" href="assets/ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/ikon-apel-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/gaya.css">
 </head>
 <body>
+<div id="kabar" role="status" hidden></div>
 <div id="app"><p class="muat">Membuka gerbang desa</p></div>
 <dialog id="pop" aria-live="polite"></dialog>
 <dialog id="arti"></dialog>
 <noscript>Game ini membutuhkan JavaScript.</noscript>
+<script type="module" src="js/ui/pasang.js"></script>
 <script type="module" src="js/utama.js"></script>
 </body>
 </html>

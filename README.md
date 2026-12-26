@@ -78,7 +78,9 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.6 tahap 2:** musik dan efek suara yang disusun lewat kode (`js/ui/suara.js`), tanpa berkas lagu. Enam tema: empat musim, perang, dan Lembah Tanpa Nama. Mengubah lagu cukup lewat `LAGU` di berkas itu. Ada juga animasi duel, pergantian musim, dan cap jabatan, yang tidak ditampilkan kalau perangkat disetel untuk mengurangi gerak. Musik dan efek bisa dimatikan terpisah di Menu.
 
+**Baru di v0.6 tahap 3:** bisa dipasang di layar utama HP dan dimainkan tanpa internet (`manifest.webmanifest`, `sw.js`, `js/ui/pasang.js`). `sw.js` menelusuri semua berkas mulai dari `index.html`, jadi tidak ada daftar berkas atau nomor versi yang perlu dirawat: ubah berkas apa saja, dan pemain mendapat kabar versi baru saat membuka game. Di `localhost` fitur ini mati, tambahkan `?luring` di alamat untuk mencobanya. Ada juga tiga ukuran teks, simpanan dalam bentuk berkas, dan pengingat membuat cadangan.
+
 **Berikutnya:**
 
-1. v0.6 tahap 3: bisa dipasang di HP dan dimainkan tanpa internet
-2. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.7: 100+ event, kejadian besar dunia, cerita tiap klan
+2. v1.0: simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
