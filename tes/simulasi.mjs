@@ -17,6 +17,9 @@ import * as M from '../js/mesin/mata.js';
 import * as K from '../js/mesin/pusaka.js';
 import * as D from '../js/mesin/murid.js';
 import * as H from '../js/mesin/kisah.js';
+import * as T from '../js/mesin/target.js';
+import { TARGET } from '../js/data/target.js';
+import * as U from '../js/mesin/panduan.js';
 import { DIDIK } from '../js/data/murid.js';
 import { PUSAKA, MAKS_PUSAKA, BIAYA_TEMPA } from '../js/data/pusaka.js';
 import { keTeks, dariTeks } from '../js/mesin/simpan.js';
@@ -127,7 +130,7 @@ let ukuran = 0;
 const mulai = performance.now();
 for (let i = 0; i < N; i++) {
   const klan = [...Object.keys(KLAN), null][i % 10], desa = klan ? KLAN[klan].desa : DESA_UTAMA[i % 3];
-  const G = duniaBaru({ nama: 'Uji', jk: i % 2 ? 'L' : 'P', desa, klan, bakat: [null, 'chakra', 'jenius'][i % 3], benih: 1000 + i, era: ['damai', 'perang', 'sindikat'][Math.floor(i / 2) % 3] });
+  const G = duniaBaru({ nama: 'Uji', jk: i % 2 ? 'L' : 'P', desa, klan, bakat: [null, 'chakra', 'jenius'][i % 3], benih: 1000 + i, era: ['damai', 'perang', 'sindikat'][Math.floor(i / 2) % 3], tutor: i % 5 === 0 });
   G.ganda = i % 2 === 1; G.ceroboh = i % 4 === 3; G.berani = i % 3 === 1; G.asal = i % 3 === 2; G.politikus = i % 2 === 0; G.bosLembah = i % 4 === 1;
   let jagaJ = false;
   for (let t = 0; t < 600 && !G.tamat; t++) {
@@ -142,6 +145,9 @@ for (let i = 0; i < N; i++) {
       if (!jagaJ && p.pangkat === 3) { jagaJ = true; stat.umurJonin.push(p.umur); }
     }
     stat.musim++;
+    { const p = pemain(G); if (T.perluTarget(G)) { const a = T.tawaran(G); assert(a.length <= 3 && new Set(a).size === a.length); assert.deepEqual(T.tawaran(G), a, 'tawaran harus tetap'); if (a.length) { const t = a[acakJs(a.length)]; assert(T.pilihTarget(G, t.id).ok); ((stat.target ??= {})[t.id] ??= { ambil: 0, dapat: 0 }).ambil++; } else T.tanpaTarget(G); }
+      if (p.target) { const k = T.kemajuan(G); assert(k.nilai >= 0 && k.nilai <= k.maks); }
+      const l = U.pelajaran(G); if (l) { assert(!/[{}]|undefined/.test(l.teks)); stat.pelajaran = (stat.pelajaran || 0) + 1; if (l.umur === 9 && !l.sudah && !G.antre.length) { assert(U.mulaiLatihanDuel(G).mulai); layaniEvent(G); assert(G.kali.berpasangan, 'duel pelajaran tidak muncul'); assert(U.kerjakan(G, 'jawab')); } else if (l.aksi[0]) U.kerjakan(G, l.aksi[0]); if (!G.gugur) assert(U.pelajaran(G).sudah || l.umur === 9); } if (G.generasi > 1) assert(!U.pelajaran(G)); }
     { const p = pemain(G), m = D.murid(G);
       if (p.didik && !G.gugur) { assert(m?.hidup && m.desa === p.desa && !p.buron && p.pasangan !== m.id, 'murid tidak sah'); assert(p.didik.setia >= 0 && p.didik.setia <= 100); }
       for (const r of p.lulusan || []) { const o = orang(G, r.id); assert(p.pasangan !== r.id); if (!r.dihitung && r.status === 'lulus' && o?.hidup) { r.dihitung = true; stat.murid.kuat.push(Math.max(...ATR.map(a => o.atr[a]))); stat.murid.setia.push(r.setia); assert(o.umur >= 18); } }
@@ -182,6 +188,7 @@ for (let i = 0; i < N; i++) {
       if (c.length) { lanjutPewaris(G, c[0].id); assert(pemain(G).umur >= 6); { const q = pemain(G); assert(!q.buron && q.desa !== 'lembah' && (!dariBuron || !q.curiga), 'pewaris harus hidup normal'); if (dariBuron) stat.warisanBuron++; } jagaJ = pemain(G).pangkat === 3; if (pemain(G).guru) stat.murid.guru++; } else { akhiri(G); stat.gameOver++; assert(G.tamat); }
     }
   }
+  for (const s of G.silsilah) for (const c of s.capaian) stat.target[TARGET.find(t => t.nama === c).id].dapat++;
   stat.gen.push(G.generasi); stat.era[G.era].gen.push(G.generasi);
   { const a = H.barisKisah(G); assert.equal(a.length, G.silsilah.length + (G.tamat ? 0 : 1)); for (const s of a) { assert(s.o && s.kisah.length <= 8 && s.sebutan && Number.isFinite(s.lahir)); assert(!/undefined|NaN|null|\{/.test(s.kisah.map(k => k.teks).join() + H.akhirHidup(s)), JSON.stringify(s.kisah)); assert(s.kisah.every((k, i) => !i || k.n >= s.kisah[i - 1].n)); stat.kisah = (stat.kisah || 0) + s.kisah.length; stat.baris = (stat.baris || 0) + 1; } const j = H.julukanKeluarga(G, a); (stat.julukan ??= {})[j] = (stat.julukan[j] || 0) + 1; }
   const teks = keTeks(G); ukuran = Math.max(ukuran, teks.length);
@@ -233,6 +240,7 @@ console.log('Jenis duel', JSON.stringify(stat.jenisDuel));
 { const { umur, ...x } = stat.oka; console.log(`Okashira: naik rata-rata umur ${umur.length ? rata(umur) : '-'}`, JSON.stringify(x)); }
 console.log('Sindikat:', JSON.stringify(stat.geng)); console.log('Mata-mata:', JSON.stringify(stat.mata));
 for (const [k, e] of Object.entries(stat.era)) console.log(`Era ${k.padEnd(8)} umur wafat ${rata(e.umur)}, generasi ${rata(e.gen)}, Jonin umur ${rata(e.jonin)} (median ${e.jonin.sort((a, b) => a - b)[e.jonin.length >> 1]}, ${e.jonin.length} orang), perang ${(e.perang / e.musim * 100).toFixed(0)}%, sindikat ${(e.sindikat / e.musim * 100).toFixed(0)}%, penduduk ${(e.pop / e.musim).toFixed(0)}`);
+console.log('Target:', Object.entries(stat.target).map(([k, v]) => `${k} ${v.dapat}/${v.ambil}`).join(', '), '| tidak pernah ditawarkan:', TARGET.filter(t => !stat.target[t.id]).map(t => t.id).join() || '-', '| pelajaran', stat.pelajaran);
 console.log('Julukan:', JSON.stringify(stat.julukan), 'momen per generasi', (stat.kisah / stat.baris).toFixed(1));
 { const { kuat, setia, ...x } = stat.murid; console.log('Murid:', JSON.stringify(x), 'atribut puncak saat lulus', rata(kuat), 'setia', rata(setia)); }
 console.log('Pusaka:', JSON.stringify(stat.pusaka));

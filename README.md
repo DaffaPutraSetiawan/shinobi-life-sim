@@ -74,7 +74,10 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Baru di v0.5 tahap 3:** tiga era yang dipilih saat keluarga dimulai (Damai, Perang Besar, Zaman Sindikat), diatur di `js/data/era.js`. Halaman Kisah Keluarga merangkum momen terpenting tiap generasi, memberi julukan keluarga, dan bisa disimpan sebagai gambar PNG (`js/mesin/kisah.js`, `js/ui/kisah.js`). 7 kartu event, total 89.
 
+**Baru di v0.6 tahap 1:** tutorial akademi, satu pelajaran tiap tahun (`js/data/panduan.js`), petunjuk sekali tampil di tempat baru, istilah yang bisa diketuk (`js/data/kamus.js`), dan target hidup (`js/data/target.js`). Menambah istilah atau target cukup di berkas datanya. Target yang tercapai dicatat di Kisah Keluarga dan memberi pewaris reputasi +10. Total 90 kartu event.
+
 **Berikutnya:**
 
-1. v0.6: tutorial, target hidup, suara, dan bisa dipasang di HP
-2. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v0.6 tahap 2: suara dan animasi
+2. v0.6 tahap 3: bisa dipasang di HP dan dimainkan tanpa internet
+3. v1.0: 100+ event, suara, simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)

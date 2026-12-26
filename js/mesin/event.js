@@ -47,6 +47,7 @@ const PEMILIH = {
 function cekSyarat(G, e) {
   const p = pemain(G), s = e.syarat || {};
   if (s.pemicu) return false; // hanya lewat pemicu
+  if (e.id === 'berpasangan' && G.tutor?.akademi) return false; // disimpan untuk pelajaran duel
   if (s.tempat && (s.tempat === 'lembah') !== !!p.buron) return false;
   const f = fase(p);
   if (s.fase === 'akademi' && f !== 'akademi') return false;
@@ -131,7 +132,7 @@ export function bukaEvent(G) {
 }
 function isi(G, t, c) {
   const p = pemain(G);
-  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab, pusaka: c.temu?.nama ?? G.pusaka[c.pusaka]?.nama, pemilik: c.temu?.dari, leluhur: G.silsilah.at(-1)?.nama };
+  const m = { nama: p.nama, desa: DESA[p.desa].nama, musuh: DESA[c.musuh]?.nama, target: orang(G, c.target)?.nama, jurus: G.jurus[c.jurus]?.nama, anak: orang(G, c.anak)?.nama, pasangan: orang(G, p.pasangan)?.nama, pemimpin: ISTILAH.pemimpin, sebab: c.sebab, pusaka: c.temu?.nama ?? G.pusaka[c.pusaka]?.nama, pemilik: c.temu?.dari, leluhur: G.silsilah.at(-1)?.nama, cita: c.cita };
   return t.replace(/\{(\w+)\}/g, (_, k) => m[k] ?? 'seseorang');
 }
 function kunciPilihan(p, x, c) {

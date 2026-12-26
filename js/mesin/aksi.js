@@ -141,7 +141,7 @@ export function tuntaskanMisi(G, m, jid, s, { lebih = false, catatan = [], efekJ
     const xp = Math.round(jepit(0.5 + (sulitMisi(m) - p.atr[d.utama]) / 40, 0, 1.4) * laju(p.umur) * 10) / 10;
     if (xp) { p.atr[d.utama] = jepit(p.atr[d.utama] + xp, 1, 100); ubah.push(`${ATRIBUT[d.utama].nama} +${xp.toLocaleString('id')}`); }
     if (!sempurna) { luka(7, 16); }
-    if (!m.ujian && p.vit > 0) { if (d.rank === 'S') kenang(G, 4, `Menuntaskan misi Rank S, "${d.nama}".`); if (d.rank === 'S') catatPusaka(G, `Dibawa ${p.nama} dalam misi "${d.nama}".`); mungkinTemuan(G, d.rank, sempurna || lebih); }
+    if (!m.ujian && p.vit > 0) { if (d.rank === 'S') { p.hitungS = (p.hitungS || 0) + 1; kenang(G, 4, `Menuntaskan misi Rank S, "${d.nama}".`); } if (d.rank === 'S') catatPusaka(G, `Dibawa ${p.nama} dalam misi "${d.nama}".`); mungkinTemuan(G, d.rank, sempurna || lebih); }
     tegang(sempurna ? 3 : 7);
     G.regu.forEach(i => ubahRel(p, i, sempurna ? 5 : 4));
     if (j && m.musuh && !m.ujian && peluang(G, 0.35)) {
@@ -231,7 +231,7 @@ export function racik(G, { nama, elemen, fungsi, terlarang }) {
   const id = 'j' + G.nid++;
   const daya = Math.round((5 + p.atr.teknik * 0.05 + p.atr.wawasan * 0.03 + acak(G) * 2) * (terlarang ? 1.8 : 1));
   G.jurus[id] = { id, nama, elemen, fungsi, terlarang: !!terlarang, daya, pembuat: p.nama, julukan: false, eksposur: {} };
-  p.jurus.push(id);
+  p.jurus.push(id); p.racikan = (p.racikan || 0) + 1;
   catat(G, `Kamu menciptakan jurus ${nama}.`, 'pribadi'); kenang(G, 2, `Menciptakan jurus ${nama}.`);
   return { judul: nama, teks: 'Segel terakhir mengunci. Jurus ini sekarang milikmu.', ubah: [`${ISTILAH.uang} -${BIAYA_RACIK}`, `Daya ${daya}`, terlarang ? 'Terlarang: vitalitas maks -3 setiap dipakai' : 'Standar'] };
 }

@@ -9,6 +9,8 @@ import { okashiraMusiman } from './okashira.js';
 import { sindikatMusiman } from './sindikat.js';
 import { mataMusiman } from './mata.js';
 import { ringkasHidup } from './kisah.js';
+import { panduanMusiman } from './panduan.js';
+import { cekTarget, tutupTarget, warisTarget } from './target.js';
 import { muridMusiman, warisMurid } from './murid.js';
 import { pusakaMusiman, bonusPusaka, wafatPusaka, warisPusaka } from './pusaka.js';
 import { segarkanGelap, curigaMusiman } from './gelap.js';
@@ -59,6 +61,8 @@ export function musimBerikutnya(G) {
   mataMusiman(G);
   pusakaMusiman(G);
   muridMusiman(G);
+  panduanMusiman(G);
+  cekTarget(G);
   curigaMusiman(G);
   buronMusiman(G);
   segarkanGelap(G);
@@ -70,6 +74,7 @@ export const calonPewaris = G => orang(G, G.gugur?.id ?? G.pemain).anak.map(i =>
 
 function tutupBuku(G) {
   const o = orang(G, G.gugur.id);
+  tutupTarget(G);
   if (!G.silsilah.some(s => s.id === o.id)) G.silsilah.push({ ...ringkasHidup(G, o), id: o.id, nama: o.nama, umur: umurBulat(o), sebab: G.gugur.sebab, pangkat: o.buron ? 'Buronan' : PANGKAT_NAMA[o.pangkat], rep: Math.round(o.rep), tahun: G.tahun, jurus: o.jurus.map(j => G.jurus[j]?.nama).filter(Boolean), pusaka: G.pusaka[o.pusaka?.id]?.nama || null, murid: [...(o.lulusan || []).filter(r => r.status !== 'putus').map(r => ({ nama: r.nama, status: r.status })), ...(o.didik ? [{ nama: o.didik.nama, status: 'didik' }] : [])] });
 }
 export function akhiri(G) { tutupBuku(G); G.tamat = true; G.antre = []; }
@@ -120,5 +125,6 @@ export function lanjutPewaris(G, id) {
   kenang(G, 6, `Mewarisi nama keluarga dari ${lama.nama}.`);
   warisPusaka(G, lama);
   warisMurid(G, lama);
+  warisTarget(G, lama);
   bentukRegu(G); segarkanPapan(G); segarkanGelap(G);
 }

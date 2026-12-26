@@ -9,6 +9,7 @@ export function ringkasHidup(G, o) {
   const x = G.pusaka?.[o.pusaka?.id];
   return {
     lahir: G.tahun - Math.floor(o.umur), desa: o.buron?.asal || o.desa, gelar: [...(o.gelar || [])], buron: !!o.buron,
+    capaian: (o.capaian || []).map(c => c.nama),
     kisah: (o.kisah || []).slice().sort((a, b) => b.b - a.b).slice(0, 8).sort((a, b) => a.n - b.n),
     pasangan: o.namaPasangan || orang(G, o.pasangan)?.nama || null, anak: o.anak.map(i => orang(G, i)?.nama).filter(Boolean),
     benda: x ? { nama: x.nama, jenis: x.jenis, legenda: legenda(x) } : null,

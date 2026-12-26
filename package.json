@@ -1,6 +1,6 @@
 {
   "name": "shinobi-life-sim",
-  "version": "0.5.0",
+  "version": "0.6.0-tahap.1",
   "private": true,
   "type": "module",
   "scripts": {

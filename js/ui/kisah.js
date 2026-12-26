@@ -13,6 +13,7 @@ export function htmlKisah(G) {
   const a = barisKisah(G);
   return `<div class="buku"><p class="julukan">${julukanKeluarga(G, a)}</p><p>Keluarga ${esc(a[0].nama)} dari ${namaDesa(a[0])}, ${ERA[G.era].nama}.</p><dl class="angka">${angkaKisah(G, a).map(([n, t]) => `<div><dt>${t}</dt><dd>${n.toLocaleString('id')}</dd></div>`).join('')}</dl></div>
   <ol class="pohon">${a.map(s => `<li class="${s.kini ? 'kini' : ''}"><div class="muka">${wajah(s)}</div><div><h3>${esc(s.nama)}</h3><p><b>${esc(s.sebutan)}</b>${s.lahir != null ? `, lahir tahun ${s.lahir}` : ''}</p><p class="redup">${esc(akhirHidup(s))}.${keluarga(s) ? ` ${esc(keluarga(s))}.` : ''}</p>
+    ${s.capaian?.length ? `<p class="capaian">Target tercapai: ${s.capaian.map(t => esc(t)).join(', ')}</p>` : ''}
     ${s.kisah.length ? `<ul>${s.kisah.map(k => `<li><small>${k.u} tahun</small>${esc(k.teks)}</li>`).join('')}</ul>` : '<p class="redup">Kisah hidupnya belum tercatat. Catatan dimulai sejak versi 0.5.</p>'}
     ${s.benda ? `<p class="benda-kisah">${gambarPusaka(s.benda.jenis, { legenda: s.benda.legenda })}<span>${esc(s.benda.nama)}</span></p>` : ''}</div></li>`).join('')}</ol>`;
 }
@@ -64,11 +65,12 @@ export async function gambarKisah(G) {
     a.forEach((s, i) => {
       if (i === 1 && lewat) { y = tulis(`${lewat} generasi berikutnya ada di dalam game`, 340, y + 14, 660, `400 28px ${ISI}`, '#54627a', 40, g) + 40; }
       const atas = y, x = 340, lebar = L - x - TEPI;
-      if (g) { c.save(); c.beginPath(); c.roundRect(TEPI, atas, 210, 220, 8); c.clip(); c.drawImage(muka[i], TEPI, atas, 210, 220); c.restore(); }
+      if (g) { c.save(); c.beginPath(); if (c.roundRect) c.roundRect(TEPI, atas, 210, 220, 8); else c.rect(TEPI, atas, 210, 220); c.clip(); c.drawImage(muka[i], TEPI, atas, 210, 220); c.restore(); }
       let t = tulis(s.nama, x, atas + 44, lebar, `48px ${JUDUL}`, '#16213a', 54, g);
       t = tulis(`${s.sebutan}${s.lahir != null ? `, lahir tahun ${s.lahir}` : ''}`, x, t - 4, lebar, `900 30px ${ISI}`, '#1f3a68', 40, g);
       t = tulis(`${akhirHidup(s)}.`, x, t, lebar, `400 28px ${ISI}`, '#54627a', 38, g) + 14;
-      const m = s.kisah.slice().sort((p, q) => q.b - p.b).slice(0, MAKS_MOMEN).sort((p, q) => p.n - q.n);
+      if (s.capaian?.length) t = tulis(`Target tercapai: ${s.capaian.join(', ')}`, x, t - 8, lebar, `700 28px ${ISI}`, '#2f7d5b', 38, g) + 10;
+      const m = s.kisah.filter(k => !k.teks.startsWith('Mencapai target')).slice().sort((p, q) => q.b - p.b).slice(0, MAKS_MOMEN).sort((p, q) => p.n - q.n);
       for (const k of m) { if (g) { c.fillStyle = '#54627a'; c.font = `400 26px ${ISI}`; c.fillText(`${k.u} th`, x, t); } t = tulis(k.teks, x + 88, t, lebar - 88, `400 29px ${ISI}`, '#16213a', 39, g) + 5; }
       if (s.benda) { if (g) c.drawImage(benda[i], x, t - 16, 64, 64); t = tulis(s.benda.nama, x + 82, t + 26, lebar - 82, `700 28px ${ISI}`, '#16213a', 38, g) + 14; }
       const bawah = Math.max(t, atas + 236);

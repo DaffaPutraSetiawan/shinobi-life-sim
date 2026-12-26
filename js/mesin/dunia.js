@@ -191,6 +191,7 @@ export function segarkanPapan(G) {
   const tinggi = boleh.filter(m => RANK[m.rank].pangkat === p.pangkat);
   const isi = new Set();
   while (isi.size < 2) isi.add(pilih(G, tinggi));
+  if (p.pangkat === 1 && ![...isi].some(m => m.rank === 'D')) isi.add(pilih(G, boleh.filter(m => m.rank === 'D'))); // Genin selalu punya pilihan yang aman
   while (isi.size < Math.min(4, boleh.length)) isi.add(pilih(G, boleh));
   const perang = musuhPerang(G, p.desa);
   for (const m of isi) {

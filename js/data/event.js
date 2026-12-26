@@ -579,6 +579,14 @@ export const EVENT = [
       { teks: 'Minta namanya dihapus', dampak: { intrik: 2, stress: -4 }, hasil: 'Di buku itu ada satu halaman kosong. Orang-orang yang tahu akan mengerti.' },
     ] },
 
+  { id: 'target_tercapai', kat: 'Keluarga', judul: 'Kertas kecil di kotak jarum', syarat: { pemicu: 'target' },
+    narasi: '"{cita}." Dulu kamu menulisnya di kertas kecil dan menyembunyikannya di kotak jarum. Hari ini kamu membukanya lagi. Tulisanmu waktu itu jelek sekali.',
+    pilihan: [
+      { teks: 'Rayakan bersama orang-orang terdekat', dampak: { ryo: -40, trustRegu: 8, stress: -14 }, hasil: 'Tidak ada yang bertanya kenapa. Mereka hanya senang kamu yang membayar.' },
+      { teks: 'Simpan kertasnya untuk anak cucu', dampak: { rep: 4, stress: -8 }, hasil: 'Kamu mengembalikannya ke kotak jarum. Suatu hari ada yang akan tertusuk dan menemukannya.' },
+      { teks: 'Balik kertasnya dan mulai menulis lagi', dampak: { wawasan: 2, stress: -5 }, hasil: 'Tulisanmu kali ini lebih rapi. Cita-citanya tidak.' },
+    ] },
+
   // ---------- Kejadian kecil ----------
   { id: 'festival', kat: 'Desa', judul: 'Malam lampion', jeda: 20, syarat: { tempat: 'desa', fase: 'aktif', musim: 1 },
     narasi: 'Seluruh {desa} turun ke jalan. Untuk satu malam, tidak ada yang bertanya pangkat.',
