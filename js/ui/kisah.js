@@ -1,5 +1,6 @@
 // Halaman Kisah Keluarga dan versi gambarnya (PNG) untuk disimpan atau dibagikan.
 import { ERA } from '../data/era.js';
+import { ISTILAH } from '../data/dunia.js';
 import { potret } from './potret.js';
 import { gambarPusaka } from './pusaka.js';
 import { pemandangan, WARNA_LANGIT } from './peta.js';
@@ -7,7 +8,7 @@ import { ketWarisan } from '../mesin/cerita.js';
 import { barisKisah, julukanKeluarga, angkaKisah, akhirHidup, namaDesa } from '../mesin/kisah.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const wajah = s => potret({ ...s.o, umur: Math.min(s.o.umur, s.umur), nama: esc(s.nama) });
+const wajah = s => potret({ ...s.o, umur: Math.min(s.o.umur, s.umur), nama: esc(s.nama) }, '', { jabatan: { [ISTILAH.pemimpin]: 'okashira', 'Kepala Klan': 'kepala', 'Ketua Sindikat': 'ketua' }[s.sebutan] || null });
 const keluarga = s => [s.pasangan && `Menikah dengan ${s.pasangan}`, s.anak?.length && `Anak: ${s.anak.join(', ')}`].filter(Boolean).join('. ');
 
 export function htmlKisah(G) {
@@ -34,7 +35,7 @@ export async function gambarKisah(G) {
   // Kalau terlalu panjang: leluhur pertama dan generasi-generasi terakhir.
   const a = lewat ? [semua[0], ...semua.slice(-(MAKS_GEN - 1))] : semua;
   const desa = semua[0].desa in { kirimori: 1, tetsugake: 1, kuroshio: 1 } ? semua[0].desa : 'kirimori', musim = G.musim;
-  const latar = await muatSvg(pemandangan(desa, musim, true), 1080, 768);
+  const latar = await muatSvg(pemandangan(desa, musim, true, null, true), 1080, 768);
   const muka = await Promise.all(a.map(s => muatSvg(wajah(s), 320, 336)));
   const benda = await Promise.all(a.map(s => (s.benda ? muatSvg(gambarPusaka(s.benda.jenis, { legenda: s.benda.legenda }), 128, 128) : null)));
   const kanvas = document.createElement('canvas'); let c = kanvas.getContext('2d');

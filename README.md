@@ -8,7 +8,7 @@ HTML, CSS, dan JavaScript biasa. Tidak ada framework dan tidak ada proses build,
 
 ```
 npm start     # buka alamat yang muncul di terminal
-npm test      # memeriksa pemuatan modul, lalu memainkan 300 dinasti otomatis
+npm test      # memeriksa pemuatan modul dan gambar, lalu memainkan 300 dinasti otomatis
 ```
 
 Membuka `index.html` dengan klik dua kali tidak akan jalan, karena browser memblokir modul JavaScript dari `file://`.
@@ -89,6 +89,12 @@ Simpanan v0.1 tetap bisa dimuat.
 **Baru di v0.8 tahap 1:** membesarkan anak (`js/data/anak.js`, `js/mesin/anak.js`). Empat cara mendidik (hangat, tegas, bebas, waspada) menguatkan atribut yang berbeda dan menumbuhkan sifat yang berbeda di usia 10 dan 16. Kedekatan dengan anak menentukan bekalnya saat jadi pewaris. Ada 14 kejadian masa kecil, dan total kartu event 191.
 
 **Baru di v0.8 tahap 2:** 43 misi baru (39 di desa, 4 di bursa Lembah Tanpa Nama), jadi totalnya 70. Sebagian hanya muncul di musim, desa, atau keadaan dunia tertentu (`jika` di `js/data/misi.js`). Setiap misi punya kalimat penutup sendiri, dan papan mengutamakan misi yang sudah lama tidak muncul.
+
+**Baru di v0.9:** semua gambar digambar ulang dengan gaya cetak balok kayu Jepang, seluruhnya lewat kode SVG.
+
+- `js/ui/adegan.js` menyusun adegan dari latar, tokoh, dan benda. `js/data/adegan.js` berisi 300 adegan untuk kejadian, misi, duel, dan tempat, satu baris pendek per adegan. Kartu baru wajib punya baris di sini, dan `tes/gambar.mjs` memeriksanya.
+- `js/ui/potret.js` memberi wajah garis tinta, corak kain klan, dan pakaian menurut pangkat dan jabatan. Orang yang sama tetap punya ciri wajah yang sama seperti di versi lama.
+- `js/ui/peta.js` menyusun peta berlapis. Benda bergerak (warga, asap, kabut, kapal, daun) punya lapisan sendiri supaya tetap ringan di HP, dan berhenti kalau pemain memilih mengurangi gerakan.
 
 **Berikutnya:**
 
