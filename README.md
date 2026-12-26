@@ -88,5 +88,6 @@ Simpanan v0.1 tetap bisa dimuat.
 
 **Berikutnya:**
 
-1. v0.8: uji ke 5 sampai 10 orang, lalu benahi dari masukan mereka
-2. v1.0: simpanan online lewat Supabase (cukup mengganti `js/mesin/simpan.js`)
+1. v1.0: rilis di itch.io
+
+Simpanan sengaja tetap di perangkat pemain. Game ini tidak memakai server atau akun, dan simpanan dipindahkan lewat **Menu → Salin simpanan**.
